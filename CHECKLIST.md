@@ -20,8 +20,20 @@
 - [x] Configurar OPENAI_API_KEY como segredo no servidor e republicar.
 - [x] Confirmar geração dinâmica via API real: HTTP 200, status ok, origem ai, Romanos 12:12, em 26/12/2026.
 - [ ] Ativar e testar busca YouTube em tempo real com YOUTUBE_API_KEY.
-- [x] Sincronizar código publicado no repositório privado mudot/sela-devocionais; integridade verificada na versão 3 e atualização da versão 4.
-- [ ] Sincronização automática contínua (não disponível no vínculo atual).
+- [x] Sincronizar a versão 3 no repositório privado mudot/sela-devocionais; integridade verificada.
+- [x] Configurar sincronização agendada Sites → GitHub a cada hora com proteção de revisão; primeira execução agendada ainda não observada.
 - [ ] Avaliar Instagram/Dailymotion após confirmar credenciais e suporte a incorporação.
 
 Critério: marcar apenas itens com evidência de implementação ou teste.
+
+
+## 4. Contas e Jornada 365
+- [x] Implementar identidade nativa do Sites, perfil e isolamento por usuário no banco D1.
+- [x] Implementar biblioteca e anotações na nuvem, importação voluntária de dados locais.
+- [x] Implementar 365 dias temáticos, geração sob demanda, armazenamento e progresso.
+- [x] Implementar autenticação na API de IA e limite inicial de 20 solicitações por conta/dia (UTC).
+- [x] Teste local da API com SQLite e duas identidades simuladas: autenticação, biblioteca, anotações, dia 365, progresso e isolamento.
+- [x] Teste em prévia: criação anual, 12 períodos, conclusão e persistência local após recarregar.
+- [ ] Validar contas autenticadas reais e persistência entre dispositivos antes de abrir ao público.
+- [ ] Preparar PWA instalável, política de privacidade, exclusão/exportação dos dados e proteção de custos global.
+- [ ] Publicar site de apresentação e abrir o aplicativo ao público após validação.

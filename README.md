@@ -18,10 +18,17 @@ Configure segredos no ambiente de servidor, nunca no navegador ou repositório:
 - `OPENAI_API_KEY`: habilita geração dinâmica de reflexões via Responses API, com seleção de referências bíblicas do catálogo e validação estrutural. Sem chave ou em caso de erro, gera reflexão local.
 - `OPENAI_MODEL`: opcional; padrão gpt-6-luna (modo rápido).
 
-A chave da OpenAI foi configurada no Sites; a geração ao vivo foi confirmada em produção em 26/12/2026. O catálogo local segue disponível quando a API falha. O código das versões 3 e 4 foi sincronizado no repositório privado mudot/sela-devocionais. A sincronização é feita por versão, não continuamente. Instagram e Dailymotion não estão integrados.
+A chave da OpenAI foi configurada no Sites; a geração ao vivo foi confirmada em produção em 26/12/2026. O catálogo local segue disponível quando a API falha. O código das versões 3 e 4 foi sincronizado no repositório privado mudot/sela-devocionais. Uma automação do Sites verifica versões publicadas a cada hora e sincroniza sem force push; a primeira execução agendada ainda não foi observada. Instagram e Dailymotion não estão integrados.
 
 ## Desenvolvimento
 - Instale dependências com o gerenciador configurado; execute `npm run dev` e `npm run build`.
 - HTML em `app/sela.html`, recursos em `public/`, endpoints em `app/api/`.
 - Confirme o repositório GitHub de destino antes de sincronizar.
 - O progresso comprovado está em `CHECKLIST.md`.
+
+
+## Contas e Jornada 365
+A autenticação usa a conta do ChatGPT pelo mecanismo nativo do Sites; não existe armazenamento de senhas no Sela. O D1 armazena perfil, biblioteca, anotações e progresso isolados por identificador autenticado. A biblioteca local pode ser importada mediante ação explícita. Visitantes sem login têm acesso ao catálogo e à jornada local; a IA requer login e tem limite inicial de 20 tentativas por conta/dia UTC. A jornada contém 365 tópicos e gera/cacheia cada leitura sob demanda, sem disparar 365 requisições em massa.
+A validação de contas reais e isolamento multiusuário permanece como gate de lançamento. Ver LAUNCH.md.
+
+Teste de regressão local (identidades simuladas e banco SQLite em memória): `node scripts/test-account.mjs`. Não substitui o teste de autenticação real e cota em produção.

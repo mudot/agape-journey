@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import catalog from "./catalog.json";
+import { getChatGPTUser } from "../../chatgpt-auth";
 
 const config=env as { OPENAI_API_KEY?:string; OPENAI_MODEL?:string };
 function reply(status:string, extra:Record<string,unknown>={}, code=200){
@@ -44,6 +45,15 @@ export async function POST(req:Request){
   }catch{return reply("invalid",{},400);}
   const topic=typeof body?.topic==="string"?body.topic.trim().replace(/\s+/g," "):"";
   if(!topic||topic.length>120||!/\p{L}/u.test(topic))return reply("invalid",{},400);
+  // Account-scoped request budget protects the public launch from unbounded API usage.
+  const user=await getChatGPTUser();
+  if(!user)return reply("sign_in_required",{},401);
+  if(!env.DB)return unavailable("storage");
+  try{
+    const day=new Date().toISOString().slice(0,10);
+    const accepted=await env.DB.prepare("INSERT INTO ai_usage(user_id,day,count) VALUES(?,?,1) ON CONFLICT(user_id,day) DO UPDATE SET count=count+1 WHERE count<20 RETURNING count").bind(user.userId,day).first<{count:number}>();
+    if(!accepted)return unavailable("daily_limit");
+  }catch{return unavailable("storage");}
   // The model may choose only a previously prepared reference pair. The
   // application retrieves the actual biblical text independently of the model.
   const themes=catalog.map(x=>x.theme);

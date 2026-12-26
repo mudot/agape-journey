@@ -12,6 +12,7 @@
 <script defer src="/videos.js"></script>
 <script defer src="/bible-local.js"></script>
 <script defer src="/bible.js"></script>
+<script defer src="/journey.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
@@ -23,8 +24,10 @@
       <nav class="main-nav" aria-label="Navegação principal">
         <button class="nav-link active" id="navCreate" aria-current="page"><span class="nav-symbol book-symbol" aria-hidden="true"></span><span>Devocionais</span></button>
         <button class="nav-link" id="navSaved"><span class="nav-symbol bookmark-symbol" aria-hidden="true"></span><span>Salvos</span><span id="savedCount" class="count" hidden>0</span></button>
+        <button class="nav-link" id="navJourney"><span class="nav-symbol calendar-symbol" aria-hidden="true"></span><span>Jornada 365</span></button>
       </nav>
       <div class="sidebar-bottom">
+        <div id="accountPanel" class="account-panel"><span id="accountName" class="account-name">Sua conta</span><a class="account-action" id="accountAction" href="/signin-with-chatgpt?return_to=%2F" target="_top">Entrar / criar conta</a><span id="accountStatus" class="account-status">Sincronize seus estudos.</span></div>
         <button class="theme-switch" id="themeToggle" aria-label="Ativar modo escuro" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span id="themeLabel">Modo escuro</span></button>
         <div class="sidebar-caption">Sela · Leitura cristã</div>
       </div>
@@ -45,6 +48,7 @@
         </form>
         <div class="quick"><span>Temas:</span><button class="chip" data-topic="Jesus">Jesus</button><button class="chip" data-topic="Maria">Maria</button><button class="chip" data-topic="Fé">Fé</button><button class="chip" data-topic="Oração">Oração</button><button class="chip" data-topic="Esperança">Esperança</button><button class="chip" data-topic="Gratidão">Gratidão</button></div>
       </section>
+      <div id="journeyReadBanner" class="journey-read-banner" hidden><div><span id="journeyDayLabel" class="small-note"></span><strong id="journeyDayTitle"></strong></div><button id="completeDay" type="button" class="primary">Marcar como lido</button><button id="backJourney" type="button" class="action">Voltar à jornada</button></div>
       <section id="result" class="result" aria-label="Devocional">
         <div class="section-head">
           <h2>Leitura</h2>
@@ -115,8 +119,32 @@
     </div>
     <section id="savedView" hidden>
       <div class="workspace-head saved-heading"><div><h1>Devocionais salvos</h1><p>Releia os devocionais e suas anotações.</p></div><button class="primary" id="newDev">Novo devocional</button></div>
+      <div class="library-sync"><p id="libraryStatus" role="status">Salvos neste dispositivo.</p><button id="importLocal" type="button" class="action" hidden>Importar dados do dispositivo</button></div>
       <div class="saved-filter"><label for="savedSearch" class="sr-only">Buscar devocionais salvos</label><span class="search-icon" aria-hidden="true"></span><input type="search" id="savedSearch" placeholder="Buscar na sua biblioteca" autocomplete="off" /></div>
       <div id="savedList" class="saved-list"></div>
+    </section>
+    <section id="journeyView" hidden>
+      <div class="workspace-head"><div><h1>Jornada 365</h1><p>Um encontro com a Palavra a cada dia, no seu ritmo.</p></div></div>
+      <div id="journeySetup" class="journey-panel">
+        <h2>Comece sua jornada</h2>
+        <p>365 leituras, organizadas em 52 semanas temáticas e um dia de encerramento. Cada devocional é gerado quando você inicia a leitura, evitando gastos desnecessários.</p>
+        <form id="journeyForm" class="journey-form">
+          <label for="journeyTopic">Tema da sua jornada</label>
+          <input id="journeyTopic" maxlength="80" placeholder="Ex.: Crescimento espiritual" value="Caminhada com Deus" required />
+          <button class="primary" type="submit" id="startJourney">Criar jornada de 365 dias</button>
+        </form>
+        <p id="journeySetupStatus" class="small-note">Entre em sua conta para continuar sua jornada em outros dispositivos.</p>
+      </div>
+      <div id="journeyActive" hidden>
+        <div class="journey-panel journey-progress-panel">
+          <div><p class="small-note" id="journeyStartDate"></p><h2 id="journeyPlanTitle"></h2><p id="journeyProgressText"></p></div>
+          <progress id="journeyProgress" value="0" max="365" aria-label="Progresso da jornada"></progress>
+          <button class="primary" id="resumeJourney">Continuar leitura</button>
+        </div>
+        <div class="journey-list-head"><h2>Leituras diárias</h2><label for="monthSelect">Período</label><select id="monthSelect" aria-label="Selecionar período de leitura"></select></div>
+        <div id="journeyDays" class="journey-days"></div>
+        <p id="journeySyncStatus" class="small-note" role="status"></p>
+      </div>
     </section>
   </main>
 </div>
