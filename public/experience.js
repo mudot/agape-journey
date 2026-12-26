@@ -229,13 +229,13 @@ function renderSeason(){
 }
 $("openCalendar").onclick=()=>{renderSeason();dialog("calendarDialog");};$("closeCalendar").onclick=()=>$("calendarDialog").close();
 async function loadTrends(){
- const status=$("trendStatus"),list=$("trendsList");
- let rows=[],live=false,updated="";
- try{const r=await fetch("/api/discover"),v=await r.json();if(v.status==="ok"&&v.suggestions?.length){rows=v.suggestions;live=true;updated=v.updatedAt;}}catch{}
- if(!live)rows=[{topic:"Esperança em tempos de mudança",reason:"Reflexão para hoje"},{topic:"Paz e cuidado com o próximo",reason:"Vida em comunidade"},{topic:"Gratidão e recomeços",reason:"Caminhada espiritual"}];
+ const list=$("trendsList");
+ list.setAttribute("aria-busy","true");
+ let rows=[];
+ try{const r=await fetch("/api/discover"),v=await r.json();if(v.status==="ok"&&v.suggestions?.length)rows=v.suggestions;}catch{}
+ if(!rows.length)rows=[{topic:"Esperança em tempos de mudança",reason:"Reflexão para hoje"},{topic:"Paz e cuidado com o próximo",reason:"Vida em comunidade"},{topic:"Gratidão e recomeços",reason:"Caminhada espiritual"}];
  list.replaceChildren();for(const x of rows){const b=button("",()=>A.generateTopic(x.topic),"trend-card");b.append(el("span",x.reason,"trend-reason"),el("strong",x.topic),el("span","Gerar leitura","trend-action"));list.append(b);}
- status.replaceChildren(document.createTextNode(live?"Temas inspirados em buscas em alta no Brasil · ":"Sugestões editoriais · tendências online indisponíveis."));
- if(live){const a=el("a","Google Trends");a.href="https://trends.google.com/trending?geo=BR";a.target="_blank";a.rel="noopener noreferrer";status.append(a,document.createTextNode(" · "+new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(updated))));}
+ list.setAttribute("aria-busy","false");
 }
 renderSeason();loadTrends();
 let lastRefresh=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderSeason();if(Date.now()-lastRefresh>900000){lastRefresh=Date.now();loadTrends();}}});
