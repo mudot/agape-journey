@@ -1,0 +1,113 @@
+{
+  "edition": "Almeida Revista e Corrigida (Lisboa, 1911)",
+  "source": "https://www.gutenberg.org/ebooks/62383",
+  "structuredSource": "https://github.com/mazza/biblia-arc1911",
+  "license": "Public-domain edition; CC0 1.0 structuring",
+  "notes": "Original spelling preserved; note markers and emphasis removed.",
+  "chapters": {
+    "Hebreus 11": {
+      "path": "canon/59-HEB/11.md",
+      "sha": "c4b7470fd3942a880dd7c87000665a13d6366f6c"
+    },
+    "Salmos 23": {
+      "path": "canon/19-PSA/023.md",
+      "sha": "b2e9646b0c58c7c6b1d625f2857d7eb9a31f6b71"
+    },
+    "Mateus 11": {
+      "path": "canon/41-MAT/11.md",
+      "sha": "e249b93002bfecc5a448077d4c15cdbf952dc72b"
+    },
+    "Romanos 15": {
+      "path": "canon/46-ROM/15.md",
+      "sha": "b8bf98c8590683ceeccb989da0481853fc3d63f0"
+    },
+    "Lucas 1": {
+      "path": "canon/43-LUK/01.md",
+      "sha": "026243e564aada87b450ab3005130e875e975b71"
+    },
+    "1 João 4": {
+      "path": "canon/63-1JN/04.md",
+      "sha": "d1de6eb99b07a0cb0826322b0ceeee762c06fcb4"
+    },
+    "Efésios 4": {
+      "path": "canon/50-EPH/04.md",
+      "sha": "6708c0e4701bec975d3bb1066780babd3a5a1619"
+    },
+    "1 Tessalonicenses 5": {
+      "path": "canon/53-1TH/05.md",
+      "sha": "72c1f38325608fa3b548388ba36c146ca56aa5a1"
+    },
+    "Mateus 6": {
+      "path": "canon/41-MAT/06.md",
+      "sha": "083d07a1bdf76e364474691aa7a61090e425f02d"
+    },
+    "Filipenses 4": {
+      "path": "canon/51-PHP/04.md",
+      "sha": "e5cede54a28ba0760a939e71085fbd9e2318ca31"
+    },
+    "Tiago 1": {
+      "path": "canon/60-JAS/01.md",
+      "sha": "1dd1338dbae0dc9951080a1684066c19c36850a9"
+    },
+    "Isaías 41": {
+      "path": "canon/23-ISA/41.md",
+      "sha": "8a293a7658ff3da3b241ed9ca13bacc7283084c8"
+    },
+    "Romanos 12": {
+      "path": "canon/46-ROM/12.md",
+      "sha": "b20e37299165d739b1cc42450ddd5490a43f18f7"
+    },
+    "1 Pedro 4": {
+      "path": "canon/61-1PE/04.md",
+      "sha": "6ecf79a4d6035d762ce137bf1e8639d4e50ab5d7"
+    },
+    "Colossenses 3": {
+      "path": "canon/52-COL/03.md",
+      "sha": "4f3e5d0d3b659be962f48438716088ffc7f9184c"
+    },
+    "Salmos 51": {
+      "path": "canon/19-PSA/051.md",
+      "sha": "f57aa9922015843c4f07bbd3d30529311c1b83c6"
+    },
+    "Salmos 16": {
+      "path": "canon/19-PSA/016.md",
+      "sha": "6abd1012a968198bd63b44373a213141090ea601"
+    },
+    "Provérbios 17": {
+      "path": "canon/20-PRO/17.md",
+      "sha": "a3e95ce159f0a28a24eb54795e30905982aa798c"
+    },
+    "Filipenses 2": {
+      "path": "canon/51-PHP/02.md",
+      "sha": "e896e407de5424abe76680e8cbe8015352d5d559"
+    },
+    "Gálatas 6": {
+      "path": "canon/49-GAL/06.md",
+      "sha": "05d897480a1f3f76366776869532e9ca364b06e8"
+    },
+    "Eclesiastes 4": {
+      "path": "canon/21-ECC/04.md",
+      "sha": "6de085e84f783499bd282961eb1de151c5f65432"
+    },
+    "Gálatas 5": {
+      "path": "canon/49-GAL/05.md",
+      "sha": "473241c9d2ccda52d5001df15dd151bdebcf6970"
+    },
+    "Lucas 2": {
+      "path": "canon/43-LUK/02.md",
+      "sha": "f9fa88dde0a18edd6f0f65e7ed8d6b4d63a4364f"
+    },
+    "Marcos 10": {
+      "path": "canon/42-MRK/10.md",
+      "sha": "3837d5061e492633a353e4c8103745afedd549ac"
+    },
+    "João 11": {
+      "path": "canon/44-JHN/11.md",
+      "sha": "260a64ad9a5dfcc5b9b85ef798e40052c68bd2fe"
+    },
+    "Salmos 119": {
+      "path": "canon/19-PSA/119.md",
+      "sha": "cb133d9e6eecdea3176920720ef89e075123f0e8"
+    }
+  }
+}
