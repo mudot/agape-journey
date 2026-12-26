@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#f3f5f4" id="themeColor" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f5f2" id="themeColor" />
 <meta name="description" content="Devocionais, leitura bíblica e anotações em um só lugar." />
-<title>Sela — Devocionais</title>
+<title>Ágape Journey — Devocionais</title>
 <script>(function(){try{var m=localStorage.getItem("sela.theme");if(m!=="light"&&m!=="dark")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=m;}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/agape-icon.svg" />
 <link rel="stylesheet" href="/styles.css" />
 <script defer src="/themes.js"></script>
 <script defer src="/videos.js"></script>
@@ -20,25 +21,25 @@
 <div class="app-shell">
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#" aria-label="Sela, início" id="home"><span class="brand-mark" aria-hidden="true"><i></i></span><span>sela<span class="brand-dot">.</span></span></a>
+      <a class="brand" href="#" aria-label="Ágape Journey, início" id="home"><span class="brand-mark"><svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.8" d="M12 20c-2.6-2.2-5.4-3.4-8.5-3.1V5.3c3.7-.4 6.3.8 8.5 3.3 2.2-2.5 4.8-3.7 8.5-3.3v11.6c-3.1-.3-5.9.9-8.5 3.1Z"/><path d="M12 8.6V20M7 10.7l2 1.8m8-1.8-2 1.8"/></svg></span><span class="brand-text">Ágape<span>Journey</span></span></a>
       <nav class="main-nav" aria-label="Navegação principal">
-        <button class="nav-link active" id="navCreate" aria-current="page"><span class="nav-symbol book-symbol" aria-hidden="true"></span><span>Devocionais</span></button>
-        <button class="nav-link" id="navSaved"><span class="nav-symbol bookmark-symbol" aria-hidden="true"></span><span>Salvos</span><span id="savedCount" class="count" hidden>0</span></button>
-        <button class="nav-link" id="navJourney"><span class="nav-symbol calendar-symbol" aria-hidden="true"></span><span>Jornada 365</span></button>
+        <button class="nav-link active" id="navCreate" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9.8 4.3 6.7 4 3 5v14c3.7-1 6.8-.7 9 1.5 2.2-2.2 5.3-2.5 9-1.5V5c-3.7-1-6.8-.7-9 1.5ZM12 6.5v14"/><path d="M6.5 9h2M15.5 9h2"/></svg><span>Devocionais</span></button>
+        <button class="nav-link" id="navSaved"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></svg><span>Salvos</span><span id="savedCount" class="count" hidden>0</span></button>
+        <button class="nav-link" id="navJourney"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3.5 10h17m-12 5 2 2 4.5-4.5"/></svg><span>Jornada 365</span></button>
+        <button class="nav-link mobile-account" id="navAccount" aria-haspopup="dialog"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2"/><path d="M4.5 21v-2.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg><span>Conta</span></button>
       </nav>
       <div class="sidebar-bottom">
-        <div id="accountPanel" class="account-panel"><span id="accountName" class="account-name">Sua conta</span><a class="account-action" id="accountAction" href="/signin-with-chatgpt?return_to=%2F" target="_top">Entrar / criar conta</a><span id="accountStatus" class="account-status">Sincronize seus estudos.</span></div>
-        <button class="theme-switch" id="themeToggle" aria-label="Ativar modo escuro" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span id="themeLabel">Modo escuro</span></button>
-        <div class="sidebar-caption">Sela · Leitura cristã</div>
+        <button class="account-panel" id="accountAction" aria-haspopup="dialog"><span class="account-avatar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2"/><path d="M4.5 21v-2.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg></span><span class="account-detail"><span id="accountName" class="account-name">Sua conta</span><span id="accountStatus" class="account-status">Entrar ou cadastrar</span></span><span class="account-chevron" aria-hidden="true">›</span></button>
+        <button class="theme-switch" id="themeToggle" aria-label="Ativar modo escuro" aria-pressed="false"><svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 15.2A8.8 8.8 0 0 1 8.8 3.4 8.9 8.9 0 1 0 20.6 15.2Z"/></svg><svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg><span id="themeLabel">Modo escuro</span></button>
       </div>
     </div>
   </header>
   <main id="main">
     <div id="createView">
-      <div class="workspace-head"><div><h1>Devocionais</h1><p>Medite na Palavra, estude e registre suas reflexões.</p></div></div>
+      <div class="workspace-head"><div><h1>Devocionais</h1><p>Seu momento de oração e estudo da Palavra.</p></div></div>
       <section class="search-panel" aria-labelledby="searchTitle">
         <form id="generateForm" novalidate>
-          <label id="searchTitle" for="topic">Tema do devocional</label>
+          <div class="search-intro"><label id="searchTitle" for="topic">Sobre o que você quer refletir?</label><span>Escolha um tema para sua leitura de hoje.</span></div>
           <div class="input-line">
             <span class="search-icon" aria-hidden="true"></span>
             <input id="topic" name="topic" placeholder="Ex.: fé, oração, esperança" maxlength="120" autocomplete="off" required />
@@ -54,8 +55,8 @@
           <h2>Leitura</h2>
           <div class="toolbar">
             <div class="size-control" aria-label="Tamanho do texto"><button id="fontDown" class="size-btn" aria-label="Diminuir tamanho do texto">A−</button><span id="fontValue" aria-live="polite">100%</span><button id="fontUp" class="size-btn" aria-label="Aumentar tamanho do texto">A+</button></div>
-            <button class="action" id="copyBtn" aria-label="Copiar devocional"><span class="copy-icon" aria-hidden="true"></span><span>Copiar</span></button>
-            <button class="action" id="saveBtn" aria-label="Salvar devocional" aria-pressed="false"><span id="heart" aria-hidden="true">♡</span><span id="saveText">Salvar</span></button>
+            <button class="action" id="copyBtn" aria-label="Copiar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar</span></button>
+            <button class="action" id="saveBtn" aria-label="Salvar devocional" aria-pressed="false"><svg class="ui-icon save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.4c0 4.4-5.5 8-8.8 11-3.3-3-8.8-6.6-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg><span id="saveText">Salvar</span></button>
           </div>
         </div>
         <div class="reading-layout">
@@ -148,6 +149,30 @@
     </section>
   </main>
 </div>
+<dialog id="accountDialog" class="account-dialog" aria-label="Sua conta Ágape Journey">
+  <div class="dialog-top"><span class="brand-mark"><svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.8" d="M12 20c-2.6-2.2-5.4-3.4-8.5-3.1V5.3c3.7-.4 6.3.8 8.5 3.3 2.2-2.5 4.8-3.7 8.5-3.3v11.6c-3.1-.3-5.9.9-8.5 3.1Z"/><path d="M12 8.6V20M7 10.7l2 1.8m8-1.8-2 1.8"/></svg></span><button class="dialog-close" id="closeAccount" aria-label="Fechar" type="button"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="authGuest">
+    <h2 id="authTitle">Entre na sua conta</h2>
+    <p id="authIntro">Guarde seus devocionais, anotações e progresso em um só lugar.</p>
+    <form id="authForm">
+      <label for="authEmail">E-mail</label>
+      <input type="email" id="authEmail" maxlength="254" autocomplete="email" placeholder="voce@exemplo.com" required>
+      <label for="authPassword">Senha</label>
+      <div class="password-field"><input type="password" id="authPassword" maxlength="128" autocomplete="current-password" required><button type="button" id="showPassword" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+      <small id="passwordHint" hidden>Use pelo menos 15 caracteres. Uma frase longa é uma ótima escolha.</small>
+      <p id="authError" class="error" role="alert" hidden></p>
+      <button class="primary auth-submit" id="authSubmit" type="submit"><span id="authSubmitText">Entrar</span> <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    </form>
+    <p class="auth-alternate"><span id="authAlternateText">Ainda não tem conta?</span> <button class="bare-button" id="authAlternate" type="button">Criar conta</button></p>
+    <p class="auth-beta-note" id="authBetaNote" hidden>Beta privado: ainda não enviamos e-mails de confirmação ou recuperação de senha.</p>
+  </div>
+  <div id="authMember" hidden>
+    <h2>Minha conta</h2><p id="authMemberEmail" class="member-email"></p>
+    <div class="account-sync-badge">Biblioteca, anotações e jornada sincronizadas</div>
+    <p id="memberError" class="error" role="alert" hidden></p>
+    <button class="action logout-button" id="logoutAccount" type="button">Sair da conta</button>
+  </div>
+</dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

@@ -17,8 +17,7 @@
     $("themeToggle").setAttribute("aria-pressed",String(theme==="dark"));
     $("themeToggle").setAttribute("aria-label",theme==="dark"?"Ativar modo claro":"Ativar modo escuro");
     $("themeLabel").textContent=theme==="dark"?"Modo claro":"Modo escuro";
-    $("themeToggle").querySelector(".theme-icon").textContent=theme==="dark"?"☀":"☾";
-    $("themeColor").setAttribute("content",theme==="dark"?"#141a17":"#f3f5f4");
+    $("themeColor").setAttribute("content",theme==="dark"?"#15161a":"#f7f5f2");
     if(save)setPreference("sela.theme",theme);
   }
   const storedTheme=getPreference("sela.theme","");
@@ -60,6 +59,7 @@
   const getNote=id=>typeof notes[id]==="string"?notes[id]:"";
   function showNote(d){$("noteInput").value=getNote(d.id);$("noteStatus").textContent=getNote(d.id)?"Anotação salva "+storageDescription()+".":"Salvas "+storageDescription()+"."; }
   $("noteInput").addEventListener("input",()=>{
+    if(!accountLoaded){$("noteInput").value=getNote(current.id);return;}
     const text=$("noteInput").value.slice(0,4000),id=current.id;
     if(text.trim())notes[id]=text;else delete notes[id];
     if(accountMode==="online"){
@@ -122,12 +122,12 @@
   function textEl(tag,text,className){let e=document.createElement(tag);e.textContent=text;if(className)e.className=className;return e;}
   function updateSave(){
     const isSaved=saved.some(d=>d.id===current.id);
-    $("saveBtn").setAttribute("aria-pressed",String(isSaved));$("saveBtn").setAttribute("aria-label",isSaved?"Remover devocional dos salvos":"Salvar devocional");$("heart").textContent=isSaved?"♥":"♡";$("saveText").textContent=isSaved?"Salvo":"Salvar";
+    $("saveBtn").setAttribute("aria-pressed",String(isSaved));$("saveBtn").setAttribute("aria-label",isSaved?"Remover devocional dos salvos":"Salvar devocional");$("saveText").textContent=isSaved?"Salvo":"Salvar";
     $("savedCount").textContent=saved.length;$("savedCount").hidden=!saved.length;
   }
   let saveInFlight=false;
   async function persist(next){
-    if(saveInFlight)return false;saveInFlight=true;
+    if(saveInFlight||!accountLoaded)return false;saveInFlight=true;
     try{
       if(accountMode==="online"){
         const removed=saved.filter(d=>!next.some(x=>x.id===d.id));
@@ -341,13 +341,15 @@
     }
     if(!keepJourney){activeDay=null;$("journeyReadBanner").hidden=true;}
     if(library||annual){cancelGeneration();closeVideo();if(library)renderSaved();else renderJourney();}
+    const view=which==="saved"?$("savedView"):which==="journey"?$("journeyView"):$("createView");
+    view.classList.remove("view-enter");void view.offsetWidth;view.classList.add("view-enter");
     window.scrollTo({top:0,behavior:"auto"});
   }
   function renderSaved(){
     const list=$("savedList");list.replaceChildren();
     const keyword=normalize($("savedSearch").value);
     const matches=saved.filter(d=>!keyword||normalize(d.title+" "+d.topic+" "+d.ref+" "+getNote(d.id)).includes(keyword));
-    if(!saved.length){let box=document.createElement("div");box.className="empty";let b=textEl("button","Criar devocional","primary");b.onclick=()=>switchView("create");box.append(textEl("h2","Nenhum devocional salvo"),textEl("p","Salve uma reflexão para encontrá-la novamente neste dispositivo."),b);list.append(box);return;}
+    if(!saved.length){let box=document.createElement("div");box.className="empty";let b=textEl("button","Criar devocional","primary");b.onclick=()=>switchView("create");box.append(textEl("h2","Nenhum devocional salvo"),textEl("p","Salve uma reflexão para encontrá-la novamente na sua biblioteca."),b);list.append(box);return;}
     if(!matches.length){let box=document.createElement("div");box.className="empty";const b=textEl("button","Limpar busca","primary");b.onclick=()=>{$("savedSearch").value="";renderSaved();};box.append(textEl("h2","Nenhum resultado"),textEl("p","Tente outra palavra na biblioteca."),b);list.append(box);return;}
     for(const d of matches){
       const card=document.createElement("article");card.className="saved-card";let date;
@@ -374,7 +376,7 @@
     const seq=generationSequence;
     let devotional=generate(clean);
     if(options.id)devotional.id=options.id;
-    if(aiReady){
+    if(aiReady&&accountMode==="online"){
       $("generateButton").disabled=true;$("generateButton").textContent="Gerando…";
       generationAbort=new AbortController();
       try{
@@ -393,7 +395,7 @@
       finally{if(seq===generationSequence){$("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";generationAbort=null;}}
       if(seq!==generationSequence)return;
     }
-    render(devotional);$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai"||!aiReady)notify("Seu devocional está pronto.");
+    render(devotional);$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai"||!aiReady||accountMode!=="online")notify("Seu devocional está pronto.");
     return devotional;
   }
   const journeyTools=window.SELA_JOURNEY;
@@ -405,28 +407,112 @@
   function updateAccountUI(){
     const logged=accountMode==="online";
     $("accountName").textContent=logged?accountName:"Sua conta";
-    $("accountAction").textContent=logged?"Sair":"Entrar / criar conta";
-    $("accountAction").href=logged?"/signout-with-chatgpt?return_to=%2F":"/signin-with-chatgpt?return_to=%2F";
-    $("accountStatus").textContent=logged?"Sincronização ativa":accountLoaded?"Acesse em outros dispositivos.":"Verificando sua conta…";
+    $("accountStatus").textContent=logged?"Sincronização ativa":accountLoaded?"Entrar ou cadastrar":"Verificando conta…";
     $("libraryStatus").textContent=logged?"Salvos e anotações sincronizados na sua conta.":"Salvos e anotações neste dispositivo.";
     $("importLocal").hidden=!logged||(!readSaved().length&&!Object.keys(readLocalNotes()).length);
     $("journeySetupStatus").textContent=logged?"Sua jornada será salva na sua conta.":"Entre em sua conta para continuar em outros dispositivos.";
+    $("authGuest").hidden=logged;$("authMember").hidden=!logged;
+    $("authMemberEmail").textContent=logged?accountName:"";
+    $("navAccount").setAttribute("aria-label",logged?"Minha conta":"Entrar ou criar conta");
+  }
+  function clearAccount(){
+    cancelGeneration();closeVideo();
+    for(const pending of pendingNotes.values())clearTimeout(pending.timer);
+    pendingNotes.clear();noteWrites.clear();noteRevision.clear();
+    accountMode="guest";accountName="";
+    saved=readSaved();notes=readLocalNotes();journey=readLocalJourney();
+    activeDay=null;journeyMonth=0;journeyBusy=false;
+    $("journeyReadBanner").hidden=true;
+    $("topic").value="";$("savedSearch").value="";
+    render(generate("Fé"));switchView("create");
   }
   async function loadAccount(){
+    let ok=false;
     try{
       const res=await fetch("/api/account",{headers:{Accept:"application/json"},cache:"no-store"}),data=await res.json();
-      if(data.status==="ok"){
+      if(res.ok&&data.status==="ok"){
+        if(accountMode!=="online"){activeDay=null;journeyMonth=0;$("journeyReadBanner").hidden=true;}
         accountMode="online";accountName=data.name||"Minha conta";
         saved=Array.isArray(data.saved)?data.saved:[];notes=data.notes&&typeof data.notes==="object"?data.notes:{};journey=data.journey||null;
-        if(data.signOut)$("accountAction").href=data.signOut;
-      }else if(data.status==="guest"&&data.signIn)$("accountAction").href=data.signIn;
-      else if(data.status==="unavailable")notify("Conta temporariamente indisponível; dados do dispositivo preservados.");
+        ok=true;
+      }else if(data.status==="guest"){
+        if(accountMode==="online")clearAccount();
+        ok=true;
+      }else notify("Conta temporariamente indisponível; dados do dispositivo preservados.");
     }catch{notify("Não foi possível verificar sua conta.");}
     accountLoaded=true;updateAccountUI();updateSave();showNote(current);
     if(!$("savedView").hidden)renderSaved();
     if(!$("journeyView").hidden)renderJourney();
     if(activeDay)updateJourneyBanner();
+    return ok;
   }
+  let authMode="login",authBusy=false;
+  function showAuthError(message,member=false){const el=$(member?"memberError":"authError");el.textContent=message;el.hidden=!message;}
+  function authModeTo(mode){
+    authMode=mode;const signup=mode==="signup";
+    $("authTitle").textContent=signup?"Crie sua conta":"Entre na sua conta";
+    $("authIntro").textContent=signup?"Comece sua jornada e leve seus estudos com você.":"Guarde seus devocionais, anotações e progresso em um só lugar.";
+    $("authPassword").value="";$("authPassword").type="password";$("showPassword").textContent="Mostrar";$("showPassword").setAttribute("aria-pressed","false");
+    $("showPassword").setAttribute("aria-label","Mostrar senha");
+    $("authPassword").autocomplete=signup?"new-password":"current-password";
+    $("authPassword").minLength=signup?15:1;
+    $("passwordHint").hidden=!signup;$("authBetaNote").hidden=!signup;
+    $("authSubmitText").textContent=signup?"Criar conta":"Entrar";
+    $("authAlternateText").textContent=signup?"Já tem uma conta?":"Ainda não tem conta?";
+    $("authAlternate").textContent=signup?"Entrar":"Criar conta";
+    showAuthError("");
+  }
+  function openAccount(){
+    if(!accountLoaded){notify("Verificando sua conta…");return;}
+    if($("accountDialog").open)return;
+    authModeTo("login");showAuthError("",true);updateAccountUI();
+    $("accountDialog").showModal();
+    if(accountMode!=="online")$("authEmail").focus();
+  }
+  function setAuthBusy(busy){
+    authBusy=busy;
+    for(const id of ["authSubmit","authAlternate","authEmail","authPassword","closeAccount","logoutAccount","showPassword"])$(id).disabled=busy;
+  }
+  async function authRequest(op,fields={}){
+    const res=await fetch("/api/auth",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({op,...fields})});
+    return {ok:res.ok,data:await res.json()};
+  }
+  $("accountAction").onclick=openAccount;$("navAccount").onclick=openAccount;
+  $("closeAccount").onclick=()=>{$("accountDialog").close();};
+  $("accountDialog").addEventListener("cancel",e=>{if(authBusy)e.preventDefault();});
+  $("accountDialog").addEventListener("close",()=>{$("authPassword").value="";$("authPassword").type="password";});
+  $("authAlternate").onclick=()=>authModeTo(authMode==="login"?"signup":"login");
+  $("showPassword").onclick=()=>{const revealed=$("authPassword").type==="password";$("authPassword").type=revealed?"text":"password";$("showPassword").textContent=revealed?"Ocultar":"Mostrar";$("showPassword").setAttribute("aria-pressed",String(revealed));$("showPassword").setAttribute("aria-label",revealed?"Ocultar senha":"Mostrar senha");};
+  $("authForm").onsubmit=async e=>{
+    e.preventDefault();if(authBusy)return;showAuthError("");
+    const email=$("authEmail").value.trim(),password=$("authPassword").value,mode=authMode;
+    if(mode==="signup"&&password.length<15){showAuthError("Escolha uma senha com pelo menos 15 caracteres.");return;}
+    setAuthBusy(true);$("authSubmitText").textContent=mode==="signup"?"Criando conta…":"Entrando…";
+    try{
+      const result=await authRequest(mode,{email,password});
+      $("authPassword").value="";
+      if(!result.ok){
+        const messages={invalid_credentials:"E-mail ou senha incorretos.",account_unavailable:"Não foi possível criar a conta. Se já se cadastrou, tente entrar.",weak_password:"Escolha uma senha com pelo menos 15 caracteres.",rate_limit:"Muitas tentativas. Aguarde alguns minutos para tentar novamente.",unavailable:"Não foi possível acessar sua conta agora. Tente novamente.",invalid:"Confira o e-mail e a senha."};
+        showAuthError(messages[result.data.status]||"Não foi possível continuar.");return;
+      }
+      if(!await loadAccount()||accountMode!=="online"){showAuthError("A sessão foi criada, mas seus dados não carregaram. Recarregue a página para continuar.");return;}
+      $("accountDialog").close();notify(mode==="signup"?"Conta criada. Bem-vindo à Jornada!":"Bem-vindo de volta!");
+    }catch{showAuthError("Não foi possível conectar. Tente novamente.");}
+    finally{setAuthBusy(false);$("authSubmitText").textContent=mode==="signup"?"Criar conta":"Entrar";}
+  };
+  $("logoutAccount").onclick=async()=>{
+    if(authBusy)return;showAuthError("",true);
+    if(saveInFlight||journeyBusy||$("importLocal").disabled){showAuthError("Aguarde a sincronização em andamento.");return;}
+    setAuthBusy(true);
+    try{
+      for(const id of [...pendingNotes.keys()])flushNote(id);
+      const writes=await Promise.allSettled([...noteWrites.values()]);
+      if(writes.some(x=>x.status==="rejected")){showAuthError("Uma anotação não sincronizou. Edite e salve antes de sair.");return;}
+      const result=await authRequest("logout");if(!result.ok)throw Error("logout failed");
+      $("accountDialog").close();clearAccount();updateAccountUI();notify("Você saiu da sua conta.");
+    }catch{showAuthError("Não foi possível sair. Tente novamente.");}
+    finally{setAuthBusy(false);}
+  };
   $("importLocal").onclick=async()=>{
     if(accountMode!=="online")return;
     if(!confirm("Importar devocionais salvos e anotações deste dispositivo para sua conta?"))return;

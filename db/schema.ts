@@ -36,3 +36,26 @@ export const aiUsage = sqliteTable("ai_usage", {
   day: text("day").notNull(),
   count: integer("count").notNull().default(0),
 }, t => [primaryKey({columns:[t.userId,t.day]})]);
+
+// Application accounts are independent of hosted Site access.
+// A matched, trusted native identity can reuse its existing profile ID.
+export const appAccounts = sqliteTable("app_accounts", {
+  userId: text("user_id").primaryKey(),
+  email: text("email").notNull().unique(),
+  salt: text("salt").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  kdf: text("kdf").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const authSessions = sqliteTable("auth_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: text("user_id").notNull().references(()=>appAccounts.userId,{onDelete:"cascade"}),
+  expiresAt: integer("expires_at").notNull(),
+});
+
+export const authAttempts = sqliteTable("auth_attempts", {
+  scope: text("scope").notNull(),
+  period: integer("period").notNull(),
+  count: integer("count").notNull(),
+}, t=>[primaryKey({columns:[t.scope,t.period]})]);

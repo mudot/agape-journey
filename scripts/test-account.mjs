@@ -1,11 +1,11 @@
 // Pure route-level regression test: trusted identity is mocked; no production traffic or API keys.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { transform } from "esbuild";
 
 const conn=new DatabaseSync(":memory:");
-conn.exec(await readFile(new URL("../drizzle/0000_heavy_alex_wilder.sql",import.meta.url),"utf8"));
+for(const name of (await readdir(new URL("../drizzle/",import.meta.url))).filter(x=>x.endsWith(".sql")).sort())conn.exec(await readFile(new URL("../drizzle/"+name,import.meta.url),"utf8"));
 class Statement {
  constructor(sql,params=[]){this.sql=sql;this.params=params}
  bind(...params){return new Statement(this.sql,params)}
@@ -15,13 +15,13 @@ class Statement {
 }
 const DB={prepare:sql=>new Statement(sql),batch:async stmts=>Promise.all(stmts.map(s=>s.run()))};
 let identity=null;
-globalThis.__selaAccountQA={env:{DB},getChatGPTUser:async()=>identity,chatGPTSignInPath:()=>"/signin-with-chatgpt?return_to=%2F",chatGPTSignOutPath:()=>"/signout-with-chatgpt?return_to=%2F"};
+globalThis.__selaAccountQA={env:{DB},getAppUser:async()=>identity};
 const file=await readFile(new URL("../app/api/account/route.ts",import.meta.url),"utf8");
-const input=file.replace('import { env } from "cloudflare:workers";','const {env}=globalThis.__selaAccountQA;').replace('import { getChatGPTUser, chatGPTSignInPath, chatGPTSignOutPath } from "../../chatgpt-auth";','const {getChatGPTUser,chatGPTSignInPath,chatGPTSignOutPath}=globalThis.__selaAccountQA;');
+const input=file.replace('import { env } from "cloudflare:workers";','const {env}=globalThis.__selaAccountQA;').replace('import { getAppUser } from "../../account-auth";','const {getAppUser}=globalThis.__selaAccountQA;');
 const {code}=await transform(input,{loader:"ts",format:"esm"});
 const route=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 async function post(body){const r=await route.POST(new Request("https://sela.test/api/account",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://sela.test"},body:JSON.stringify(body)}));return {http:r.status,...await r.json()}}
-async function get(){return (await route.GET()).json()}
+async function get(){return (await route.GET(new Request("https://agape.test/api/account"))).json()}
 const user=uid=>({userId:uid,fullName:"Pessoa "+uid,email:uid+"@example.invalid"});
 const dev={id:"fe",topic:"Fé",title:"Um passo de confiança",theme:"Fé",ref:"Hebreus 11:1",verse:"Uma paráfrase",study:"Hebreus 11:1-6",context:"Contexto do estudo.",paragraphs:["Reflexão","Pergunta?"],extra:[],source:"ai",fallback:false,created:new Date().toISOString()};
 assert.equal((await get()).status,"guest");

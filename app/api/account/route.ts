@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { getChatGPTUser, chatGPTSignInPath, chatGPTSignOutPath } from "../../chatgpt-auth";
+import { getAppUser } from "../../account-auth";
 
 const db=()=>env.DB;
 const response=(status:string,extra:Record<string,unknown>={},code=200)=>Response.json({status,...extra},{status:code,headers:{"Cache-Control":"private, no-store"}});
@@ -29,21 +29,21 @@ async function getPlan(userId:string){
 }
 async function register(userId:string){await db()!.prepare("INSERT INTO profiles(user_id,created_at) VALUES(?,?) ON CONFLICT(user_id) DO NOTHING").bind(userId,Date.now()).run();}
 
-export async function GET(){
-  const user=await getChatGPTUser();
-  if(!user)return response("guest",{signIn:chatGPTSignInPath("/")});
+export async function GET(req:Request){
+  const user=await getAppUser(req);
+  if(!user)return response("guest");
   if(!db())return response("unavailable",{},503);
   try{
     await register(user.userId);
     const rows=await db()!.prepare("SELECT entry_id,devotional,is_saved,note FROM library WHERE user_id=? ORDER BY updated_at DESC LIMIT 1000").bind(user.userId).all<{entry_id:string;devotional:string|null;is_saved:number;note:string}>();
     const saved=rows.results.filter(x=>x.is_saved&&x.devotional).map(x=>parse(x.devotional)).filter(Boolean);
     const notes=Object.fromEntries(rows.results.filter(x=>x.note).map(x=>[x.entry_id,x.note]));
-    return response("ok",{name:user.fullName||user.email,saved,notes,journey:await getPlan(user.userId),signOut:chatGPTSignOutPath("/")});
-  }catch{console.warn("Sela account: read_failed");return response("unavailable",{},503);}
+    return response("ok",{name:user.email,saved,notes,journey:await getPlan(user.userId)});
+  }catch{console.warn("Agape account: read_failed");return response("unavailable",{},503);}
 }
 
 export async function POST(req:Request){
-  const user=await getChatGPTUser(); if(!user)return response("sign_in_required",{},401);
+  const user=await getAppUser(req); if(!user)return response("sign_in_required",{},401);
   const database=db();if(!database)return response("unavailable",{},503);
   const origin=req.headers.get("origin");if(origin&&origin!==new URL(req.url).origin)return response("invalid",{},403);
   if(!req.headers.get("content-type")?.includes("application/json"))return response("invalid",{},400);
@@ -88,5 +88,5 @@ export async function POST(req:Request){
       if(!result.meta.changes)return response("not_found",{},404);
     }else return response("invalid",{},400);
     return response("ok");
-  }catch{console.warn("Sela account: write_failed");return response("unavailable",{},503);}
+  }catch{console.warn("Agape account: write_failed");return response("unavailable",{},503);}
 }

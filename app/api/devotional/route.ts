@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import catalog from "./catalog.json";
-import { getChatGPTUser } from "../../chatgpt-auth";
+import { getAppUser } from "../../account-auth";
 
 const config=env as { OPENAI_API_KEY?:string; OPENAI_MODEL?:string };
 function reply(status:string, extra:Record<string,unknown>={}, code=200){
@@ -9,7 +9,7 @@ function reply(status:string, extra:Record<string,unknown>={}, code=200){
 
 // Diagnostic values are a small allowlist, not raw provider messages or credentials.
 function unavailable(reason:string){
-  console.warn("Sela AI:",reason);
+  console.warn("Agape AI:",reason);
   return reply("provider_unavailable",{reason});
 }
 async function classify(result:Response):Promise<string>{
@@ -46,7 +46,7 @@ export async function POST(req:Request){
   const topic=typeof body?.topic==="string"?body.topic.trim().replace(/\s+/g," "):"";
   if(!topic||topic.length>120||!/\p{L}/u.test(topic))return reply("invalid",{},400);
   // Account-scoped request budget protects the public launch from unbounded API usage.
-  const user=await getChatGPTUser();
+  const user=await getAppUser(req);
   if(!user)return reply("sign_in_required",{},401);
   if(!env.DB)return unavailable("storage");
   try{
