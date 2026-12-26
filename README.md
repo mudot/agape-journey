@@ -1,0 +1,27 @@
+# Sela — Devocionais
+
+Aplicativo web responsivo, em português brasileiro, para leitura e estudo cristão. O projeto usa Vinext e Cloudflare no Sites.
+
+## Experiência
+- Geração temática instantânea com 24 temas e combinação de palavras-chave; fallback identificado para temas livres.
+- Versículo base, reflexão, passagem bíblica, contexto, sugestões de vídeos e fontes.
+- Leitura com fonte ajustável, modo escuro/claro, sumário e navegação compacta.
+- Favoritos e anotações persistentes por tema, armazenados no navegador do dispositivo.
+- 30 vídeos reais pesquisados, filtrados por tema, miniaturas e player oficial na própria tela; link externo alternativo.
+
+## Texto bíblico
+26 capítulos da Almeida Revista e Corrigida (Lisboa, 1911) incluídos localmente, com grafia histórica, sem notas editoriais; as 50 referências do catálogo funcionam sem rede. A edição é de domínio público. Ver `BIBLE-SOURCES.json` para a proveniência de cada capítulo, Project Gutenberg 62383 e estruturação CC0 do repositório mazza/biblia-arc1911. A Bible API fornece fallback para referências não incluídas; sua disponibilidade externa não é garantida.
+
+## Integrações opcionais
+Configure segredos no ambiente de servidor, nunca no navegador ou repositório:
+- `YOUTUBE_API_KEY`: habilita pesquisa ao vivo pela API oficial YouTube Data v3, com filtro de vídeos incorporáveis. Sem a chave, opera com catálogo local.
+- `OPENAI_API_KEY`: habilita geração dinâmica de reflexões via Responses API, com seleção de referências bíblicas do catálogo e validação estrutural. Sem chave ou em caso de erro, gera reflexão local.
+- `OPENAI_MODEL`: opcional; padrão gpt-5.4-mini.
+
+As integrações ao vivo ainda precisam ser validadas com credenciais reais. Instagram e Dailymotion não estão integrados.
+
+## Desenvolvimento
+- Instale dependências com o gerenciador configurado; execute `npm run dev` e `npm run build`.
+- HTML em `app/sela.html`, recursos em `public/`, endpoints em `app/api/`.
+- Confirme o repositório GitHub de destino antes de sincronizar.
+- O progresso comprovado está em `CHECKLIST.md`.
