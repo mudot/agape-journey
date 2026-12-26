@@ -16,9 +16,9 @@ Aplicativo web responsivo, em português brasileiro, para leitura e estudo crist
 Configure segredos no ambiente de servidor, nunca no navegador ou repositório:
 - `YOUTUBE_API_KEY`: habilita pesquisa ao vivo pela API oficial YouTube Data v3, com filtro de vídeos incorporáveis. Sem a chave, opera com catálogo local.
 - `OPENAI_API_KEY`: habilita geração dinâmica de reflexões via Responses API, com seleção de referências bíblicas do catálogo e validação estrutural. Sem chave ou em caso de erro, gera reflexão local.
-- `OPENAI_MODEL`: opcional; padrão gpt-5.4-mini.
+- `OPENAI_MODEL`: opcional; padrão gpt-6-luna (modo rápido).
 
-As integrações ao vivo ainda precisam ser validadas com credenciais reais. Instagram e Dailymotion não estão integrados.
+A chave da OpenAI foi configurada no Sites; a geração ao vivo foi confirmada em produção em 26/12/2026. O catálogo local segue disponível quando a API falha. O código das versões 3 e 4 foi sincronizado no repositório privado mudot/sela-devocionais. A sincronização é feita por versão, não continuamente. Instagram e Dailymotion não estão integrados.
 
 ## Desenvolvimento
 - Instale dependências com o gerenciador configurado; execute `npm run dev` e `npm run build`.

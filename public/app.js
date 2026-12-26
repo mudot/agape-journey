@@ -344,7 +344,10 @@
         if(data.status==="ok"&&g&&typeof g.title==="string"&&Array.isArray(g.paragraphs)&&typeof g.ref==="string"&&typeof g.study==="string"){
           devotional={...devotional,...g,id:devotional.id,topic:devotional.topic,extra:devotional.extra.filter(x=>x.ref!==g.study),created:new Date().toISOString()};
         }else if(data.status==="not_configured")aiReady=false;
-        else notify("Geração online indisponível. Usando reflexão temática.");
+        else {
+          const hints={quota:"Limite ou saldo da API atingido.",authentication:"A chave da API não foi aceita.",model_access:"Modelo indisponível para o projeto.",permission:"A API precisa de permissão.",rate_limit:"Limite de solicitações atingido.",timeout:"A solicitação demorou demais."};
+          notify((hints[data.reason]||"Geração online indisponível.")+" Usando reflexão temática.");
+        }
       }catch(err){if(seq!==generationSequence)return;notify("Geração online indisponível. Usando reflexão temática.");}
       finally{if(seq===generationSequence){$("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";generationAbort=null;}}
       if(seq!==generationSequence)return;

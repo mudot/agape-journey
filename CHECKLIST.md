@@ -17,9 +17,11 @@
 - [x] Geração com IA: endpoint de servidor, validação de estrutura e referências do catálogo, fallback local implementados.
 
 ## 3. Ativação final
-- [ ] Ativar e testar geração dinâmica com OPENAI_API_KEY.
+- [x] Configurar OPENAI_API_KEY como segredo no servidor e republicar.
+- [x] Confirmar geração dinâmica via API real: HTTP 200, status ok, origem ai, Romanos 12:12, em 26/12/2026.
 - [ ] Ativar e testar busca YouTube em tempo real com YOUTUBE_API_KEY.
-- [ ] Vincular projeto ao repositório GitHub de destino.
+- [x] Sincronizar código publicado no repositório privado mudot/sela-devocionais; integridade verificada na versão 3 e atualização da versão 4.
+- [ ] Sincronização automática contínua (não disponível no vínculo atual).
 - [ ] Avaliar Instagram/Dailymotion após confirmar credenciais e suporte a incorporação.
 
 Critério: marcar apenas itens com evidência de implementação ou teste.
