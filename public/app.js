@@ -31,10 +31,10 @@
     document.documentElement.style.setProperty("--reading-size",(1.125*fontScales[fontIndex])+"rem");
     $("fontValue").textContent=Math.round(fontScales[fontIndex]*100)+"%";
     $("fontDown").disabled=fontIndex===0;$("fontUp").disabled=fontIndex===fontScales.length-1;
-    setPreference("sela.fontIndex",String(fontIndex));
+    if(!window.AGAPE||accountMode!=="online")setPreference("sela.fontIndex",String(fontIndex));
   }
-  $("fontDown").onclick=()=>{if(fontIndex>0){fontIndex--;updateFont();}};
-  $("fontUp").onclick=()=>{if(fontIndex<fontScales.length-1){fontIndex++;updateFont();}};
+  $("fontDown").onclick=()=>{if(fontIndex>0){fontIndex--;updateFont();document.dispatchEvent(new CustomEvent("agape:font",{detail:fontIndex}));}};
+  $("fontUp").onclick=()=>{if(fontIndex<fontScales.length-1){fontIndex++;updateFont();document.dispatchEvent(new CustomEvent("agape:font",{detail:fontIndex}));}};
   updateFont();
   const notesKey="sela.notes.v1",journeyKey="sela.journey.v1";
   let accountMode="guest", accountName="", accountLoaded=false;
@@ -286,7 +286,7 @@
       $("passageStatus").textContent="Texto bíblico indisponível no momento.";
       $("passageText").append(textEl("p","Consulte a passagem completa pelo link abaixo."));
       $("retryPassage").hidden=false;
-    }
+    }finally{if(seq===bibleSequence)document.dispatchEvent(new Event("agape:passage"));}
   }
   $("retryPassage").onclick=()=>loadBible(current);
   function extraPassage(ex){
@@ -331,17 +331,19 @@
     ].map(link));
     $("modeNote").textContent=d.fallback?"Reflexão geral. Confira a passagem e seu contexto.":d.source==="ai"?"Reflexão elaborada por IA. A passagem é consultada separadamente; verifique seu contexto.":"Reflexão autoral baseada na passagem indicada.";
     document.querySelectorAll(".chip").forEach(ch=>ch.classList.toggle("selected",normalize(ch.dataset.topic)===normalize(d.topic)));
-    updateSave();
+    updateSave();document.dispatchEvent(new CustomEvent("agape:reading",{detail:d}));
   }
   function switchView(which,keepJourney=false){
-    const library=which==="saved",annual=which==="journey";
-    $("createView").hidden=library||annual;$("savedView").hidden=!library;$("journeyView").hidden=!annual;
-    for(const [id,active] of [["navCreate",!library&&!annual],["navSaved",library],["navJourney",annual]]){
+    const library=which==="saved",annual=which==="journey",groups=which==="groups",settings=which==="settings";
+    const views={create:"createView",saved:"savedView",journey:"journeyView",groups:"groupsView",settings:"settingsView"};
+    for(const [name,id] of Object.entries(views))$(id).hidden=which!==name;
+    for(const [id,active] of [["navCreate",which==="create"],["navSaved",library],["navJourney",annual],["navGroups",groups],["navAccount",settings]]){
       $(id).classList.toggle("active",active);$(id).setAttribute("aria-current",active?"page":"false");
     }
     if(!keepJourney){activeDay=null;$("journeyReadBanner").hidden=true;}
-    if(library||annual){cancelGeneration();closeVideo();if(library)renderSaved();else renderJourney();}
-    const view=which==="saved"?$("savedView"):which==="journey"?$("journeyView"):$("createView");
+    if(which!=="create"){cancelGeneration();closeVideo();if(library)renderSaved();else if(annual)renderJourney();}
+    const view=$(views[which]||views.create);
+    document.dispatchEvent(new CustomEvent("agape:view",{detail:which}));
     view.classList.remove("view-enter");void view.offsetWidth;view.classList.add("view-enter");
     window.scrollTo({top:0,behavior:"auto"});
   }
@@ -375,7 +377,7 @@
     $("inputError").hidden=true;$("topic").value=clean;cancelGeneration();
     const seq=generationSequence;
     let devotional=generate(clean);
-    if(options.id)devotional.id=options.id;
+    devotional.id=options.id||crypto.randomUUID();
     if(aiReady&&accountMode==="online"){
       $("generateButton").disabled=true;$("generateButton").textContent="Gerando…";
       generationAbort=new AbortController();
@@ -395,7 +397,7 @@
       finally{if(seq===generationSequence){$("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";generationAbort=null;}}
       if(seq!==generationSequence)return;
     }
-    render(devotional);$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai"||!aiReady||accountMode!=="online")notify("Seu devocional está pronto.");
+    render(devotional);document.dispatchEvent(new CustomEvent("agape:generated",{detail:devotional}));$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai"||!aiReady||accountMode!=="online")notify("Seu devocional está pronto.");
     return devotional;
   }
   const journeyTools=window.SELA_JOURNEY;
@@ -424,7 +426,7 @@
     activeDay=null;journeyMonth=0;journeyBusy=false;
     $("journeyReadBanner").hidden=true;
     $("topic").value="";$("savedSearch").value="";
-    render(generate("Fé"));switchView("create");
+    render(generate("Fé"));switchView("create");document.dispatchEvent(new Event("agape:account"));
   }
   async function loadAccount(){
     let ok=false;
@@ -440,7 +442,7 @@
         ok=true;
       }else notify("Conta temporariamente indisponível; dados do dispositivo preservados.");
     }catch{notify("Não foi possível verificar sua conta.");}
-    accountLoaded=true;updateAccountUI();updateSave();showNote(current);
+    accountLoaded=true;updateAccountUI();document.dispatchEvent(new Event("agape:account"));updateSave();showNote(current);
     if(!$("savedView").hidden)renderSaved();
     if(!$("journeyView").hidden)renderJourney();
     if(activeDay)updateJourneyBanner();
@@ -477,7 +479,7 @@
     const res=await fetch("/api/auth",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({op,...fields})});
     return {ok:res.ok,data:await res.json()};
   }
-  $("accountAction").onclick=openAccount;$("navAccount").onclick=openAccount;
+  $("accountAction").onclick=()=>switchView("settings");$("navAccount").onclick=()=>switchView("settings");$("navGroups").onclick=()=>switchView("groups");
   $("closeAccount").onclick=()=>{$("accountDialog").close();};
   $("accountDialog").addEventListener("cancel",e=>{if(authBusy)e.preventDefault();});
   $("accountDialog").addEventListener("close",()=>{$("authPassword").value="";$("authPassword").type="password";});
@@ -621,5 +623,6 @@
     const value=[d.title,"Tema: "+d.topic,"\nVersículo base: "+d.ref,"“"+(currentBase||d.verse)+"” ("+(currentBase?"Almeida 1911":"paráfrase")+")",...d.paragraphs,"\nEstudo bíblico: "+d.study,...(currentPassage?["Almeida 1911",...currentPassage.verses.map(v=>v.verse+" "+v.text)]:[]),d.context,bibleLink(d.study),...(Array.isArray(d.extra)?d.extra:d.extra?[d.extra]:[]).flatMap(ex=>[ex.ref,ex.context,bibleLink(ex.ref)]),"\nVídeos relacionados:",...currentVideoResults.map(v=>decodeTitle(v.title)+" — "+videoURL(v)),"\nReferências: https://www.bibliaonline.com.br/ | https://bibleproject.com/pt/"].join("\n\n");
     try{await navigator.clipboard.writeText(value);notify("Devocional copiado.");}catch{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();let ok=false;try{ok=document.execCommand("copy");}catch{}area.remove();notify(ok?"Devocional copiado.":"Seu navegador não permitiu copiar.");}
   };
+  window.AGAPE={get current(){return current},get base(){return currentBase||current.verse},get translation(){return currentBase?"Almeida 1911":"Paráfrase"},get online(){return accountMode==="online"},get loaded(){return accountLoaded},get email(){return accountName},get fontIndex(){return fontIndex},setFont(index){if(Number.isInteger(index)&&index>=0&&index<fontScales.length){fontIndex=index;updateFont();}},openAccount,loadAccount,switchView,notify,generateTopic(topic){switchView("create");return submit(topic);},openDevotional(d){switchView("create");$("topic").value=d.topic;render(d);$("result").scrollIntoView({behavior:"smooth",block:"start"});}};
   render(current,true);updateAccountUI();loadAccount();
 })();

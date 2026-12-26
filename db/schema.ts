@@ -59,3 +59,56 @@ export const authAttempts = sqliteTable("auth_attempts", {
   period: integer("period").notNull(),
   count: integer("count").notNull(),
 }, t=>[primaryKey({columns:[t.scope,t.period]})]);
+
+export const userSettings=sqliteTable("user_settings",{
+ userId:text("user_id").primaryKey(),
+ displayName:text("display_name").notNull().default(""),
+ reader:text("reader").notNull().default("{}"),
+ avatar:integer("avatar").notNull().default(0),
+ updatedAt:integer("updated_at").notNull(),
+});
+export const devotionalHistory=sqliteTable("devotional_history",{
+ userId:text("user_id").notNull(),
+ entryId:text("entry_id").notNull(),
+ dayKey:text("day_key").notNull(),
+ devotional:text("devotional").notNull(),
+ createdAt:integer("created_at").notNull(),
+},t=>[primaryKey({columns:[t.userId,t.entryId]})]);
+export const readerMarks=sqliteTable("reader_marks",{
+ userId:text("user_id").notNull(),
+ entryId:text("entry_id").notNull(),
+ markId:text("mark_id").notNull(),
+ data:text("data").notNull(),
+ createdAt:integer("created_at").notNull(),
+},t=>[primaryKey({columns:[t.userId,t.entryId,t.markId]})]);
+export const sharedDevotionals=sqliteTable("shared_devotionals",{
+ token:text("token").primaryKey(),
+ ownerId:text("owner_id").notNull(),
+ entryId:text("entry_id").notNull(),
+ devotional:text("devotional").notNull(),
+ createdAt:integer("created_at").notNull(),
+});
+export const studyGroups=sqliteTable("study_groups",{
+ id:text("id").primaryKey(),
+ ownerId:text("owner_id").notNull(),
+ name:text("name").notNull(),
+ invite:text("invite").notNull().unique(),
+ createdAt:integer("created_at").notNull(),
+});
+export const groupMembers=sqliteTable("group_members",{
+ groupId:text("group_id").notNull().references(()=>studyGroups.id,{onDelete:"cascade"}),
+ userId:text("user_id").notNull(),
+ joinedAt:integer("joined_at").notNull(),
+},t=>[primaryKey({columns:[t.groupId,t.userId]})]);
+export const groupReadings=sqliteTable("group_readings",{
+ id:text("id").primaryKey(),
+ groupId:text("group_id").notNull().references(()=>studyGroups.id,{onDelete:"cascade"}),
+ authorId:text("author_id").notNull(),
+ devotional:text("devotional").notNull(),
+ createdAt:integer("created_at").notNull(),
+});
+export const groupReadProgress=sqliteTable("group_read_progress",{
+ readingId:text("reading_id").notNull().references(()=>groupReadings.id,{onDelete:"cascade"}),
+ userId:text("user_id").notNull(),
+ completedAt:integer("completed_at").notNull(),
+},t=>[primaryKey({columns:[t.readingId,t.userId]})]);

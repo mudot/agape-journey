@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const sandbox={window:{},Date,Math};
+vm.runInNewContext(await readFile("public/christian-calendar.js","utf8"),sandbox);
+const C=sandbox.window.AGAPE_CALENDAR;
+assert.equal(C.code(C.easter(2026)),"2026-04-05");
+assert.equal(C.code(C.easter(2027)),"2027-03-28");
+assert.equal(C.year(2026).find(x=>x.name==="Pentecostes").day,"2026-05-24");
+assert.equal(C.get(new Date(2026,11,26,12)).current.name,"Natal");
+assert.equal(C.get(new Date(2026,9,31,12)).current.name,"Reforma Protestante");
+vm.runInNewContext(await readFile("public/themes.js","utf8"),sandbox);
+const themes=sandbox.window.THEMES, catalog=JSON.parse(await readFile("app/api/devotional/catalog.json","utf8"));
+assert.equal(themes.length,catalog.length);
+for(const event of C.year(2026))assert.ok(themes.some(t=>t.t===event.topic),event.topic);
+console.log("OK: Páscoa, Pentecostes, Natal, Reforma, e temas do calendário presentes no catálogo.");

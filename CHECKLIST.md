@@ -47,3 +47,16 @@ Critério: marcar apenas itens com evidência de implementação ou teste.
 - [x] Atualizar a automação para mudot/agape-journey preservando a frequência horária.
 - [ ] Confirmar e-mail e recuperar senha com provedor de e-mail transacional antes de abrir cadastro público.
 - [ ] Testar persistência e fluxo completo em dois dispositivos reais.
+
+## 6. Leitor, comunidade e calendário
+- [x] Configurações do perfil: nome, foto privada, troca de e-mail e senha com senha atual e revogação de sessões anteriores.
+- [x] Personalização de leitura: quatro famílias tipográficas, cinco tamanhos, entrelinhas, espaço entre parágrafos, fundo e largura; sincronização na conta.
+- [x] Histórico de novos devocionais, separado dos favoritos, com lista, calendário e contagem por dia.
+- [x] Marca-texto e sublinhado por seleção nativa, persistidos por usuário e devocional; conferência do marca-texto por arraste na prévia.
+- [x] Link compartilhável revogável, sem anotações ou marcações pessoais; editor original de Stories com três fundos fotográficos, fundo minimalista e exportação PNG 1080 × 1920.
+- [x] Grupos privados por convite, leituras compartilhadas, acompanhamento individual e progresso agregado.
+- [x] Calendário cristão ocidental com datas fixas e móveis, incluindo Natal, Páscoa, Pentecostes, Advento e Reforma.
+- [x] Endpoint de sugestões a partir de termos em alta no Google Trends Brasil, com fallback editorial identificado; disponibilidade da fonte externa depende da rede.
+- [x] Teste do Worker compilado com D1 e R2 efêmeros: perfil, foto, histórico, marcações isoladas, compartilhamento, permissões dos grupos, progresso, senha/e-mail.
+- [x] Prévia desktop: configurações, história por calendário, sugestão de Natal, seleção por arraste, marca-texto, editor de Stories.
+- [ ] Validação em celular físico, compartilhamento nativo com Instagram e teste de grupos entre usuários reais após liberação de acesso.

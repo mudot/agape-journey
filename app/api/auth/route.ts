@@ -44,6 +44,29 @@ export async function POST(req:Request){
       if(token)await db.prepare("DELETE FROM auth_sessions WHERE token_hash=?").bind(digest(token)).run();
       return reply("ok",200,sessionCookie(req,"",0));
     }
+    if(body.op==="change_email"||body.op==="change_password"){
+      const user=await getAppUser(req);if(!user)return reply("sign_in_required",401);
+      if(typeof body.password!=="string"||!body.password.length||body.password.length>128)return reply("invalid",400);
+      if(!await permitted(user.email,req))return reply("rate_limit",429);
+      const old=await db.prepare("SELECT user_id,email,salt,password_hash,kdf FROM app_accounts WHERE user_id=?").bind(user.userId).first<Account>();
+      if(!old||old.kdf!==KDF||!await verifyPassword(body.password,old.salt,old.password_hash))return reply("invalid_credentials",401);
+      let changed;
+      if(body.op==="change_email"){
+        const next=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+        if(!validEmail(next))return reply("invalid",400);
+        if(next===old.email)return reply("ok",200,undefined,{email:next});
+        if(await db.prepare("SELECT user_id FROM app_accounts WHERE email=?").bind(next).first())return reply("account_unavailable",409);
+        changed=await db.prepare("UPDATE app_accounts SET email=? WHERE user_id=? AND email=? AND password_hash=?").bind(next,user.userId,old.email,old.password_hash).run();
+      }else{
+        if(typeof body.newPassword!=="string"||body.newPassword.length<15||body.newPassword.length>128||new TextEncoder().encode(body.newPassword).length>512)return reply("weak_password",400);
+        const salt=newSalt(),hash=await derivePassword(body.newPassword,salt);
+        changed=await db.prepare("UPDATE app_accounts SET salt=?,password_hash=?,kdf=? WHERE user_id=? AND email=? AND password_hash=?").bind(salt,hash,KDF,user.userId,old.email,old.password_hash).run();
+      }
+      if(!changed.meta.changes)return reply("account_unavailable",409);
+      // Revoke all old browser sessions after credential changes.
+      await db.prepare("DELETE FROM auth_sessions WHERE user_id=?").bind(user.userId).run();
+      return reply("ok",200,await createSession(req,user.userId));
+    }
     if(body.op!=="login"&&body.op!=="signup")return reply("invalid",400);
     if(typeof body.email!=="string"||typeof body.password!=="string")return reply("invalid",400);
     const email=body.email.trim().toLowerCase(),password=body.password;
