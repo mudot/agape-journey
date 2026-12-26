@@ -1,0 +1,14 @@
+{
+  "gemini": {"url":"https://ai.google.dev/gemini-api/docs","status":"adapter_implemented_key_pending"},
+  "litellm": {"url":"https://github.com/BerriAI/litellm","status":"optional_gateway_adapter_and_compose"},
+  "sentence-transformers": {"url":"https://github.com/huggingface/sentence-transformers","status":"optional_semantic_service_backend"},
+  "FlagEmbedding": {"url":"https://github.com/FlagOpen/FlagEmbedding","status":"optional_BGE_M3_semantic_service_backend"},
+  "pgvector": {"url":"https://github.com/pgvector/pgvector","status":"optional_public_scripture_index"},
+  "promptfoo": {"url":"https://github.com/promptfoo/promptfoo","status":"evaluation_config"},
+  "langfuse": {"url":"https://github.com/langfuse/langfuse","status":"metadata_only_optional_adapter"},
+  "ollama": {"url":"https://github.com/ollama/ollama","status":"optional_gateway_local_model"},
+  "bible-data": {"url":"https://github.com/midvash/bible-data","status":"source_candidate_license_review_required"},
+  "bible-json-xml": {"url":"https://github.com/thiagobodruk/bible","status":"source_candidate_license_review_required"},
+  "bible-graph-rag": {"url":"https://github.com/protonspy/BibleGraphRAG","status":"reference_for_graph_retrieval_not_deployed"},
+  "bible-semsearch": {"url":"https://github.com/ashrielbrian/bible_semsearch","status":"reference_for_semantic_retrieval_not_deployed"}
+}

@@ -40,3 +40,6 @@ Teste de regressão local (SQLite em memória): `node scripts/test-account.mjs` 
 - Grupos com convite renovável, compartilhamento de leituras e progresso individual/agregado; acesso validado em todas as operações no servidor. O Site segue privado, de modo que links e convites não concedem acesso externo à hospedagem.
 - Sugestão sazonal calculada pelo calendário cristão ocidental com datas fixas e móveis. Tendências consultadas no feed RSS do Google Trends Brasil e convertidas em temas amplos de reflexão, sem enviar informações do usuário ao provedor; fallback editorial explicitamente identificado.
 - Teste de regressão do Worker: `node scripts/test-experience.mjs` depois do build.
+
+## Motor contextual
+Leia `integrations/README.md`. O motor agora interpreta até 4.000 caracteres, compõe usando a base Almeida 1911 real e valida referências e repetições antes de entregar. Relatos livres não caem no catálogo; Gemini é o provedor preferido para temas públicos após configuração, e apenas para dados pessoais em modo pago explicitamente aprovado. Até então, usa a OpenAI já configurada ou gateway privado quando disponível. Integrações opcionais e fontes de referência ficam separadas em `integrations/`; sem implantação desses serviços o worker usa corpus e histórico existentes.

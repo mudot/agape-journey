@@ -43,12 +43,15 @@
       <div class="workspace-head"><div><h1>Devocionais</h1><p>Seu momento de oração e estudo da Palavra.</p></div></div>
       <section class="search-panel" aria-labelledby="searchTitle">
         <form id="generateForm" novalidate>
-          <div class="search-intro"><label id="searchTitle" for="topic">Sobre o que você quer refletir?</label><span>Escolha um tema para sua leitura de hoje.</span></div>
+          <div class="search-intro"><label id="searchTitle" for="topic">Sobre o que você quer refletir?</label><span>Conte o que está vivendo, sentindo ou tentando compreender.</span></div>
           <div class="input-line">
             <span class="search-icon" aria-hidden="true"></span>
-            <input id="topic" name="topic" placeholder="Ex.: fé, oração, esperança" maxlength="120" autocomplete="off" required />
+            <textarea id="topic" name="topic" rows="4" placeholder="Ex.: Estou passando por uma situação no trabalho e não sei como lidar com ela..." maxlength="4000" autocomplete="off" required></textarea>
             <button class="primary" id="generateButton" type="submit">Gerar devocional</button>
           </div>
+          <p class="small-note">Seu relato será usado para compor uma reflexão inédita e contextual. Não inclua nomes, contatos ou outras informações que identifiquem pessoas.</p>
+          <label id="contextConsentLabel" class="context-consent" hidden><input id="contextConsent" type="checkbox"> Autorizo o processamento deste relato pelo provedor de IA configurado para conteúdo pessoal. O devocional gerado será registrado no meu histórico.</label>
+          <label class="context-consent" id="contextMemoryLabel" hidden><input id="contextMemory" type="checkbox"> Considerar minhas reflexões recentes como contexto adicional (opcional).</label>
           <p id="inputError" role="alert" class="error" hidden></p>
         </form>
         <div class="quick"><span>Temas:</span><button class="chip" data-topic="Jesus">Jesus</button><button class="chip" data-topic="Maria">Maria</button><button class="chip" data-topic="Fé">Fé</button><button class="chip" data-topic="Oração">Oração</button><button class="chip" data-topic="Esperança">Esperança</button><button class="chip" data-topic="Gratidão">Gratidão</button></div>

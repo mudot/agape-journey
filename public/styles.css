@@ -191,3 +191,14 @@ main{padding:42px clamp(22px,4.2vw,62px) 64px;max-width:1330px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:721px) and (max-width:760px){.site-header{position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line)}}
+
+/* Relato livre: preserve a identidade do leitor e dê espaço para narrativas. */
+.context-consent{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;line-height:1.5;color:var(--ink)}
+.context-consent[hidden]{display:none}
+.context-consent input{accent-color:var(--accent);margin-top:4px;flex:none}
+#generateForm .input-line{align-items:flex-start;flex-wrap:wrap;padding:10px 12px;gap:10px}
+#generateForm .search-icon{margin-top:12px}
+#generateForm #topic{border:0;outline:none!important;background:transparent;color:var(--ink);flex:1 1 65%;min-width:0;resize:vertical;min-height:100px;padding:8px 0;font:inherit;font-size:16px;line-height:1.55}
+#generateForm .primary{align-self:flex-end;white-space:nowrap;margin-left:auto}
+#generateForm .small-note{margin:8px 0}
+@media(max-width:520px){#generateForm #topic{flex-basis:calc(100% - 40px)}#generateForm .primary{width:100%}}

@@ -60,3 +60,18 @@ Critério: marcar apenas itens com evidência de implementação ou teste.
 - [x] Teste do Worker compilado com D1 e R2 efêmeros: perfil, foto, histórico, marcações isoladas, compartilhamento, permissões dos grupos, progresso, senha/e-mail.
 - [x] Prévia desktop: configurações, história por calendário, sugestão de Natal, seleção por arraste, marca-texto, editor de Stories.
 - [ ] Validação em celular físico, compartilhamento nativo com Instagram e teste de grupos entre usuários reais após liberação de acesso.
+
+## 7. Motor contextual (novo)
+- [x] Campo de relato livre até 4.000 caracteres e autorização para processamento pessoal.
+- [x] Composição contextual com seleção de intervalos reais do corpus, sem tema obrigatório para IA.
+- [x] Adaptador Gemini e política de uso restrita a temas públicos no modo gratuito.
+- [x] Validação local de referência e texto, comparação textual com histórico da própria conta e uma tentativa de regeneração.
+- [x] Não substituir silenciosamente relato pessoal por reflexão temática; busca de vídeos limitada a temas públicos.
+- [x] Registro de integrações e implementação opcional de gateway LiteLLM/Ollama, serviço BGE-M3/Sentence Transformers/pgvector, Langfuse sem conteúdo e configuração Promptfoo.
+- [ ] Configurar chave Gemini e confirmar uma geração real com tema público.
+- [ ] Validar qualidade de relatos, memória semântica e citações em produção após ativação; calibrar limiares.
+- [ ] Implantar e ativar os serviços opcionais em infraestrutura própria.
+- [ ] Auditar licenças e incorporar fontes Bible Data/Bible JSON/XML; avaliar grafos de conhecimento BibleGraphRAG e referência Bible Semantic Search.
+- [x] Memória de até três reflexões recentes por opção explícita do leitor, excluída do Gemini gratuito.
+- [x] Importador isolado de edições candidatas JSON/XML com registro de licença; não substitui o corpus ativo.
+- [x] Build de produção e verificação mínima local do motor: 128 intervalos, 26 capítulos, rejeição de referência inválida, repetição literal e roteamento de dados pessoais.

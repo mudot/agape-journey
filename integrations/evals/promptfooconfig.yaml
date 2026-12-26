@@ -1,0 +1,26 @@
+description: Ágape Journey - relatos fictícios, sem dados identificáveis
+prompts:
+  - "{{relato}}"
+providers:
+  - id: http
+    config:
+      url: "{{env.AGAPE_TEST_URL}}/api/devotional"
+      method: POST
+      headers:
+        Content-Type: application/json
+        Cookie: "{{env.AGAPE_TEST_SESSION}}"
+      body:
+        topic: "{{prompt}}"
+        consent: true
+      transformResponse: "json"
+tests:
+  - vars:
+      relato: "Tenho medo de perder o emprego e não conseguir sustentar a família."
+    assert:
+      - type: javascript
+        value: "output.status === 'ok' && output.devotional.source === 'ai' && output.devotional.paragraphs.length >= 5"
+  - vars:
+      relato: "Meu emprego está indo bem, mas tenho medo de não estar presente na vida da família."
+    assert:
+      - type: javascript
+        value: "output.status === 'ok' && output.devotional.source === 'ai' && output.devotional.paragraphs.length >= 5"

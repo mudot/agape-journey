@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: journey_vectors
+      POSTGRES_USER: journey
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - vectors:/var/lib/postgresql/data
+  semantic:
+    build:
+      context: ../..
+      dockerfile: integrations/spiritual-service/Dockerfile
+    environment:
+      SPIRITUAL_SERVICE_TOKEN: ${SPIRITUAL_SERVICE_TOKEN:?Set SPIRITUAL_SERVICE_TOKEN}
+      SEMANTIC_DATABASE_URL: postgresql://journey:${POSTGRES_PASSWORD}@postgres:5432/journey_vectors
+      EMBEDDING_BACKEND: flag
+    volumes:
+      - models:/root/.cache/huggingface
+    depends_on:
+      - postgres
+    ports: ["127.0.0.1:8080:8080"]
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config","/app/config.yaml"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - ./litellm.yaml:/app/config.yaml:ro
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on: [ollama]
+volumes:
+  vectors:
+  models:
+  ollama:

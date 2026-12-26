@@ -216,7 +216,8 @@
     const localStatus=local.matched?"Seleção de vídeos por tema.":"Estudos gerais: sem correspondência específica no catálogo.";
     $("videoStatus").textContent=localStatus;
     if(apiDisabled){$("videoStatus").textContent=localStatus+" Busca online ainda não configurada.";return;}
-    const q=d.topic.trim(), cacheKey=normalize(q);
+    // Only fixed, public editorial themes are sent to video search, never the personal narrative.
+    const q=T.find(t=>normalize(t.t)===normalize(d.theme))?.t||"Reflexão bíblica", cacheKey=normalize(q);
     const applyLive=(data)=>{
       if(seq!==videoSequence)return;
       if(data.status==="ok"&&Array.isArray(data.videos)&&data.videos.some(validVideo)){
@@ -309,7 +310,7 @@
   }
   function render(d,first=false){
     current=d;
-    $("generationSource").textContent=d.source==="ai"?"Reflexão por IA":d.fallback?"Reflexão geral":"Reflexão temática";
+    $("generationSource").textContent=d.source==="ai"?"Devocional contextual"+(d.provider==="gemini"?" · Gemini":""):d.fallback?"Reflexão geral":"Reflexão temática";
     $("topicTag").textContent=d.topic;
     $("devTitle").textContent=d.title;
     $("verseText").textContent="“"+d.verse+"”";
@@ -362,8 +363,11 @@
       actions.append(open,del);card.append(textEl("span",d.topic,"tag"),textEl("h2",d.title),textEl("p",d.ref+(date?" · "+date:"")));if(getNote(d.id))card.append(textEl("p","Anotação: "+getNote(d.id),"saved-note"));card.append(actions);list.append(card);
     }
   }
-  let aiReady=false,generationSequence=0,generationAbort=null;
-  fetch("/api/devotional",{headers:{Accept:"application/json"}}).then(r=>r.ok?r.json():null).then(data=>aiReady=data?.status==="configured").catch(()=>{});
+  let aiReady=false,personalReady=false,generationSequence=0,generationAbort=null;
+  const isPublicTheme=topic=>T.some(t=>normalize(t.t)===normalize(topic.trim()));
+  const updateConsent=()=>{const hidden=!$("topic").value.trim()||isPublicTheme($("topic").value);$("contextConsentLabel").hidden=hidden;$("contextMemoryLabel").hidden=hidden;};
+  async function checkAI(){try{const r=await fetch("/api/devotional",{headers:{Accept:"application/json"}}),data=await r.json();aiReady=data.status==="configured";personalReady=data.personalConfigured===true;}catch{aiReady=false;personalReady=false;}}
+  const ready=checkAI();
   function cancelGeneration(){
     generationSequence++;
     generationAbort?.abort();generationAbort=null;
@@ -371,33 +375,45 @@
   }
   async function submit(topic,options={}){
     if(!options.journey){activeDay=null;$("journeyReadBanner").hidden=true;}
-    let clean=topic.trim();
-    if(!clean||!/[\p{L}]/u.test(clean)){$("inputError").textContent="Digite pelo menos uma palavra para criar seu devocional.";$("inputError").hidden=false;$("topic").focus();return;}
-    if(clean.length>120){$("inputError").textContent="Digite até 120 caracteres.";$("inputError").hidden=false;return;}
-    $("inputError").hidden=true;$("topic").value=clean;cancelGeneration();
+    const clean=topic.trim(),publicTheme=isPublicTheme(clean);
+    if(!clean||!/\p{L}/u.test(clean)){$("inputError").textContent="Escreva um tema ou conte o que está vivendo.";$("inputError").hidden=false;$("topic").focus();return;}
+    if(clean.length>4000){$("inputError").textContent="Digite até 4.000 caracteres.";$("inputError").hidden=false;return;}
+    $("inputError").hidden=true;$("topic").value=clean;updateConsent();cancelGeneration();
     const seq=generationSequence;
-    let devotional=generate(clean);
-    devotional.id=options.id||crypto.randomUUID();
-    if(aiReady&&accountMode==="online"){
-      $("generateButton").disabled=true;$("generateButton").textContent="Gerando…";
+    await ready;if(seq!==generationSequence)return;
+    let devotional=null;
+    if(accountMode==="online"&&aiReady&&(publicTheme||personalReady)){
+      let consent=publicTheme||$("contextConsent").checked;
+      if(!consent&&options.journey)consent=window.confirm("Autoriza o processamento deste tema da jornada pela IA configurada para conteúdo pessoal?");
+      if(!consent){$("inputError").textContent="Autorize o processamento do relato para gerar seu devocional."; $("inputError").hidden=false;return;}
+      $("generateButton").disabled=true;$("generateButton").textContent="Compreendendo seu relato…";
       generationAbort=new AbortController();
       try{
-        const res=await fetch("/api/devotional",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({topic:clean}),signal:generationAbort.signal});
+        const res=await fetch("/api/devotional",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({topic:clean,consent,memory:!publicTheme&&$("contextMemory").checked}),signal:generationAbort.signal});
         const data=await res.json();
         if(seq!==generationSequence)return;
         const g=data?.devotional;
-        if(data.status==="ok"&&g&&typeof g.title==="string"&&Array.isArray(g.paragraphs)&&typeof g.ref==="string"&&typeof g.study==="string"){
-          devotional={...devotional,...g,id:devotional.id,topic:devotional.topic,extra:devotional.extra.filter(x=>x.ref!==g.study),created:new Date().toISOString()};
-        }else if(data.status==="not_configured")aiReady=false;
-        else {
-          const hints={quota:"Limite ou saldo da API atingido.",authentication:"A chave da API não foi aceita.",model_access:"Modelo indisponível para o projeto.",permission:"A API precisa de permissão.",rate_limit:"Limite de solicitações atingido.",daily_limit:"Limite diário de gerações atingido.",timeout:"A solicitação demorou demais.",storage:"Não foi possível acessar a conta."};
-          notify((data.status==="sign_in_required"?"Entre na sua conta para usar a IA.":hints[data.reason]||"Geração online indisponível.")+" Usando reflexão temática.");
+        if(data.status==="ok"&&g&&typeof g.title==="string"&&typeof g.topic==="string"&&Array.isArray(g.paragraphs)&&typeof g.ref==="string"&&typeof g.study==="string"){
+          devotional={...g,id:options.id||crypto.randomUUID(),extra:Array.isArray(g.extra)?g.extra:[],created:new Date().toISOString()};
+        }else{
+          const hints={quota:"Limite ou saldo da API atingido.",authentication:"A chave da API não foi aceita.",model_access:"Modelo indisponível para o projeto.",permission:"A API precisa de permissão.",rate_limit:"Limite de solicitações atingido.",daily_limit:"Limite diário de gerações atingido.",timeout:"A solicitação demorou demais.",storage:"Não foi possível acessar a conta.",repeated:"A reflexão ficou semelhante às anteriores. Tente novamente.",private_provider_required:"A geração pessoal ainda precisa de um provedor autorizado."};
+          const msg=data.status==="sign_in_required"?"Entre na sua conta para usar a IA.":hints[data.reason]||"Geração contextual indisponível neste momento.";
+          $("inputError").textContent=msg;$("inputError").hidden=false;return;
         }
-      }catch(err){if(seq!==generationSequence)return;notify("Geração online indisponível. Usando reflexão temática.");}
+      }catch(err){if(seq!==generationSequence)return;$("inputError").textContent="Não foi possível gerar sua reflexão. Tente novamente."; $("inputError").hidden=false;return;}
       finally{if(seq===generationSequence){$("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";generationAbort=null;}}
       if(seq!==generationSequence)return;
+    }else if(publicTheme||options.journey&&accountMode!=="online"){
+      devotional=generate(clean);devotional.id=options.id||crypto.randomUUID();
+      notify("Reflexão temática do catálogo, sem IA.");
+    }else{
+      $("inputError").textContent=accountMode!=="online"?"Entre na sua conta para gerar um devocional a partir do seu relato.":"A geração contextual precisa de um provedor de IA autorizado para relatos pessoais.";
+      $("inputError").hidden=false;
+      if(accountMode!=="online")openAccount();
+      return;
     }
-    render(devotional);document.dispatchEvent(new CustomEvent("agape:generated",{detail:devotional}));$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai"||!aiReady||accountMode!=="online")notify("Seu devocional está pronto.");
+    $("contextConsent").checked=false;$("contextMemory").checked=false;
+    render(devotional);document.dispatchEvent(new CustomEvent("agape:generated",{detail:devotional}));$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai")notify("Seu devocional contextual está pronto.");
     return devotional;
   }
   const journeyTools=window.SELA_JOURNEY;
@@ -613,7 +629,7 @@
   $("backJourney").onclick=()=>switchView("journey");
   $("savedSearch").addEventListener("input",renderSaved);
   $("generateForm").addEventListener("submit",e=>{e.preventDefault();submit($("topic").value)});
-  $("topic").addEventListener("input",()=>{$("inputError").hidden=true;});
+  $("topic").addEventListener("input",()=>{$("inputError").hidden=true;$("contextConsent").checked=false;$("contextMemory").checked=false;updateConsent();});
   document.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>submit(ch.dataset.topic));
   $("navCreate").onclick=()=>switchView("create");$("newDev").onclick=()=>{switchView("create");$("topic").focus()};
   $("navSaved").onclick=()=>switchView("saved");$("navJourney").onclick=()=>switchView("journey");$("home").onclick=e=>{e.preventDefault();switchView("create")};

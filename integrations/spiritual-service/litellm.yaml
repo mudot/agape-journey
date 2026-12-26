@@ -1,0 +1,16 @@
+# Private alias is intentionally pinned to Ollama; no external fallback for personal data.
+model_list:
+  - model_name: journey-private
+    litellm_params:
+      model: ollama_chat/qwen3:8b
+      api_base: http://ollama:11434
+  - model_name: journey-gemini-public
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  disable_spend_logs: true
+litellm_settings:
+  num_retries: 0
+  set_verbose: false
