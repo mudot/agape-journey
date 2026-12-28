@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+def signingVars = ['AGAPE_KEYSTORE_PATH','AGAPE_KEYSTORE_PASSWORD','AGAPE_KEY_ALIAS','AGAPE_KEY_PASSWORD']
+def releaseSigned = signingVars.every { System.getenv(it) }
+if (!releaseSigned && signingVars.any { System.getenv(it) }) {
+    throw new GradleException('Incomplete Android release signing configuration.')
+}
+
+android {
+    namespace 'com.agapejourney.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.agapejourney.app'
+        minSdk 26
+        targetSdk 36
+        versionCode (System.getenv('AGAPE_VERSION_CODE') ?: '1').toInteger()
+        versionName System.getenv('AGAPE_VERSION_NAME') ?: '1.0.0'
+    }
+    signingConfigs {
+        if (releaseSigned) {
+            release {
+                storeFile file(System.getenv('AGAPE_KEYSTORE_PATH'))
+                storePassword System.getenv('AGAPE_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('AGAPE_KEY_ALIAS')
+                keyPassword System.getenv('AGAPE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+            resValue 'string', 'app_name', 'Ágape Journey (Teste)'
+        }
+        release {
+            minifyEnabled false
+            if (releaseSigned) signingConfig signingConfigs.release
+            resValue 'string', 'app_name', 'Ágape Journey'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

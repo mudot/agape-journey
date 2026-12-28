@@ -1,0 +1,68 @@
+name: Ágape — Android APK e App Bundle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/agape-android.yml'
+permissions:
+  contents: read
+concurrency:
+  group: agape-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'mudot/agape-journey' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AGAPE_VERSION_CODE: ${{ github.run_number }}
+      AGAPE_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Ensure Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build APK and App Bundle
+        env:
+          KEYSTORE_B64: ${{ secrets.AGAPE_ANDROID_KEYSTORE_B64 }}
+          AGAPE_KEYSTORE_PASSWORD: ${{ secrets.AGAPE_ANDROID_KEYSTORE_PASSWORD }}
+          AGAPE_KEY_ALIAS: ${{ secrets.AGAPE_ANDROID_KEY_ALIAS }}
+          AGAPE_KEY_PASSWORD: ${{ secrets.AGAPE_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            umask 077
+            export AGAPE_KEYSTORE_PATH="$RUNNER_TEMP/agape-upload.jks"
+            trap 'rm -f "$AGAPE_KEYSTORE_PATH"' EXIT
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$AGAPE_KEYSTORE_PATH"
+          elif [[ -n "$AGAPE_KEYSTORE_PASSWORD$AGAPE_KEY_ALIAS$AGAPE_KEY_PASSWORD" ]]; then
+            echo "Signing secrets incomplete" >&2; exit 1
+          fi
+          unset KEYSTORE_B64
+          gradle --no-daemon -p android :app:assembleDebug :app:bundleRelease
+          mkdir -p "$RUNNER_TEMP/agape-artifacts"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/agape-artifacts/agape-journey-test.apk"
+          if [[ -n "${AGAPE_KEYSTORE_PATH:-}" ]]; then
+            jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
+            cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/agape-artifacts/agape-journey-play.aab"
+          else
+            cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/agape-artifacts/agape-journey-UNSIGNED.aab"
+            echo "AAB generated without upload key; sign before submitting to Play Console." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agape-journey-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/agape-artifacts/
+          retention-days: 3
+          if-no-files-found: error

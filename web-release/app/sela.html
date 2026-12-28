@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f5f2" id="themeColor" />
+<meta name="description" content="Devocionais, leitura bíblica e anotações em um só lugar." />
+<title>Ágape Journey — Devocionais</title>
+<script>(function(){try{var m=localStorage.getItem("sela.theme");if(m!=="light"&&m!=="dark"&&m!=="seasonal")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=m;}catch(e){}})()</script>
+<link rel="icon" type="image/svg+xml" href="/agape-icon.svg" />
+<link rel="stylesheet" href="/styles.css" />
+<link rel="stylesheet" href="/experience.css" />
+<link rel="stylesheet" href="/interaction.css" />
+<script defer src="/themes.js"></script>
+<script defer src="/videos.js"></script>
+<script defer src="/bible-local.js"></script>
+<script defer src="/bible.js"></script>
+<script defer src="/journey.js"></script>
+<script defer src="/christian-calendar.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/experience.js"></script>
+<script defer src="/interaction.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="app-shell">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" aria-label="Ágape Journey, início" id="home"><span class="brand-mark"><svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.8" d="M12 20c-2.6-2.2-5.4-3.4-8.5-3.1V5.3c3.7-.4 6.3.8 8.5 3.3 2.2-2.5 4.8-3.7 8.5-3.3v11.6c-3.1-.3-5.9.9-8.5 3.1Z"/><path d="M12 8.6V20M7 10.7l2 1.8m8-1.8-2 1.8"/></svg></span><span class="brand-text">Ágape<span>Journey</span></span></a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-link active" id="navCreate" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9.8 4.3 6.7 4 3 5v14c3.7-1 6.8-.7 9 1.5 2.2-2.2 5.3-2.5 9-1.5V5c-3.7-1-6.8-.7-9 1.5ZM12 6.5v14"/><path d="M6.5 9h2M15.5 9h2"/></svg><span>Devocionais</span></button>
+        <button class="nav-link" id="navSaved"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></svg><span>Biblioteca</span><span id="savedCount" class="count" hidden>0</span></button>
+        <button class="nav-link" id="navJourney"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3.5 10h17m-12 5 2 2 4.5-4.5"/></svg><span>Jornada</span></button>
+        <button class="nav-link" id="navGroups"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg><span>Grupos</span></button>
+        <button class="nav-link mobile-account" id="navAccount"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2"/><path d="M4.5 21v-2.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg><span>Configurações</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="account-panel" id="accountAction"><span class="account-avatar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2"/><path d="M4.5 21v-2.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg></span><span class="account-detail"><span id="accountName" class="account-name">Sua conta</span><span id="accountStatus" class="account-status">Entrar ou cadastrar</span></span><span class="account-chevron" aria-hidden="true">›</span></button>
+        <div class="theme-picker" id="themePicker">
+          <button class="theme-switch" id="themeToggle" type="button" aria-label="Escolher aparência" aria-expanded="false" aria-controls="themeOptions"><svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 15.2A8.8 8.8 0 0 1 8.8 3.4 8.9 8.9 0 1 0 20.6 15.2Z"/></svg><svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg><span class="theme-icon seasonal-icon" aria-hidden="true">✦</span><span id="themeLabel">Tema claro</span></button>
+          <div class="theme-options" id="themeOptions" role="group" aria-label="Aparência do aplicativo" hidden>
+            <button type="button" data-theme-choice="light" aria-pressed="false"><span aria-hidden="true">☀</span> Claro <span class="theme-check" aria-hidden="true">✓</span></button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false"><span aria-hidden="true">☾</span> Escuro <span class="theme-check" aria-hidden="true">✓</span></button>
+            <button type="button" data-theme-choice="seasonal" aria-pressed="false"><span aria-hidden="true">✦</span> Sazonal <span class="theme-check" aria-hidden="true">✓</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div id="createView">
+      <div class="workspace-head"><div><h1>Devocionais</h1><p>Seu momento de oração e estudo da Palavra.</p></div></div>
+      <section id="seasonalHero" class="seasonal-hero" aria-labelledby="seasonalTitle" hidden>
+        <div class="seasonal-hero-copy">
+          <div class="seasonal-kicker"><span class="seasonal-twinkle" aria-hidden="true">✦</span><span id="seasonalKicker"></span></div>
+          <h2 id="seasonalTitle"></h2>
+          <p id="seasonalMessage"></p>
+          <div class="seasonal-hero-actions"><button class="seasonal-cta" id="seasonalReflect" type="button">Refletir sobre este tempo</button><button class="seasonal-symbol" id="seasonalSymbol" type="button" aria-label="Descobrir o significado do símbolo desta celebração" aria-controls="seasonalMeaning" aria-expanded="false"><span id="seasonalSymbolMark" aria-hidden="true">✧</span></button></div>
+          <div class="seasonal-meaning" id="seasonalMeaning" hidden><strong id="seasonalSymbolName"></strong><p id="seasonalSymbolMeaning"></p><span id="seasonalSymbolReference"></span></div>
+        </div>
+        <div class="seasonal-art" aria-hidden="true"><span class="seasonal-art-frame"></span></div>
+      </section>
+      <section class="search-panel" aria-labelledby="searchTitle">
+        <form id="generateForm" novalidate>
+          <div class="search-intro"><label id="searchTitle" for="topic">Sobre o que você quer refletir?</label><span>Conte o que está vivendo, sentindo ou tentando compreender.</span></div>
+          <div class="input-line">
+            <span class="search-icon" aria-hidden="true"></span>
+            <textarea id="topic" name="topic" rows="4" placeholder="Ex.: Estou passando por uma situação no trabalho e não sei como lidar com ela..." maxlength="4000" autocomplete="off" required></textarea>
+            <button class="primary" id="generateButton" type="submit">Gerar devocional</button>
+          </div>
+          <p class="small-note">Ao gerar, seu relato será processado pelo provedor de IA autorizado (Cloudflare Workers AI ou motor privado) para compor uma reflexão inédita e contextual. O devocional será registrado no seu histórico. Não inclua nomes, contatos ou outras informações que identifiquem pessoas.</p>
+          <label class="context-consent" id="contextMemoryLabel" hidden><input id="contextMemory" type="checkbox"> Considerar minhas reflexões recentes como contexto adicional (opcional).</label>
+          <p id="inputError" role="alert" class="error" hidden></p>
+        </form>
+        <div class="quick"><span>Temas:</span><button class="chip" data-topic="Jesus">Jesus</button><button class="chip" data-topic="Maria">Maria</button><button class="chip" data-topic="Fé">Fé</button><button class="chip" data-topic="Oração">Oração</button><button class="chip" data-topic="Esperança">Esperança</button><button class="chip" data-topic="Gratidão">Gratidão</button></div>
+      </section>
+      <section class="discovery" aria-label="Inspiração e calendário cristão" id="discoverPanel">
+        <div class="discovery-top"><h2>Inspiração de hoje</h2><button type="button" class="bare-button" id="openCalendar">Calendário cristão</button></div>
+        <div id="seasonFeature" class="season-feature" hidden><div><span id="seasonDate" class="season-date"></span><h3 id="seasonName"></h3><p id="seasonDesc"></p></div><button class="primary" id="seasonRead" type="button">Refletir</button></div>
+        <div id="trendsList" class="trend-grid" aria-busy="true"></div>
+      </section>
+      <div id="journeyReadBanner" class="journey-read-banner" hidden><div><span id="journeyDayLabel" class="small-note"></span><strong id="journeyDayTitle"></strong></div><button id="completeDay" type="button" class="primary">Marcar como lido</button><button id="backJourney" type="button" class="action">Voltar à jornada</button></div>
+      <section id="result" class="result" aria-label="Devocional">
+        <div class="section-head">
+          <h2>Leitura</h2>
+          <div class="toolbar">
+            <div class="size-control" aria-label="Tamanho do texto"><button id="fontDown" class="size-btn" aria-label="Diminuir tamanho do texto">A−</button><span id="fontValue" aria-live="polite">100%</span><button id="fontUp" class="size-btn" aria-label="Aumentar tamanho do texto">A+</button></div>
+            <button class="action" id="readerSettings" type="button" aria-label="Personalizar leitor"><span>Aa</span></button><button class="action" id="shareBtn" type="button" aria-label="Compartilhar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Compartilhar</span></button><button class="action" id="copyBtn" aria-label="Copiar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar</span></button>
+            <button class="action" id="saveBtn" aria-label="Salvar devocional" aria-pressed="false"><svg class="ui-icon save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.4c0 4.4-5.5 8-8.8 11-3.3-3-8.8-6.6-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg><span id="saveText">Salvar</span></button>
+          </div>
+        </div>
+        <div class="reading-layout">
+          <article class="reading-card" id="reading">
+            <div class="reading-meta"><span class="tag" id="topicTag">Fé</span><span class="time"><span aria-hidden="true">◷</span> <span id="readTime">3 min de leitura</span></span><span id="generationSource" class="source-label">Reflexão temática</span></div>
+            <h3 id="devTitle"></h3>
+            <section class="verse" id="verseSection" aria-labelledby="verseLabel">
+              <span id="seasonVerseMark" class="season-verse-ornament" aria-hidden="true" hidden></span>
+              <div class="verse-heading" id="verseLabel">Versículo base</div>
+              <blockquote id="verseText"></blockquote>
+              <div class="verse-footer"><a class="verse-ref" id="verseRef" target="_blank" rel="noopener noreferrer"></a><span class="translation" id="verseTranslation">Paráfrase para reflexão</span></div>
+            </section>
+            <div class="mark-instruction"><span>Selecione um trecho para marcar ou sublinhar.</span><button class="bare-button" id="marksButton" type="button">Marcações</button></div>
+            <section class="reflection" id="reflectionSection" aria-labelledby="reflectionTitle">
+              <h4 id="reflectionTitle">Reflexão</h4>
+              <div id="devText"></div>
+            </section>
+            <section class="study" id="studySection" aria-labelledby="studyTitle">
+              <div class="study-header"><div><h4 id="studyTitle">Estudo bíblico</h4><p id="studyRef"></p></div></div>
+              <div class="scripture-box">
+                <div class="passage-header"><span id="passageStatus" role="status">Carregando leitura bíblica…</span><button class="bare-button" id="retryPassage" hidden type="button">Tentar novamente</button></div>
+                <div id="passageText" class="verse-list"></div>
+                <a id="studyLink" class="text-link" target="_blank" rel="noopener noreferrer">Consultar passagem completa</a>
+              </div>
+              <h5>Contexto da passagem</h5>
+              <p id="studyText"></p>
+              <div id="extraStudy" hidden></div>
+            </section>
+          </article>
+          <aside class="resources">
+            <nav class="resource-card contents-card" aria-label="Neste devocional">
+              <h3>Neste devocional</h3>
+              <a class="contents-link" href="#verseSection">Versículo base</a>
+              <a class="contents-link" href="#reflectionSection">Reflexão</a>
+              <a class="contents-link" href="#studySection">Estudo bíblico</a>
+              <a class="contents-link" href="#videoSection">Vídeos</a>
+              <a class="contents-link" href="#notesSection">Anotações</a>
+            </nav>
+            <section class="resource-card notes-card" id="notesSection">
+              <h3>Minhas anotações</h3>
+              <label class="sr-only" for="noteInput">Anote o que aprendeu</label>
+              <textarea id="noteInput" maxlength="4000" rows="5" placeholder="O que esta passagem me ensina?"></textarea>
+              <p id="noteStatus" class="note-status" role="status">Salvas apenas neste dispositivo.</p>
+            </section>
+            <section class="resource-card">
+              <h3>Fontes e referências</h3>
+              <div id="siteList" class="links"></div>
+            </section>
+            <p class="small-note" id="modeNote"></p>
+          </aside>
+        </div>
+        <section class="video-section" id="videoSection" aria-labelledby="videoHeading">
+          <div class="video-section-heading"><div><h3 id="videoHeading">Vídeos relacionados</h3><p id="videoTopic"></p></div></div>
+          <div id="videoPlayer" class="video-player-panel" hidden>
+            <div class="player-header"><div><h4 id="playerTitle" tabindex="-1"></h4><p id="playerChannel"></p></div><button class="action close-player" id="closePlayer" aria-label="Fechar vídeo">× Fechar</button></div>
+            <div class="player-frame" id="playerFrame"></div>
+            <div class="player-footer"><span>Se o vídeo não reproduzir aqui, abra-o diretamente.</span><a class="text-link" id="watchPlatform" target="_blank" rel="noopener noreferrer">Assistir no YouTube</a></div>
+          </div>
+          <div id="videoList" class="video-grid" aria-label="Sugestões de vídeos"></div>
+          <p id="videoStatus" class="resource-note" role="status"></p>
+        </section>
+      </section>
+    </div>
+    <section id="savedView" hidden>
+      <div class="workspace-head saved-heading"><div><h1>Minha biblioteca</h1><p>Seu histórico e suas leituras favoritas.</p></div><button class="primary" id="newDev">Novo devocional</button></div>
+      <div class="tabbar" aria-label="Seções da biblioteca"><button class="action active" id="favoritesTab" type="button">Favoritos</button><button class="action" id="historyTab" type="button">Histórico</button></div>
+      <div id="favoritesPanel"><div class="library-sync"><p id="libraryStatus" role="status">Salvos neste dispositivo.</p><button id="importLocal" type="button" class="action" hidden>Importar dados do dispositivo</button></div>
+      <div class="saved-filter"><label for="savedSearch" class="sr-only">Buscar devocionais salvos</label><span class="search-icon" aria-hidden="true"></span><input type="search" id="savedSearch" placeholder="Buscar na sua biblioteca" autocomplete="off" /></div>
+      <div id="savedList" class="saved-list"></div></div>
+      <div id="historyPanel" hidden>
+        <div class="history-head"><div class="tabbar"><button class="action active" id="historyListMode">Lista</button><button class="action" id="historyCalendarMode">Calendário</button></div><p class="small-note" id="historyStatus" role="status"></p></div>
+        <div id="historyCalendar" class="settings-card" hidden><div class="calendar-head"><button id="prevMonth" class="action" aria-label="Mês anterior">‹</button><h2 id="calendarMonth"></h2><button id="nextMonth" class="action" aria-label="Próximo mês">›</button></div><div id="calendarGrid" class="calendar-grid"></div><button id="allMonth" type="button" class="bare-button">Todas as leituras do mês</button></div>
+        <div id="historyItems" class="history-list"></div><button id="historyMore" class="action" type="button" hidden>Carregar mais</button>
+      </div>
+    </section>
+    <section id="journeyView" hidden>
+      <div class="workspace-head"><div><h1>Jornada 365</h1><p>Um encontro com a Palavra a cada dia, no seu ritmo.</p></div></div>
+      <div id="journeySetup" class="journey-panel">
+        <h2>Comece sua jornada</h2>
+        <p>365 leituras, organizadas em 52 semanas temáticas e um dia de encerramento. Cada devocional é gerado quando você inicia a leitura, evitando gastos desnecessários.</p>
+        <form id="journeyForm" class="journey-form">
+          <label for="journeyTopic">Tema da sua jornada</label>
+          <input id="journeyTopic" maxlength="80" placeholder="Ex.: Crescimento espiritual" value="Caminhada com Deus" required />
+          <button class="primary" type="submit" id="startJourney">Criar jornada de 365 dias</button>
+        </form>
+        <p id="journeySetupStatus" class="small-note">Entre em sua conta para continuar sua jornada em outros dispositivos.</p>
+      </div>
+      <div id="journeyActive" hidden>
+        <div class="journey-panel journey-progress-panel">
+          <div><p class="small-note" id="journeyStartDate"></p><h2 id="journeyPlanTitle"></h2><p id="journeyProgressText"></p></div>
+          <progress id="journeyProgress" value="0" max="365" aria-label="Progresso da jornada"></progress>
+          <button class="primary" id="resumeJourney">Continuar leitura</button>
+        </div>
+        <div class="journey-list-head"><h2>Leituras diárias</h2><label for="monthSelect">Período</label><select id="monthSelect" aria-label="Selecionar período de leitura"></select></div>
+        <div id="journeyDays" class="journey-days"></div>
+        <p id="journeySyncStatus" class="small-note" role="status"></p>
+      </div>
+    </section>
+    <section id="settingsView" hidden>
+      <div class="workspace-head"><div><h1>Configurações</h1><p>Seu perfil e seu jeito de ler.</p></div></div>
+      <div class="settings-layout">
+        <section class="settings-card" id="profileSettings"><h2>Perfil</h2>
+          <div id="guestSettings"><p>Entre para sincronizar seu perfil e seus estudos.</p><button class="primary" id="settingsLogin">Entrar ou criar conta</button></div>
+          <div id="memberSettings" hidden><div class="profile-header"><div id="profileAvatar" class="profile-avatar">A</div><div><strong id="profileEmail"></strong><p class="small-note">Sua foto só aparece no seu perfil.</p></div></div>
+            <form id="nameForm" class="settings-form"><label for="displayName">Nome de exibição</label><div class="form-inline"><input id="displayName" maxlength="60" placeholder="Seu nome"><button class="action" type="submit">Salvar</button></div></form>
+            <label class="file-label" for="avatarFile">Escolher foto</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="removeAvatar" class="bare-button" type="button" hidden>Remover foto</button>
+            <p id="profileStatus" class="small-note" role="status"></p>
+            <details class="setting-detail"><summary>Alterar e-mail</summary><form id="emailForm" class="settings-form"><label for="newEmail">Novo e-mail</label><input id="newEmail" type="email" autocomplete="email" required maxlength="254"><label for="emailPassword">Senha atual</label><input id="emailPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="primary" type="submit">Alterar e-mail</button><p class="small-note">No beta, a confirmação por e-mail ainda não está disponível.</p><p id="emailStatus" class="error" role="status"></p></form></details>
+            <details class="setting-detail"><summary>Alterar senha</summary><form id="passwordForm" class="settings-form"><label for="oldPassword">Senha atual</label><input id="oldPassword" type="password" autocomplete="current-password" required maxlength="128"><label for="newPassword">Nova senha (15 caracteres ou mais)</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="15" maxlength="128"><label for="confirmPassword">Confirme a nova senha</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="15" maxlength="128"><button class="primary" type="submit">Alterar senha</button><p id="passwordStatus" class="error" role="status"></p></form></details>
+            <button id="settingsLogout" class="action" type="button">Sair da conta</button>
+          </div>
+        </section>
+        <section class="settings-card" id="readerPreferences"><h2>Personalizar leitor</h2>
+          <div class="settings-form">
+            <label for="readerTranslation">Tradução bíblica</label><select id="readerTranslation"><option value="arc1911">Almeida Revista e Corrigida (1911)</option><option value="ntbbr">Nova Tradução BibliaTodo (NTB-BR)</option><option value="blivre">Bíblia Livre (BLIVRE)</option></select>
+            <p class="small-note">NTB-BR: <a href="https://www.bibliatodo.org/pt/ntb-br/" target="_blank" rel="noopener noreferrer">BibliaTodo Bible Society</a> · edição oficial. <a href="/bible/ntb-br/LICENSE.txt" target="_blank" rel="noopener noreferrer">Licença</a> · <a href="/bible/ntb-br/CREDITS.txt" target="_blank" rel="noopener noreferrer">Créditos</a></p>
+            <p class="small-note">Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles · <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener noreferrer">Fonte</a> · <a href="https://creativecommons.org/licenses/by/4.0/br/" target="_blank" rel="noopener noreferrer">CC BY 4.0 BR</a>. Dados estruturados: <a href="https://github.com/midvash/bible-data" target="_blank" rel="noopener noreferrer">Bible Data</a>. Referências cruzadas adaptadas de <a href="https://github.com/calebmpeterson/bible-cross-reference-json" target="_blank" rel="noopener noreferrer">Bible Verse Cross References</a> / <a href="https://github.com/robertrouse/theographic-bible-metadata" target="_blank" rel="noopener noreferrer">Theographic Bible Metadata</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p><label for="appearanceTheme">Aparência do aplicativo</label><select id="appearanceTheme"><option value="light">Claro · original</option><option value="dark">Escuro · original</option><option value="seasonal">Sazonal · calendário cristão</option></select>
+            <div id="seasonChoice" class="season-choice" hidden><label for="readerSeason">Celebração sazonal</label><select id="readerSeason"><option value="auto">Automático · calendário cristão</option><option value="ordinary">Tempo comum</option><option value="advent">Advento</option><option value="christmas">Natal</option><option value="epiphany">Epifania</option><option value="lent">Quaresma</option><option value="holy-week">Semana Santa</option><option value="easter">Páscoa</option><option value="ascension">Ascensão</option><option value="pentecost">Pentecostes</option><option value="corpus-christi">Corpus Christi</option><option value="reformation">Reforma Protestante</option><option value="all-saints">Todos os Santos</option></select>
+            <p id="seasonStatus" class="small-note" role="status"></p></div>
+            <label for="readerFont">Fonte de leitura</label><select id="readerFont"><option value="georgia">Georgia · serifada</option><option value="palatino">Palatino · literária</option><option value="sans">Sem serifa · moderna</option><option value="times">Times · clássica</option></select>
+            <label for="readerScale">Tamanho do texto</label><select id="readerScale"><option value="0">90%</option><option value="1">100%</option><option value="2">112%</option><option value="3">125%</option><option value="4">140%</option></select>
+            <label for="readerLeading">Entrelinhas</label><select id="readerLeading"><option value="compact">Compacta</option><option value="comfortable">Confortável</option><option value="relaxed">Espaçosa</option></select>
+            <label for="readerSpacing">Espaço entre parágrafos</label><select id="readerSpacing"><option value="normal">Normal</option><option value="wide">Amplo</option></select>
+            <label for="readerSurface">Fundo do leitor</label><select id="readerSurface"><option value="auto">Acompanhar tema</option><option value="sepia">Papel sépia</option><option value="highcontrast">Alto contraste</option></select>
+            <label for="readerWidth">Largura da leitura</label><select id="readerWidth"><option value="normal">Normal</option><option value="narrow">Estreita</option></select>
+          </div>
+          <div class="reader-preview" id="readerPreview"><span class="small-note">Prévia</span><p id="previewVerse">A carregar…</p><p id="previewReference">Salmos 23:1</p></div>
+          <button class="action" id="resetReader" type="button">Restaurar padrões</button><p id="readerStatus" role="status" class="small-note"></p>
+        </section>
+      </div>
+    </section>
+    <section id="groupsView" hidden>
+      <div class="workspace-head"><div><h1>Grupos de leitura</h1><p>Estude e acompanhe a Palavra com outras pessoas.</p></div></div>
+      <div id="groupsGuest" class="settings-card" hidden><h2>Leia em comunidade</h2><p>Entre na sua conta para criar grupos ou aceitar um convite.</p><button id="groupsLogin" class="primary">Entrar</button></div>
+      <div id="groupsMember" hidden>
+        <div id="groupHome">
+          <div class="settings-layout"><section class="settings-card"><h2>Novo grupo</h2><form id="createGroupForm" class="settings-form"><label for="groupName">Nome do grupo</label><input id="groupName" maxlength="80" placeholder="Ex.: Grupo de oração" required><button class="primary" type="submit">Criar grupo</button></form></section>
+          <section class="settings-card"><h2>Entrar por convite</h2><form id="joinGroupForm" class="settings-form"><label for="groupInvite">Link ou código do convite</label><input id="groupInvite" maxlength="300" required placeholder="Cole aqui o convite"><button class="action" type="submit">Entrar no grupo</button></form></section></div>
+          <h2 class="group-section-title">Meus grupos</h2><div id="groupList" class="group-list"></div>
+        </div>
+        <div id="groupDetail" hidden>
+          <button id="backGroups" type="button" class="action">Voltar aos grupos</button>
+          <section class="settings-card group-hero"><h2 id="groupTitle"></h2><p id="groupMembers"></p><div class="group-actions"><button class="primary" id="addGroupReading">Compartilhar a leitura atual</button><button class="action" id="copyInvite" hidden>Copiar convite</button><button class="bare-button" id="rotateInvite" hidden>Renovar convite</button><button class="bare-button" id="leaveGroup" hidden>Sair do grupo</button></div></section>
+          <h2 class="group-section-title">Leituras compartilhadas</h2><div id="groupReadings" class="history-list"></div>
+        </div>
+        <p class="small-note" id="groupStatus" role="status"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="accountDialog" class="account-dialog" aria-label="Sua conta Ágape Journey">
+  <div class="dialog-top"><span class="brand-mark"><svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.8" d="M12 20c-2.6-2.2-5.4-3.4-8.5-3.1V5.3c3.7-.4 6.3.8 8.5 3.3 2.2-2.5 4.8-3.7 8.5-3.3v11.6c-3.1-.3-5.9.9-8.5 3.1Z"/><path d="M12 8.6V20M7 10.7l2 1.8m8-1.8-2 1.8"/></svg></span><button class="dialog-close" id="closeAccount" aria-label="Fechar" type="button"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="authGuest">
+    <h2 id="authTitle">Entre na sua conta</h2>
+    <p id="authIntro">Guarde seus devocionais, anotações e progresso em um só lugar.</p>
+    <form id="authForm">
+      <label for="authEmail">E-mail</label>
+      <input type="email" id="authEmail" maxlength="254" autocomplete="email" placeholder="voce@exemplo.com" required>
+      <label for="authPassword">Senha</label>
+      <div class="password-field"><input type="password" id="authPassword" maxlength="128" autocomplete="current-password" required><button type="button" id="showPassword" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+      <small id="passwordHint" hidden>Use pelo menos 15 caracteres. Uma frase longa é uma ótima escolha.</small>
+      <p id="authError" class="error" role="alert" hidden></p>
+      <button class="primary auth-submit" id="authSubmit" type="submit"><span id="authSubmitText">Entrar</span> <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    </form>
+    <p class="auth-alternate"><span id="authAlternateText">Ainda não tem conta?</span> <button class="bare-button" id="authAlternate" type="button">Criar conta</button></p>
+    <p class="auth-beta-note" id="authBetaNote" hidden>Beta privado: ainda não enviamos e-mails de confirmação ou recuperação de senha.</p>
+  </div>
+  <div id="authMember" hidden>
+    <h2>Minha conta</h2><p id="authMemberEmail" class="member-email"></p>
+    <div class="account-sync-badge">Biblioteca, anotações e jornada sincronizadas</div>
+    <p id="memberError" class="error" role="alert" hidden></p>
+    <button class="action logout-button" id="logoutAccount" type="button">Sair da conta</button>
+  </div>
+</dialog>
+<dialog id="shareDialog" class="account-dialog share-dialog" aria-label="Compartilhar devocional">
+ <div class="dialog-top"><h2>Compartilhar</h2><button class="dialog-close" id="closeShare" aria-label="Fechar" type="button">×</button></div>
+ <div class="share-grid"><div class="story-preview"><canvas id="storyCanvas" width="1080" height="1920" aria-label="Prévia da imagem do story"></canvas></div><div class="share-controls"><h3>Crie seu story</h3><label for="storyContent">Texto</label><select id="storyContent"><option value="verse">Versículo base</option><option value="title">Título e reflexão</option></select><span class="share-label">Escolha um fundo</span><div class="backgrounds"><button class="background-option active" data-bg="0" aria-label="Amanhecer"></button><button class="background-option" data-bg="1" aria-label="Mar"></button><button class="background-option" data-bg="2" aria-label="Bíblia à luz de vela"></button><button class="background-option plain" data-bg="3" aria-label="Minimalista"></button></div><button class="primary" id="shareStory">Compartilhar imagem</button><button class="action" id="downloadStory">Baixar imagem para Stories</button><div class="share-link-panel"><h3>Compartilhar leitura</h3><p class="small-note">O link não inclui anotações nem marcações pessoais.</p><button class="primary" id="makeShare">Criar link</button><input id="shareUrl" readonly hidden aria-label="Link compartilhável"><button id="copyShare" class="action" hidden>Copiar link</button><button id="revokeShare" class="bare-button" hidden>Desativar link</button><p id="shareStatus" class="small-note" role="status"></p></div></div></div>
+</dialog>
+<dialog id="calendarDialog" class="account-dialog calendar-dialog" aria-label="Calendário cristão"><div class="dialog-top"><h2>Calendário cristão</h2><button class="dialog-close" id="closeCalendar" aria-label="Fechar" type="button">×</button></div><p class="small-note">Datas do calendário cristão ocidental; algumas celebrações variam conforme a tradição.</p><div id="christianDates" class="history-list"></div></dialog>
+<dialog id="marksDialog" class="account-dialog" aria-label="Marcações"><div class="dialog-top"><h2>Marcações</h2><button class="dialog-close" id="closeMarks" aria-label="Fechar" type="button">×</button></div><div id="marksList" class="history-list"></div></dialog>
+<div id="selectionBar" class="selection-bar" hidden role="toolbar" aria-label="Marcar trecho selecionado"><button type="button" id="highlightText">Marcar</button><button type="button" id="underlineText">Sublinhar</button><button type="button" id="cancelSelection" aria-label="Cancelar seleção">×</button></div>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

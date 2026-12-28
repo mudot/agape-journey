@@ -1,0 +1,22 @@
+{
+  "baseline_site_version": 22,
+  "baseline_site_commit": "7258c09864b28b11d6201436930f14c871de2d40",
+  "allowed_paths": [
+    "app/sela.html",
+    "app/globals.css",
+    "public/agape-icon.svg",
+    "public/app.js",
+    "public/bible.js",
+    "public/christian-calendar.js",
+    "public/experience.css",
+    "public/experience.js",
+    "public/interaction.css",
+    "public/interaction.js",
+    "public/journey.js",
+    "public/styles.css",
+    "public/themes.js",
+    "public/videos.js"
+  ],
+  "storage_change_policy": "manual review only",
+  "source": "Published app presentation files; repository root contains historical source."
+}

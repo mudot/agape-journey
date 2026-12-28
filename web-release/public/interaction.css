@@ -1,0 +1,29 @@
+/* Pointer-following light for menus, actions and selection controls only. */
+:root{--motion-glow-hi:color-mix(in srgb,var(--accent) 17%,transparent);--motion-glow-mid:color-mix(in srgb,var(--accent) 7%,transparent);--motion-glow-soft:color-mix(in srgb,var(--accent) 3%,transparent)}
+:root[data-theme=dark]{--motion-glow-hi:rgba(255,255,255,.16);--motion-glow-mid:rgba(255,255,255,.072);--motion-glow-soft:rgba(255,255,255,.025)}
+.agape-glow-static{position:relative}
+.agape-glow-target{--glow-x:50%;--glow-y:50%;--glow-r:112px;--glow-v:94px}
+.agape-glow-target:not(.agape-glow-native)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;
+  background:radial-gradient(ellipse var(--glow-r) var(--glow-v) at var(--glow-x) var(--glow-y),var(--motion-glow-hi) 0%,var(--motion-glow-mid) 44%,var(--motion-glow-soft) 70%,transparent 100%);
+  opacity:0;transition:opacity 180ms cubic-bezier(.2,.7,.2,1);will-change:opacity;
+}
+.agape-glow-target.agape-glowing::after,.agape-glow-target:focus-visible::after{opacity:1;transition-duration:100ms}
+.agape-glow-target.agape-pressing::after{opacity:1.0;background:radial-gradient(ellipse var(--glow-r) var(--glow-v) at var(--glow-x) var(--glow-y),color-mix(in srgb,var(--motion-glow-hi) 80%,white 20%) 0%,var(--motion-glow-mid) 50%,transparent 100%)}
+.agape-glow-target:disabled::after,.agape-glow-target[aria-disabled=true]::after{opacity:0}
+.agape-glow-target:is(.primary,.seasonal-cta,.seasonal-symbol){--motion-glow-hi:rgba(255,255,255,.18);--motion-glow-mid:rgba(255,255,255,.08);--motion-glow-soft:rgba(255,255,255,.03)}
+/* Keep the range of the light tight on small arrows, icon controls, and chips. */
+.agape-glow-target:is(.size-btn,.dialog-close,.calendar-head .action,.background-option,.seasonal-symbol,.theme-toggle,.theme-switch,.bare-button,.chip){--glow-r:72px;--glow-v:65px}
+/* Keyboard users get a stationary centered halo alongside the existing focus ring. */
+.agape-glow-target:focus-visible:not(.agape-glowing){--glow-x:50%!important;--glow-y:50%!important}
+@media(prefers-reduced-motion:reduce){.agape-glow-target::after{transition:none!important;--glow-x:50%!important;--glow-y:50%!important}}
+@media(pointer:coarse){.agape-glow-target.agape-glowing:not(.agape-pressing)::after{opacity:0}}
+
+/* Native form widgets do not render pseudo-elements consistently. Keep the
+   operating system's original select arrow and checkbox/radio behavior. */
+select.agape-glow-native{transition:background-image 120ms,box-shadow 120ms}
+select.agape-glow-native:is(.agape-glowing,:focus-visible){background-image:radial-gradient(ellipse 112px 65px at var(--glow-x) var(--glow-y),var(--motion-glow-hi),var(--motion-glow-mid) 48%,transparent 100%)}
+input.agape-glow-native:is(.agape-glowing,:focus-visible){box-shadow:0 0 0 4px var(--motion-glow-mid),0 0 9px var(--motion-glow-hi);border-radius:4px}
+input[type=radio].agape-glow-native{border-radius:50%}
+@media(prefers-reduced-motion:reduce){select.agape-glow-native{transition:none;--glow-x:50%!important;--glow-y:50%!important}}
+@media(pointer:coarse){select.agape-glow-native.agape-glowing:not(.agape-pressing):not(:focus-visible){background-image:none}input.agape-glow-native.agape-glowing:not(.agape-pressing):not(:focus-visible){box-shadow:none}}

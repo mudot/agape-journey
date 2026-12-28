@@ -1,0 +1,34 @@
+name: Ágape — validação de publicação web
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web-release/**'
+      - 'release-control/**'
+  push:
+    branches: [main]
+    paths:
+      - 'web-release/**'
+      - 'release-control/**'
+      - '.github/workflows/agape-web-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agape-web-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  release-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate release changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node release-control/check-release.mjs "$BASE" "$HEAD"
