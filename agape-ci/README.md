@@ -18,3 +18,11 @@ Do not share user reports, history, the database or model-provider credentials w
 - Required repo Action secrets: AGAPE_SITE_ACCESS_TOKEN, AGAPE_EVAL_TOKEN. Never commit.
 - Passages in neural.py are excerpts of Bíblia Livre (BLIVRE, CC BY 4.0 BR),
   Filipenses 4:6–7, Gênesis 1:1–2, Romanos 12:17–18. Source: https://ebible.org/details.php?id=porbr2018.
+
+### Evidência da primeira execução
+- Laboratório: https://github.com/mudot/agape-journey/actions/runs/52197976907 — os dois jobs passaram.
+  Sentence Transformers e FlagEmbedding geraram vetores BGE-M3 de 1024 dimensões,
+  com dois pares de ranking corretos cada; LiteLLM realizou uma inferência real por Ollama.
+- Avaliação: https://github.com/mudot/agape-journey/actions/runs/52198233705 — versão corrigida
+  do caminho do provider Promptfoo. A versão 21 do Site está publicada e recusa requisições
+  sem token e fixtures não cadastradas.
