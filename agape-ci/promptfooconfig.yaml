@@ -2,7 +2,7 @@ description: Ágape Journey — avaliação contextual em produção, somente re
 prompts:
   - "{{fixture}}"
 providers:
-  - "exec: node agape-ci/provider.mjs"
+  - "exec: node provider.mjs"
 evaluateOptions:
   cache: false
   maxConcurrency: 1
