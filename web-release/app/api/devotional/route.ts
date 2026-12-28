@@ -1,13 +1,13 @@
 import { env, waitUntil } from "cloudflare:workers";
 import {getAppUser} from "../../account-auth";
-import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,makePrompt,readHistory,validateDraft,qualityIssue,schema,compactSchema,makeCompactPrompt,expandCompactDraft,type Draft} from "../../../lib/spiritual/engine";
-import {expandContext,planPrompt,planSchema,resolveAnchors,type Passage} from "../../../lib/spiritual/retrieval";
+import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,type Draft} from "../../../lib/spiritual/engine";
+import {expandContext,planPrompt,planSchema,resolveAnchors} from "../../../lib/spiritual/retrieval";
 import {semanticSearch,semanticStats} from "../../../lib/spiritual/semantic";
-import {chooseProvider,generate,nearDuplicate,ProviderError,langfuseConfigured,type Config} from "../../../lib/spiritual/providers";
+import {chooseProvider,generate,generateEditorialDraft,nearDuplicate,ProviderError,langfuseConfigured,type Config} from "../../../lib/spiritual/providers";
 
 import {createLocalJob,relayStatus,relayAuthorized} from "../../../lib/spiritual/relay";
 import {recordMetrics,probeLangfuse} from "../../../lib/spiritual/metrics";
-import {cloudflareConfigured,cloudflarePrivateConfigured,cloudflareRerank,cloudflareGenerate,CloudflareError} from "../../../lib/spiritual/cloudflare";
+import {cloudflareConfigured,cloudflarePrivateConfigured,cloudflareRerank,CloudflareError} from "../../../lib/spiritual/cloudflare";
 import {pgvectorConfigured,publicPgvector} from "../../../lib/spiritual/supabase";
 import {claimEval,getEvalFixture} from "../../../lib/spiritual/eval-fixtures";
 const config=env as Config;
@@ -59,11 +59,6 @@ async function contextualPassages(db:D1Database,provider:import("../../../lib/sp
   return {passages,retrievalMode};
 
 }
-// Restrict the chapter field to actual candidate references; keep validation
-// authoritative on the server even when Workers AI returns structured output.
-function draftSchema(passages:Passage[]){
-  return {...schema,properties:{...schema.properties,chapter:{type:"string",enum:[...new Set(passages.map(p=>p.chapter))]}}};
-}
 let cfProbe: {until:number;result:Promise<Record<string,unknown>>}|undefined;
 function probeCloudflare(db:D1Database){
   if(!cfProbe||Date.now()>cfProbe.until){
@@ -75,7 +70,7 @@ function probeCloudflare(db:D1Database){
         const {passages,retrievalMode}=await contextualPassages(db,"cloudflare",relato,false,[],signal);
         let devotional=null;
         for(let attempt=0;attempt<2&&!devotional;attempt++){
-          const draft=await generate(config,"cloudflare",makePrompt(relato,passages,attempt>0),signal,draftSchema(passages),1100,db);
+          const draft=await generateEditorialDraft(config,"cloudflare",relato,passages,attempt>0,[],signal,db);
           devotional=validateDraft(draft,passages);
           if(devotional&&qualityIssue(draft as Draft,relato))devotional=null;
         }
@@ -104,7 +99,7 @@ async function evaluateFixture(db:D1Database,id:string,relato:string){
     const context=await contextualPassages(db,"cloudflare",relato,false,[],signal);
     retrieval=context.retrievalMode;
     for(let attempt=0;attempt<2;attempt++){
-      const draft=await generate(config,"cloudflare",makePrompt(relato,context.passages,attempt>0),signal,draftSchema(context.passages),1100,db);
+      const draft=await generateEditorialDraft(config,"cloudflare",relato,context.passages,attempt>0,[],signal,db);
       const devotional=validateDraft(draft,context.passages);
       if(devotional&&!qualityIssue(draft as Draft,relato)){result={status:"ok",devotional:{...devotional,provider:"cloudflare",retrieval}};break;}
     }
@@ -181,7 +176,7 @@ export async function POST(req:Request){
     const rows=await env.DB.prepare("SELECT devotional FROM devotional_history WHERE user_id=? ORDER BY created_at DESC LIMIT 20").bind(user.userId).all<{devotional:string}>();
     history=readHistory(rows.results);
   }catch{return unavailable("storage");}
-  const signal=AbortSignal.any([req.signal,AbortSignal.timeout(48000)]);
+  const signal=AbortSignal.any([req.signal,AbortSignal.timeout(65000)]);
   let outcome="invalid_response",retrievalMode="none",retrievalMs=0,modelMs=0,attempts=0,modelName="";
   const timing=()=>({totalMs:Date.now()-requestStarted,retrievalMs,modelMs,attempts,model:modelName});
   function timed(status:string,extra:Record<string,unknown>={}){
@@ -191,27 +186,25 @@ export async function POST(req:Request){
     return response;
   }
   try{
-    // Prefer the authorized free Workers AI path for public topics too; a fast
-    // model is sufficient for an explicit topic, while contextual narratives
-    // start with the higher-capacity model. Both use the same validation.
+    // Use the verified structured-output path for public and private requests.
+    // Never send personal narratives to an unapproved provider.
     if(provider==="gemini"&&publicTheme&&cloudflareConfigured(config))provider="cloudflare";
     const retrieveStarted=Date.now();
     const context=await contextualPassages(env.DB,provider,relato,publicTheme,history,signal);
     const {passages}=context;retrievalMode=context.retrievalMode;retrievalMs=Date.now()-retrieveStarted;
     const memory=body.memory===true&&body.consent===true&&(provider!=="gemini"||config.GEMINI_DATA_MODE==="paid-approved")?history:[];
     for(let attempt=0;attempt<2;attempt++){
-      if(signal.aborted||attempt&&Date.now()-started>34000)break;
+      if(signal.aborted||attempt&&Date.now()-started>50000)break;
       const begin=Date.now();attempts++;
-      const fast=provider==="cloudflare"&&(publicTheme?attempt===0:attempt===1);
-      modelName=provider==="cloudflare"?(fast?"llama-3.1-8b":"llama-3.3-70b"):provider;
+      modelName=provider==="cloudflare"?"llama-3.3-70b":provider;
       let draft:Draft|null=null;
       try{
-        const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?(fast?16000:24000):20000)]);
-        const prompt=makeCompactPrompt(relato,passages,attempt>0,memory);
-        const raw=provider==="cloudflare"
-          ? await cloudflareGenerate(config,env.DB,prompt,attemptSignal,compactSchema,1400,{compact:true,fast})
-          : await generate(config,provider,prompt,attemptSignal,compactSchema,1400,env.DB);
-        draft=expandCompactDraft(raw,passages,relato);
+        const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?35000:30000)]);
+        // v29 used unconstrained JSON-object mode and a different output contract
+        // from the successful diagnostics. Restore the proven schema-constrained
+        // full draft for both attempts; the second prompt requests revision.
+        const raw=await generateEditorialDraft(config,provider,relato,passages,attempt>0,memory,attemptSignal,env.DB);
+        if(raw&&typeof raw==="object"&&!Array.isArray(raw))draft=raw as Draft;
       }catch(error){
         outcome=signal.aborted?"timeout":error instanceof ProviderError||error instanceof CloudflareError?error.reason:error instanceof DOMException&&(error.name==="TimeoutError"||error.name==="AbortError")?"timeout":"connection";
         if(["authentication","permission","free_quota","rate_limit","storage","model_access"].includes(outcome))break;
@@ -226,9 +219,11 @@ export async function POST(req:Request){
       return timed("ok",{devotional:{...devotional,provider,retrieval:retrievalMode}});
     }
     if(signal.aborted)outcome="timeout";
+    console.warn("Agape AI:",outcome);
     return timed("provider_unavailable",{reason:outcome});
   }catch(err){
     outcome=signal.aborted?"timeout":err instanceof ProviderError||err instanceof CloudflareError?err.reason:"connection";
+    console.warn("Agape AI:",outcome);
     return timed("provider_unavailable",{reason:outcome});
   }finally{waitUntil(recordMetrics(env.DB,config,provider,outcome,Date.now()-started,retrievalMode));}
 }

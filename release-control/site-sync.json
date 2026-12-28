@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 29,
-  "siteCommit": "e0d0291dbf0f7878038c35552281767a6cbd7723",
+  "siteVersion": 30,
+  "siteCommit": "f2eba7e82e658a4bc0bc88eef5de5ad2c83d3bec",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -154,8 +154,8 @@
     },
     {
       "path": "app/api/devotional/route.ts",
-      "sha256": "3cf15a6b68ce6fd5e94a7e00a5ff87256228adafd6f3c03ce61c7d7bd9444ed4",
-      "bytes": 16174,
+      "sha256": "0d30f8c57be8010fd1563d9b906d175649f4400679162dcfefef0d630f8518b3",
+      "bytes": 15657,
       "mode": "100644",
       "storage": "file"
     },
@@ -224,7 +224,7 @@
     },
     {
       "path": "app/sela.html",
-      "sha256": "6faee494abb7cb34a4db6003966724c1de2d96f036eeeb14101953507559389f",
+      "sha256": "50d6b10cb63e3c35b2782e1df6b7b7b4e1915028c36878fcfa16f53a202c89a2",
       "bytes": 40802,
       "mode": "100644",
       "storage": "file"
@@ -1001,8 +1001,8 @@
     },
     {
       "path": "integrations/tests/free-infrastructure.test.ts",
-      "sha256": "a8088da7a5241be08650de89f97debde66254f91f7fff4c3743e99f047655e2e",
-      "bytes": 8828,
+      "sha256": "696cf8d58f39f412ce2cc4f77ed7af5a785c91f62f84fd46a17cc6fe686720b6",
+      "bytes": 10730,
       "mode": "100644",
       "storage": "file"
     },
@@ -1177,8 +1177,8 @@
     },
     {
       "path": "lib/spiritual/providers.ts",
-      "sha256": "0e455231ad360b7ee1a3e22f84c26590f2b9387f08cc96907b47caf1fbad207b",
-      "bytes": 8521,
+      "sha256": "760d53945061a63466efcba52c819d389e893d10216749650cad8182ad0daa8e",
+      "bytes": 9035,
       "mode": "100644",
       "storage": "file"
     },
@@ -1290,8 +1290,8 @@
     },
     {
       "path": "public/app.js",
-      "sha256": "d333dd18695267348f6dfc6d6f3bfa71c296da6467914a838e5d69d7ba0faedc",
-      "bytes": 56345,
+      "sha256": "21bb5d39f4ade01246559bb435d0ff4fe6c295aa927027d16195d73192e609f0",
+      "bytes": 56924,
       "mode": "100644",
       "storage": "file"
     },
