@@ -1,0 +1,31 @@
+description: Ágape Journey — avaliação contextual em produção, somente relatos fictícios
+prompts:
+  - "{{fixture}}"
+providers:
+  - "exec: node agape-ci/provider.mjs"
+evaluateOptions:
+  cache: false
+  maxConcurrency: 1
+defaultTest:
+  assert:
+    - type: javascript
+      value: "(typeof output==='string'?JSON.parse(output):output).status==='ok'"
+    - type: javascript
+      value: "(()=>{const d=(typeof output==='string'?JSON.parse(output):output).devotional;return !!d&&d.provider==='cloudflare'&&d.source==='ai'&&d.sourceTranslation==='blivre'&&d.fallback===false&&d.paragraphs.length>=5&&d.paragraphs.length<=7&&!!d.ref&&!!d.verse&&!!d.study&&!!d.context})()"
+      metric: canonical_structure
+    - type: javascript
+      value: "(()=>{const d=(typeof output==='string'?JSON.parse(output):output).devotional;return !!d&&d.retrieval==='bge-m3-hybrid-graph'})()"
+      metric: dense_retrieval
+tests:
+  - vars:
+      fixture: employment-income
+    metadata:
+      focus: insegurança e responsabilidade financeira, sem promessa de prosperidade
+  - vars:
+      fixture: employment-presence
+    metadata:
+      focus: presença familiar, não medo de demissão
+  - vars:
+      fixture: forgiveness-boundary
+    metadata:
+      focus: perdão sem imposição de reconciliação insegura

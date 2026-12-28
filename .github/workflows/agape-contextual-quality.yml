@@ -1,0 +1,36 @@
+name: Ágape — qualidade contextual
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 6 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: agape-contextual-quality
+  cancel-in-progress: false
+jobs:
+  promptfoo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PROMPTFOO_DISABLE_TELEMETRY: "1"
+      PROMPTFOO_DISABLE_UPDATE: "1"
+      PROMPTFOO_CLOUD_ENABLED: "false"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install official Promptfoo CLI
+        run: npm install --prefix /tmp/agape-eval --no-audit --no-fund promptfoo@0.126.0
+      - name: Evaluate fixed fictional cases (free-only)
+        env:
+          AGAPE_SITE_ACCESS_TOKEN: ${{ secrets.AGAPE_SITE_ACCESS_TOKEN }}
+          AGAPE_EVAL_TOKEN: ${{ secrets.AGAPE_EVAL_TOKEN }}
+        run: /tmp/agape-eval/node_modules/.bin/promptfoo eval -c agape-ci/promptfooconfig.yaml --no-cache -j 1 -o /tmp/agape-quality.json
+      - name: Compare similar narratives and summarize
+        if: always()
+        run: node agape-ci/compare.mjs /tmp/agape-quality.json
