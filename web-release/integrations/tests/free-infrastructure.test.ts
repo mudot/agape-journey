@@ -6,7 +6,7 @@ import {reserveCloudflare,DAILY_NEURONS,cloudflareGenerate,cloudflareRerank} fro
 import {claimEval,getEvalFixture} from "../../lib/spiritual/eval-fixtures";
 import {chooseProvider,generateEditorialDraft} from "../../lib/spiritual/providers";
 import {claimLocalJob,createLocalJob,finishLocalJob,pollLocalJob,relayAuthorized,relayStatus,seal,unseal,updateHeartbeat} from "../../lib/spiritual/relay";
-import {validateDraft,qualityIssue} from "../../lib/spiritual/engine";
+import {validateDraft,qualityIssue,assembleEditorialDraft,editorialContract} from "../../lib/spiritual/engine";
 import {expandContext} from "../../lib/spiritual/retrieval";
 import {recordMetrics,probeLangfuse} from "../../lib/spiritual/metrics";
 import {publicPgvector} from "../../lib/spiritual/supabase";
@@ -55,32 +55,48 @@ async function main(){
   assert.deepEqual(await cloudflareGenerate(cf,db,{instructions:"teste",input:"fictício"},new AbortController().signal,{},100),{test:true});
   assert.equal((await cloudflareRerank(cf,db,"teste",[{chapter:"Êxodo 20",start:12,end:12},{chapter:"Hebreus 11",start:1,end:1}],new AbortController().signal)).used,true);
  }finally{globalThis.fetch=cfFetch;}
- // Regression: POST and diagnostics use the same full JSON schema, 70B model,
- // verified passage and editorial requirements. Simulate a retry, not live inference.
- const candidates=expandContext([{chapter:"Êxodo 20",start:12,end:12}]).slice(0,4);
- const passage=candidates.find(p=>p.chapter==="Êxodo 20")!;
- assert(passage);
- const sample={...editorialFixture,chapter:passage.chapter,baseStart:12,baseEnd:12,studyStart:passage.start,studyEnd:passage.end};
+ // Regression: model prose is validated; Bible coordinates are exclusively
+ // server-owned, even when the model returns impossible reference fields.
+ const candidates=expandContext([{chapter:"Êxodo 20",start:12,end:12},{chapter:"Hebreus 11",start:1,end:1}]).slice(0,4);
+ const passage=candidates[0];
+ assert.equal(passage.chapter,"Êxodo 20");
+ const sample={title:editorialFixture.title,theme:editorialFixture.theme,
+  reflection1:editorialFixture.paragraphs[0]+" "+editorialFixture.paragraphs[1],
+  reflection2:editorialFixture.paragraphs[2],reflection3:editorialFixture.paragraphs[3],
+  context:editorialFixture.context,prayer:editorialFixture.prayer,question:editorialFixture.question};
  const fictional="Relato fictício: desejo agir com respeito sem ceder ao medo.";
+ const contract=editorialContract(fictional,candidates);
+ assert(contract.format.required.includes("selection"));
+ assert(!contract.format.required.includes("chapter"));
+ assert.equal(assembleEditorialDraft({...sample,selection:"p999"},candidates,fictional),null);
+ assert.equal(assembleEditorialDraft(sample,candidates,fictional),null);
+ assert.equal(assembleEditorialDraft({...sample,selection:"p1",reflection3:undefined},candidates,fictional),null);
+ const repaired=assembleEditorialDraft({...sample,selection:"p1",chapter:"Inexistente 99",baseStart:999,studyEnd:999},candidates,fictional)!;
+ assert.equal(repaired.chapter,passage.chapter);assert.equal(repaired.baseStart,12);assert.equal(repaired.studyEnd,passage.end);
+ assert.equal(qualityIssue(repaired,fictional),null);
+ assert(validateDraft(repaired,candidates));
  let editorialCalls=0;
  globalThis.fetch=async(input,init)=>{
   assert(String(input).endsWith("/llama-3.3-70b-instruct-fp8-fast"));
   const payload=JSON.parse(String(init?.body));
   assert.equal(payload.response_format.type,"json_schema");
-  assert(payload.response_format.json_schema.required.includes("chapter"));
-  assert(payload.response_format.json_schema.properties.chapter.enum.includes(passage.chapter));
-  assert.equal(payload.max_tokens,1100);
-  if(editorialCalls++===0)return Response.json({success:true,result:{response:"{",choices:[{finish_reason:"length"}]}});
-  assert(payload.messages[0].content.includes("rascunho anterior falhou"));
-  return Response.json({success:true,result:{response:sample,usage:{prompt_tokens:120,completion_tokens:400}}});
+  assert(!payload.response_format.json_schema.required.includes("chapter"));
+  if(editorialCalls++===0){
+   assert(payload.response_format.json_schema.required.includes("selection"));
+   assert.equal(payload.max_tokens,1350);
+   return Response.json({success:true,result:{response:"{",choices:[{finish_reason:"length"}]}});
+  }
+  assert(!payload.response_format.json_schema.required.includes("selection"));
+  assert(payload.messages[0].content.includes("Use exclusivamente a passagem p1"));
+  assert.equal(payload.max_tokens,1500);
+  return Response.json({success:true,result:{response:"```json\n"+JSON.stringify(sample)+"\n```",usage:{prompt_tokens:120,completion_tokens:400}}});
  };
  try{
   const signal=new AbortController().signal;
   await assert.rejects(()=>generateEditorialDraft(cf,"cloudflare",fictional,candidates,false,[],signal,db),/incomplete/);
   const raw=await generateEditorialDraft(cf,"cloudflare",fictional,candidates,true,[],signal,db);
-  assert(validateDraft(raw,candidates));
-  assert.equal(qualityIssue(sample,fictional),null);
-  assert.equal(editorialCalls,2);
+  assert(validateDraft(raw,candidates));assert.equal(qualityIssue(raw,fictional),null);
+  assert.equal(raw.baseStart,12);assert.equal(editorialCalls,2);
  }finally{globalThis.fetch=cfFetch;}
  assert(await relayAuthorized(token,"Bearer "+token));
  assert.equal(await relayAuthorized(token,"Bearer wrong"),false);

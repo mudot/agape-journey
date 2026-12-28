@@ -7,7 +7,7 @@ import legacy from "./bible-arc1911.json";
 import graphData from "./crossref-graph.json";
 type VerseMap=Record<string,string>;
 export const scripture=bible as Record<string,VerseMap>;
-export type Passage={chapter:string;start:number;end:number;text:string};
+export type Passage={chapter:string;start:number;end:number;text:string;focus?:Anchor};
 export type Anchor={chapter:string;start:number;end:number};
 const headings=boundaries as Record<string,number[]>;
 const norm=(v:string)=>v.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/\s+/g," ").trim();
@@ -70,7 +70,8 @@ function surrounding(a:Anchor):Passage|null{
  while(start<a.start&&!v[start])start++;
  while(end>a.end&&!v[end])end--;
  for(let i=start;i<=end;i++)if(!v[i])return passage(a); 
- return passage({chapter:a.chapter,start,end});
+ const expanded=passage({chapter:a.chapter,start,end});
+ return expanded?{...expanded,focus:a}:null;
 }
 export function resolveAnchors(raw:unknown):Anchor[]{
  if(!Array.isArray(raw))return [];

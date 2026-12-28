@@ -1,5 +1,5 @@
 import {cloudflareConfigured,cloudflarePrivateConfigured,cloudflareGenerate,CloudflareError} from "./cloudflare";
-import { schema, makePrompt, type Passage, type Previous } from "./engine";
+import { schema, editorialContract, assembleEditorialDraft, type Passage, type Previous } from "./engine";
 import { resolveAnchors, type Anchor } from "./retrieval";
 
 export type Config = {
@@ -68,9 +68,12 @@ export async function generate(config:Config,provider:Provider,prompt:Prompt,sig
   return jsonResult(d.output?.flatMap(i=>i.content||[]).find(x=>x.type==="output_text")?.text);
 }
 // One structured contract for production, probes and the quality evaluation.
-export function generateEditorialDraft(config:Config,provider:Provider,relato:string,passages:Passage[],revision:boolean,memory:Previous[],signal:AbortSignal,db:D1Database){
-  const format={...schema,properties:{...schema.properties,chapter:{type:"string",enum:[...new Set(passages.map(p=>p.chapter))]}}};
-  return generate(config,provider,makePrompt(relato,passages,revision,memory),signal,format,1100,db);
+export async function generateEditorialDraft(config:Config,provider:Provider,relato:string,passages:Passage[],revision:boolean,memory:Previous[],signal:AbortSignal,db:D1Database){
+  const {choices,format,prompt}=editorialContract(relato,passages,revision,memory);
+  const raw=await generate(config,provider,prompt,signal,format,revision?1500:1350,db);
+  const draft=assembleEditorialDraft(raw,choices,relato);
+  if(!draft)throw new ProviderError("draft_shape");
+  return draft;
 }
 // Optional privately hosted semantic service. No user identifiers or raw input are logged here.
 async function semantic(config:Config,path:string,body:unknown,signal:AbortSignal):Promise<unknown>{

@@ -70,7 +70,7 @@ function probeCloudflare(db:D1Database){
         const {passages,retrievalMode}=await contextualPassages(db,"cloudflare",relato,false,[],signal);
         let devotional=null;
         for(let attempt=0;attempt<2&&!devotional;attempt++){
-          const draft=await generateEditorialDraft(config,"cloudflare",relato,passages,attempt>0,[],signal,db);
+          let draft;try{draft=await generateEditorialDraft(config,"cloudflare",relato,passages,attempt>0,[],signal,db);}catch(err){if(attempt===0&&err instanceof ProviderError&&["draft_shape","invalid_response","empty_response","incomplete"].includes(err.reason))continue;throw err;}
           devotional=validateDraft(draft,passages);
           if(devotional&&qualityIssue(draft as Draft,relato))devotional=null;
         }
@@ -99,7 +99,7 @@ async function evaluateFixture(db:D1Database,id:string,relato:string){
     const context=await contextualPassages(db,"cloudflare",relato,false,[],signal);
     retrieval=context.retrievalMode;
     for(let attempt=0;attempt<2;attempt++){
-      const draft=await generateEditorialDraft(config,"cloudflare",relato,context.passages,attempt>0,[],signal,db);
+      let draft;try{draft=await generateEditorialDraft(config,"cloudflare",relato,context.passages,attempt>0,[],signal,db);}catch(err){if(attempt===0&&err instanceof ProviderError&&["draft_shape","invalid_response","empty_response","incomplete"].includes(err.reason))continue;throw err;}
       const devotional=validateDraft(draft,context.passages);
       if(devotional&&!qualityIssue(draft as Draft,relato)){result={status:"ok",devotional:{...devotional,provider:"cloudflare",retrieval}};break;}
     }
@@ -200,20 +200,21 @@ export async function POST(req:Request){
       let draft:Draft|null=null;
       try{
         const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?35000:30000)]);
-        // v29 used unconstrained JSON-object mode and a different output contract
-        // from the successful diagnostics. Restore the proven schema-constrained
-        // full draft for both attempts; the second prompt requests revision.
+        // The server builds canonical Bible coordinates. On retry the model
+        // focuses on one verified passage, not another fragile reference selection.
         const raw=await generateEditorialDraft(config,provider,relato,passages,attempt>0,memory,attemptSignal,env.DB);
         if(raw&&typeof raw==="object"&&!Array.isArray(raw))draft=raw as Draft;
       }catch(error){
         outcome=signal.aborted?"timeout":error instanceof ProviderError||error instanceof CloudflareError?error.reason:error instanceof DOMException&&(error.name==="TimeoutError"||error.name==="AbortError")?"timeout":"connection";
+        console.warn("Agape AI attempt:",attempt+1,outcome);
         if(["authentication","permission","free_quota","rate_limit","storage","model_access"].includes(outcome))break;
         continue;
       }finally{modelMs+=Date.now()-begin;}
       if(!draft){outcome="invalid_response";continue;}
       const devotional=validateDraft(draft,passages);
-      if(!devotional){outcome="invalid_response";continue;}
-      if(qualityIssue(draft,relato)){outcome="editorial_quality";continue;}
+      if(!devotional){outcome="draft_shape";continue;}
+      const editorialIssue=qualityIssue(draft,relato);
+      if(editorialIssue){console.warn("Agape AI editorial:",editorialIssue);outcome="editorial_quality";continue;}
       if(isRepetitive(devotional,history)||(config.AGAPE_AI_COST_MODE!=="free-only"&&await nearDuplicate(config,devotional,history,signal))){outcome="repeated";continue;}
       outcome="ok";
       return timed("ok",{devotional:{...devotional,provider,retrieval:retrievalMode}});

@@ -19,7 +19,7 @@ export async function recordMetrics(db:D1Database,config:Config,provider:Provide
  try{
   const now=new Date().toISOString(),day=now.slice(0,10),month=now.slice(0,7);
   const safeOutcome=/^[a-z_]{1,40}$/.test(outcome)?outcome:"unknown";
-  const safeRetrieval=/^[a-z-]{1,40}$/.test(retrieval)?retrieval:"none";
+  const safeRetrieval=/^[a-z0-9_-]{1,40}$/.test(retrieval)?retrieval:"none";
   const duration=Math.max(0,Math.min(900000,Math.round(ms)));
   await db.prepare(`INSERT INTO ai_daily_metrics(day,provider,outcome,retrieval,count,duration_ms) VALUES(?,?,?,?,1,?)
  ON CONFLICT(day,provider,outcome,retrieval) DO UPDATE SET count=count+1,duration_ms=duration_ms+excluded.duration_ms`).bind(day,provider,safeOutcome,safeRetrieval,duration).run();

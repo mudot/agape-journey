@@ -55,7 +55,14 @@ export async function cloudflareGenerate(config:Config,db:D1Database,prompt:{ins
   const raw=result.response??result.choices?.[0]?.message?.content;
   if(raw&&typeof raw==="object"&&!Array.isArray(raw))return raw;
   if(typeof raw!=="string"||!raw.trim())throw new CloudflareError("empty_response");
-  try{return JSON.parse(raw);}catch{throw new CloudflareError(result.choices?.[0]?.finish_reason==="length"?"incomplete":"invalid_response");}
+  // A transport wrapper is not a malformed devotional. Decode an optional
+  // full fenced JSON object or a double-encoded JSON string; never invent a
+  // missing field or salvage an incomplete/truncated object.
+  try{
+    const text=raw.trim().replace(/^\s*\`\`\`(?:json)?\s*([\s\S]*?)\s*\`\`\`\s*$/i,"$1");
+    const parsed=JSON.parse(text);
+    return typeof parsed==="string"?JSON.parse(parsed):parsed;
+  }catch{throw new CloudflareError(result.choices?.[0]?.finish_reason==="length"?"incomplete":"invalid_response");}
 }
 function cosine(a:number[],b:number[]){
   let dot=0,aa=0,bb=0;for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i];}
