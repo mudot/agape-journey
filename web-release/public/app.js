@@ -225,7 +225,7 @@
     if(videoAbort)videoAbort.abort();
     const matchedThemes=[...new Set([...findThemes(d.topic).map(t=>t.t),...(d.source==="ai"?[d.theme]:[])])];
     const extras=Array.isArray(d.extra)?d.extra:d.extra?[d.extra]:[];
-    const refs=d.fallback?[]:[d.study,...extras.map(ex=>ex.ref)];
+    const refs=d.fallback&&d.source!=="study"?[]:[d.study,...extras.map(ex=>ex.ref)];
     const local=window.SELA_VIDEO_CATALOG.search(d.topic,matchedThemes,refs);
     $("videoTopic").textContent=local.matched?"Vídeos para estudar e refletir sobre "+d.topic+".":"Estudos gerais para complementar o tema "+d.topic+".";
     putVideos(local.videos);
@@ -380,7 +380,7 @@
   }
   function render(d,first=false){
     d=normalizeDevotional(d);current=d;
-    $("generationSource").textContent=d.source==="ai"?"Devocional contextual"+(d.provider==="gemini"?" · Gemini":""):d.fallback?"Reflexão geral":"Reflexão temática";
+    $("generationSource").textContent=d.source==="study"?"Estudo bíblico contextual · sem IA":d.source==="ai"?"Devocional contextual"+(d.provider==="gemini"?" · Gemini":""):d.fallback?"Reflexão geral":"Reflexão temática";
     $("topicTag").textContent=d.topic;
     $("devTitle").textContent=d.title;
     $("verseText").textContent="“"+d.verse+"”";
@@ -396,7 +396,7 @@
     showNote(d);
     $("readTime").textContent=Math.max(1,Math.ceil((d.paragraphs.join(" ").split(/\s+/).length+d.context.split(/\s+/).length+extras.reduce((n,ex)=>n+ex.context.split(/\s+/).length,0))/125))+" min de leitura";
     renderVideos(d);
-    $("modeNote").textContent=d.fallback?"Reflexão geral. Confira a passagem e seu contexto.":d.source==="ai"?"Reflexão elaborada por IA. A passagem é consultada separadamente; verifique seu contexto.":"Reflexão autoral baseada na passagem indicada.";
+    $("modeNote").textContent=d.source==="study"?"A IA não concluiu uma reflexão válida. Este estudo usa a passagem selecionada pelo índice bíblico, sem texto gerado por IA. Seu relato foi mantido; você pode tentar gerar novamente.":d.fallback?"Reflexão geral. Confira a passagem e seu contexto.":d.source==="ai"?"Reflexão elaborada por IA. A passagem é consultada separadamente; verifique seu contexto.":"Reflexão autoral baseada na passagem indicada.";
     document.querySelectorAll(".chip").forEach(ch=>ch.classList.toggle("selected",normalize(ch.dataset.topic)===normalize(d.topic)));
     updateSave();document.dispatchEvent(new CustomEvent("agape:reading",{detail:d}));
   }
@@ -472,7 +472,7 @@
         }
         if(seq!==generationSequence)return;
         const g=data?.devotional;
-        if(data.status==="ok"&&g&&typeof g.title==="string"&&typeof g.topic==="string"&&Array.isArray(g.paragraphs)&&typeof g.ref==="string"&&typeof g.study==="string"){
+        if((data.status==="ok"||data.status==="study_available"&&g?.source==="study")&&g&&typeof g.title==="string"&&typeof g.topic==="string"&&Array.isArray(g.paragraphs)&&typeof g.ref==="string"&&typeof g.study==="string"){
           devotional={...g,id:options.id||crypto.randomUUID(),extra:Array.isArray(g.extra)?g.extra:[],created:new Date().toISOString()};
         }else{
           const hints={draft_shape:"A IA não conseguiu completar todos os campos da reflexão. Seu texto foi mantido; tente novamente.",invalid_response:"A IA retornou uma reflexão inválida. Seu texto foi mantido; tente novamente.",incomplete:"A IA não concluiu a reflexão. Seu texto foi mantido; tente novamente.",empty_response:"A IA não retornou uma reflexão. Tente novamente.",service:"O serviço de geração está temporariamente indisponível. Tente novamente em instantes.",connection:"Não foi possível conectar ao motor de IA. Tente novamente.",request:"O modelo não aceitou a solicitação. Tente novamente.",provider:"Nenhum motor de geração está disponível.",quota:"Limite ou saldo da API atingido.",authentication:"A chave da API não foi aceita.",model_access:"Modelo indisponível para o projeto.",permission:"A API precisa de permissão.",rate_limit:"Limite de solicitações atingido.",daily_limit:"Limite diário de gerações atingido.",timeout:"A solicitação demorou demais.",storage:"Não foi possível acessar a conta.",repeated:"A reflexão ficou semelhante às anteriores. Tente novamente.",editorial_quality:"A reflexão não atingiu o padrão de qualidade. Tente novamente.",private_provider_required:"A geração pessoal ainda precisa de um provedor autorizado.",free_provider_required:"O motor de IA gratuito ainda não está disponível.",free_quota:"A franquia diária gratuita da IA foi atingida. Tente novamente amanhã.",no_context:"Não encontrei uma passagem adequada ao relato. Acrescente algum contexto.",local_busy:"O motor local está ocupado. Aguarde alguns minutos.",local_service:"O motor local não conseguiu concluir. Verifique se o computador está ligado.",job_not_found:"A geração local expirou. Tente novamente."};
@@ -491,6 +491,7 @@
       if(accountMode!=="online")openAccount();
       return;
     }
+    if(devotional.source==="study"){render(devotional);$("result").scrollIntoView({behavior:"smooth",block:"start"});notify("Estudo bíblico disponível. A reflexão por IA não foi concluída.");return null;}
     $("contextMemory").checked=false;
     render(devotional);document.dispatchEvent(new CustomEvent("agape:generated",{detail:devotional}));$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai")notify("Seu devocional contextual está pronto.");
     return devotional;

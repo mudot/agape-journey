@@ -6,7 +6,7 @@ import {reserveCloudflare,DAILY_NEURONS,cloudflareGenerate,cloudflareRerank} fro
 import {claimEval,getEvalFixture} from "../../lib/spiritual/eval-fixtures";
 import {chooseProvider,generateEditorialDraft} from "../../lib/spiritual/providers";
 import {claimLocalJob,createLocalJob,finishLocalJob,pollLocalJob,relayAuthorized,relayStatus,seal,unseal,updateHeartbeat} from "../../lib/spiritual/relay";
-import {validateDraft,qualityIssue,assembleEditorialDraft,editorialContract} from "../../lib/spiritual/engine";
+import {validateDraft,qualityIssue,assembleEditorialDraft,editorialContract,contextualStudyFallback} from "../../lib/spiritual/engine";
 import {expandContext} from "../../lib/spiritual/retrieval";
 import {recordMetrics,probeLangfuse} from "../../lib/spiritual/metrics";
 import {publicPgvector} from "../../lib/spiritual/supabase";
@@ -67,6 +67,7 @@ async function main(){
  const fictional="Relato fictício: desejo agir com respeito sem ceder ao medo.";
  const contract=editorialContract(fictional,candidates);
  assert(contract.format.required.includes("selection"));
+ assert(contract.format.required.includes("paragraphs"));
  assert(!contract.format.required.includes("chapter"));
  assert.equal(assembleEditorialDraft({...sample,selection:"p999"},candidates,fictional),null);
  assert.equal(assembleEditorialDraft(sample,candidates,fictional),null);
@@ -74,6 +75,10 @@ async function main(){
  const repaired=assembleEditorialDraft({...sample,selection:"p1",chapter:"Inexistente 99",baseStart:999,studyEnd:999},candidates,fictional)!;
  assert.equal(repaired.chapter,passage.chapter);assert.equal(repaired.baseStart,12);assert.equal(repaired.studyEnd,passage.end);
  assert.equal(qualityIssue(repaired,fictional),null);
+ const fallback=contextualStudyFallback(candidates,fictional)!;
+ assert.equal(fallback.source,"study");assert.equal(fallback.fallback,true);assert.equal(fallback.ref,"Êxodo 20:12");assert(!JSON.stringify(fallback).includes(fictional));
+ assert.equal(contextualStudyFallback([],fictional),null);
+ assert(editorialContract(fictional,candidates,true,[],"too_shallow").prompt.instructions.includes("texto anterior estava curto demais"));
  assert(validateDraft(repaired,candidates));
  let editorialCalls=0;
  globalThis.fetch=async(input,init)=>{
@@ -89,7 +94,7 @@ async function main(){
   assert(!payload.response_format.json_schema.required.includes("selection"));
   assert(payload.messages[0].content.includes("Use exclusivamente a passagem p1"));
   assert.equal(payload.max_tokens,1500);
-  return Response.json({success:true,result:{response:"```json\n"+JSON.stringify(sample)+"\n```",usage:{prompt_tokens:120,completion_tokens:400}}});
+  return Response.json({success:true,result:{response:"```json\n"+JSON.stringify({...sample,paragraphs:[sample.reflection1,sample.reflection2,sample.reflection3]})+"\n```",usage:{prompt_tokens:120,completion_tokens:400}}});
  };
  try{
   const signal=new AbortController().signal;

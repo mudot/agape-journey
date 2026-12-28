@@ -68,8 +68,8 @@ export async function generate(config:Config,provider:Provider,prompt:Prompt,sig
   return jsonResult(d.output?.flatMap(i=>i.content||[]).find(x=>x.type==="output_text")?.text);
 }
 // One structured contract for production, probes and the quality evaluation.
-export async function generateEditorialDraft(config:Config,provider:Provider,relato:string,passages:Passage[],revision:boolean,memory:Previous[],signal:AbortSignal,db:D1Database){
-  const {choices,format,prompt}=editorialContract(relato,passages,revision,memory);
+export async function generateEditorialDraft(config:Config,provider:Provider,relato:string,passages:Passage[],revision:boolean,memory:Previous[],signal:AbortSignal,db:D1Database,issue=""){
+  const {choices,format,prompt}=editorialContract(relato,passages,revision,memory,issue);
   const raw=await generate(config,provider,prompt,signal,format,revision?1500:1350,db);
   const draft=assembleEditorialDraft(raw,choices,relato);
   if(!draft)throw new ProviderError("draft_shape");

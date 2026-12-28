@@ -1,6 +1,6 @@
 import { env, waitUntil } from "cloudflare:workers";
 import {getAppUser} from "../../account-auth";
-import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,type Draft} from "../../../lib/spiritual/engine";
+import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,contextualStudyFallback,type Draft} from "../../../lib/spiritual/engine";
 import {expandContext,planPrompt,planSchema,resolveAnchors} from "../../../lib/spiritual/retrieval";
 import {semanticSearch,semanticStats} from "../../../lib/spiritual/semantic";
 import {chooseProvider,generate,generateEditorialDraft,nearDuplicate,ProviderError,langfuseConfigured,type Config} from "../../../lib/spiritual/providers";
@@ -177,7 +177,7 @@ export async function POST(req:Request){
     history=readHistory(rows.results);
   }catch{return unavailable("storage");}
   const signal=AbortSignal.any([req.signal,AbortSignal.timeout(65000)]);
-  let outcome="invalid_response",retrievalMode="none",retrievalMs=0,modelMs=0,attempts=0,modelName="";
+  let outcome="invalid_response",retrievalMode="none",retrievalMs=0,modelMs=0,attempts=0,modelName="",lastIssue="";
   const timing=()=>({totalMs:Date.now()-requestStarted,retrievalMs,modelMs,attempts,model:modelName});
   function timed(status:string,extra:Record<string,unknown>={}){
     const t=timing();
@@ -202,7 +202,7 @@ export async function POST(req:Request){
         const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?35000:30000)]);
         // The server builds canonical Bible coordinates. On retry the model
         // focuses on one verified passage, not another fragile reference selection.
-        const raw=await generateEditorialDraft(config,provider,relato,passages,attempt>0,memory,attemptSignal,env.DB);
+        const raw=await generateEditorialDraft(config,provider,relato,passages,attempt>0,memory,attemptSignal,env.DB,lastIssue);
         if(raw&&typeof raw==="object"&&!Array.isArray(raw))draft=raw as Draft;
       }catch(error){
         outcome=signal.aborted?"timeout":error instanceof ProviderError||error instanceof CloudflareError?error.reason:error instanceof DOMException&&(error.name==="TimeoutError"||error.name==="AbortError")?"timeout":"connection";
@@ -214,17 +214,24 @@ export async function POST(req:Request){
       const devotional=validateDraft(draft,passages);
       if(!devotional){outcome="draft_shape";continue;}
       const editorialIssue=qualityIssue(draft,relato);
-      if(editorialIssue){console.warn("Agape AI editorial:",editorialIssue);outcome="editorial_quality";continue;}
-      if(isRepetitive(devotional,history)||(config.AGAPE_AI_COST_MODE!=="free-only"&&await nearDuplicate(config,devotional,history,signal))){outcome="repeated";continue;}
+      if(editorialIssue){console.warn("Agape AI editorial:",editorialIssue);lastIssue=editorialIssue;outcome="editorial_quality";continue;}
+      if(isRepetitive(devotional,history)||(config.AGAPE_AI_COST_MODE!=="free-only"&&await nearDuplicate(config,devotional,history,signal))){lastIssue="repeated";outcome="repeated";continue;}
       outcome="ok";
       return timed("ok",{devotional:{...devotional,provider,retrieval:retrievalMode}});
     }
     if(signal.aborted)outcome="timeout";
-    console.warn("Agape AI:",outcome);
+    console.warn("Agape AI:",outcome,lastIssue);
+    // Never pass rejected prose or a generic meditation off as AI. If inference
+    // cannot finish, preserve the verified semantic retrieval as an explicitly
+    // labelled local study, rather than leaving the screen empty.
+    if(!req.signal.aborted&&["draft_shape","invalid_response","empty_response","incomplete","editorial_quality","repeated","timeout","service","connection","free_quota","rate_limit"].includes(outcome)){
+      const study=contextualStudyFallback(passages,relato);
+      if(study)return timed("study_available",{reason:outcome,...(lastIssue?{qualityDetail:lastIssue}:{}),devotional:{...study,retrieval:retrievalMode}});
+    }
     return timed("provider_unavailable",{reason:outcome});
   }catch(err){
     outcome=signal.aborted?"timeout":err instanceof ProviderError||err instanceof CloudflareError?err.reason:"connection";
     console.warn("Agape AI:",outcome);
     return timed("provider_unavailable",{reason:outcome});
-  }finally{waitUntil(recordMetrics(env.DB,config,provider,outcome,Date.now()-started,retrievalMode));}
+  }finally{waitUntil(recordMetrics(env.DB,config,provider,lastIssue&&outcome==="editorial_quality"?"editorial_"+lastIssue:outcome,Date.now()-started,retrievalMode));}
 }
