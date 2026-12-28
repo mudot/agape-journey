@@ -1,6 +1,7 @@
 import { env, waitUntil } from "cloudflare:workers";
 import {getAppUser} from "../../account-auth";
-import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,contextualStudyFallback,type Draft} from "../../../lib/spiritual/engine";
+import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,type Draft} from "../../../lib/spiritual/engine";
+import {contextualEditorialFallback} from "../../../lib/spiritual/editorial-library";
 import {expandContext,planPrompt,planSchema,resolveAnchors} from "../../../lib/spiritual/retrieval";
 import {semanticSearch,semanticStats} from "../../../lib/spiritual/semantic";
 import {chooseProvider,generate,generateEditorialDraft,nearDuplicate,ProviderError,langfuseConfigured,type Config} from "../../../lib/spiritual/providers";
@@ -221,12 +222,12 @@ export async function POST(req:Request){
     }
     if(signal.aborted)outcome="timeout";
     console.warn("Agape AI:",outcome,lastIssue);
-    // Never pass rejected prose or a generic meditation off as AI. If inference
-    // cannot finish, preserve the verified semantic retrieval as an explicitly
-    // labelled local study, rather than leaving the screen empty.
+    // A failed draft must never appear as a generic reflection. Only a real,
+    // authored devotional of a matching verified passage may be offered as
+    // an explicitly labelled alternative; otherwise preserve the user's input.
     if(!req.signal.aborted&&["draft_shape","invalid_response","empty_response","incomplete","editorial_quality","repeated","timeout","service","connection","free_quota","rate_limit"].includes(outcome)){
-      const study=contextualStudyFallback(passages,relato);
-      if(study)return timed("study_available",{reason:outcome,...(lastIssue?{qualityDetail:lastIssue}:{}),devotional:{...study,retrieval:retrievalMode}});
+      const editorial=contextualEditorialFallback(passages,relato);
+      if(editorial)return timed("devotional_available",{reason:outcome,...(lastIssue?{qualityDetail:lastIssue}:{}),devotional:{...editorial,retrieval:retrievalMode}});
     }
     return timed("provider_unavailable",{reason:outcome});
   }catch(err){

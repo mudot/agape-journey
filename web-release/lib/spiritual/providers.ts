@@ -70,7 +70,13 @@ export async function generate(config:Config,provider:Provider,prompt:Prompt,sig
 // One structured contract for production, probes and the quality evaluation.
 export async function generateEditorialDraft(config:Config,provider:Provider,relato:string,passages:Passage[],revision:boolean,memory:Previous[],signal:AbortSignal,db:D1Database,issue=""){
   const {choices,format,prompt}=editorialContract(relato,passages,revision,memory,issue);
-  const raw=await generate(config,provider,prompt,signal,format,revision?1500:1350,db);
+  // Retry with JSON object mode when the strict grammar fails, still validating all fields
+  // and using exactly the same model, atomic free-quota reservation and privacy policy.
+  let raw:unknown;
+  if(provider==="cloudflare"&&revision){
+    try{raw=await cloudflareGenerate(config,db,prompt,signal,format,1350,{compact:true});}
+    catch(err){if(err instanceof CloudflareError)throw new ProviderError(err.reason);throw err;}
+  }else raw=await generate(config,provider,prompt,signal,format,1200,db);
   const draft=assembleEditorialDraft(raw,choices,relato);
   if(!draft)throw new ProviderError("draft_shape");
   return draft;

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 33,
-  "siteCommit": "f597b31ef53c643458e0823fabcdcd2ba7ad05d3",
+  "siteVersion": 34,
+  "siteCommit": "6d9f328b3ff6fd4f38bbed8f9e36285c68d75cbd",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -119,8 +119,8 @@
     },
     {
       "path": "app/api/account/route.ts",
-      "sha256": "e4a5b670c5089960f15267a58533b8fc994a579c2971ab74a0342a310c241d1b",
-      "bytes": 8771,
+      "sha256": "d3e6cddf9b5ec2534f8fba88e7ca0b9be3e528333dbc6765b10089c74ead5b2b",
+      "bytes": 8806,
       "mode": "100644",
       "storage": "file"
     },
@@ -154,8 +154,8 @@
     },
     {
       "path": "app/api/devotional/route.ts",
-      "sha256": "61f5f47045830618f6f039f55b22770e457038c24bd9f0a647822f1868b78e6f",
-      "bytes": 16889,
+      "sha256": "f522aae5127d37b609d727546a6376618ca0820daf15ce9fd8e9a2c334dd8c1a",
+      "bytes": 16978,
       "mode": "100644",
       "storage": "file"
     },
@@ -189,8 +189,8 @@
     },
     {
       "path": "app/devotional-data.ts",
-      "sha256": "47935b0de77a44a0f4bb04bd7a7516af3cba2d5c2c22656e73fda8dec9a776c5",
-      "bytes": 2039,
+      "sha256": "f1df62ce191df00fa29ca735e5e3c86b6b5f6989a5e4a39d0aed40e863b87e64",
+      "bytes": 2074,
       "mode": "100644",
       "storage": "file"
     },
@@ -224,7 +224,7 @@
     },
     {
       "path": "app/sela.html",
-      "sha256": "eb317ad3e3d45704fd7901fa430618ca9ade679eca5093f5e51b4db5d91f43a1",
+      "sha256": "4a739f399254b842dda41306d3780dba6bbd7e96f9f065f191f2d3fc09d04fc3",
       "bytes": 40802,
       "mode": "100644",
       "storage": "file"
@@ -993,6 +993,13 @@
       "storage": "file"
     },
     {
+      "path": "integrations/tests/devotional-quality.test.ts",
+      "sha256": "ed3cafdcf7c695048d697c0df4e17e34f66f74057e69ef14a92e7ea21c95919c",
+      "bytes": 4375,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
       "path": "integrations/tests/editorial-fixture.ts",
       "sha256": "b1bf188ab908623277181baefe44f14d1a13be741342a9d6931d9aea49fcaf09",
       "bytes": 1485,
@@ -1001,8 +1008,8 @@
     },
     {
       "path": "integrations/tests/free-infrastructure.test.ts",
-      "sha256": "46f4ddc5539311183d72de8a785a87b2485a82cf9c79111b4410004948a300a4",
-      "bytes": 12601,
+      "sha256": "09f3f0fc4455052ddcd2626afbc12f8d1cdb27469a9a508453553c004b56f132",
+      "bytes": 12829,
       "mode": "100644",
       "storage": "file"
     },
@@ -1148,9 +1155,23 @@
       ]
     },
     {
+      "path": "lib/spiritual/editorial-library.json",
+      "sha256": "7518fd848ebe6cbef81722834109040e6f4806b0429173a34ad952581b220f94",
+      "bytes": 44516,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/editorial-library.ts",
+      "sha256": "82b595157872f43ef3ddf4558f3190afaefb19219912efa0321550002a8b86fa",
+      "bytes": 1983,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
       "path": "lib/spiritual/engine.ts",
-      "sha256": "c1e899ea9c7df2fc3bc574ae2697b8ddb57821a1b9cc4a6632f77e81870a2b04",
-      "bytes": 19428,
+      "sha256": "3b576bfdc929644325debd1882cf4f8b68e15618868ac31822e0b0612855a3af",
+      "bytes": 18761,
       "mode": "100644",
       "storage": "file"
     },
@@ -1177,8 +1198,8 @@
     },
     {
       "path": "lib/spiritual/providers.ts",
-      "sha256": "5ccf55e1125631cdcaf0b5ca404a5b747e298e944757c5460696b1ae94ce813c",
-      "bytes": 9151,
+      "sha256": "36bf2997f352b53015ff75854fb7f0e82203b7bc6cad5378040f6d668cc29269",
+      "bytes": 9566,
       "mode": "100644",
       "storage": "file"
     },
@@ -1290,8 +1311,8 @@
     },
     {
       "path": "public/app.js",
-      "sha256": "2cc1e4f6ba394680308958c4aba666febda4a23e5b40a99587a4fc61c9465e57",
-      "bytes": 57591,
+      "sha256": "66d1a4cbda5bde4a10bb464e41a4659b93f612e0eecae4acfd3da23f9feec7fd",
+      "bytes": 57915,
       "mode": "100644",
       "storage": "file"
     },
