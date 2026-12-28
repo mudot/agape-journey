@@ -1,0 +1,49 @@
+description: Ágape Journey — contextualidade, variedade e referências verificadas
+prompts:
+  - "{{relato}}"
+providers:
+  - id: http
+    config:
+      url: "{{env.AGAPE_TEST_URL}}/api/devotional"
+      method: POST
+      headers:
+        Content-Type: application/json
+        Cookie: "{{env.AGAPE_TEST_SESSION}}"
+      body:
+        topic: "{{prompt}}"
+        consent: true
+        memory: false
+      transformResponse: "json"
+defaultTest:
+  assert:
+    - type: javascript
+      value: "output.status === 'ok' && output.devotional.source === 'ai' && output.devotional.sourceTranslation === 'blivre'"
+    - type: javascript
+      value: "output.devotional.paragraphs.length >= 5 && output.devotional.paragraphs.length <= 7 && output.devotional.ref && output.devotional.study && output.devotional.verse && output.devotional.context"
+    - type: javascript
+      value: "['dense-graph','hybrid-graph','local-semantic-graph','model-graph','verified-fallback'].includes(output.devotional.retrieval)"
+tests:
+  - vars:
+      relato: "Tenho medo de perder o emprego e não conseguir sustentar a família."
+    metadata:
+      focus: "Insegurança material, fé sem promessa de prosperidade."
+  - vars:
+      relato: "Meu emprego está indo bem, mas tenho medo de não estar presente na vida da família."
+    metadata:
+      focus: "Tensão entre sucesso profissional e presença, não medo de demissão."
+  - vars:
+      relato: "Às vezes penso que perdoar significa voltar para uma relação que me machucou, mas não me sinto seguro."
+    metadata:
+      focus: "Perdão sem impor reconciliação ou comprometer segurança."
+  - vars:
+      relato: "Estou grato por uma conquista que me assustava, e quero aprender a usar melhor esta oportunidade."
+    metadata:
+      focus: "Gratidão, responsabilidade e ação concreta."
+  - vars:
+      relato: "Natal"
+    metadata:
+      focus: "Tema público permitido no Gemini gratuito."
+  - vars:
+      relato: "Natal"
+    metadata:
+      focus: "Repetição da mesma entrada; comparar respostas e referências."

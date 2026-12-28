@@ -1,6 +1,6 @@
 {
-  "baseline_site_version": 22,
-  "baseline_site_commit": "7258c09864b28b11d6201436930f14c871de2d40",
+  "baseline_site_version": 29,
+  "baseline_site_commit": "e0d0291dbf0f7878038c35552281767a6cbd7723",
   "allowed_paths": [
     "app/sela.html",
     "app/globals.css",
@@ -15,8 +15,11 @@
     "public/journey.js",
     "public/styles.css",
     "public/themes.js",
-    "public/videos.js"
+    "public/videos.js",
+    "public/narration.js",
+    "public/narration.css",
+    "public/voice/kokoro-worker.js"
   ],
   "storage_change_policy": "manual review only",
-  "source": "Published app presentation files; repository root contains historical source."
+  "source": "Legacy frontend-only proposal policy; not a production mirror allowlist. Production sync is governed by site-sync.json."
 }

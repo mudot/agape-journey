@@ -1,0 +1,44 @@
+/* Lightweight native HTML5 audio UI. No third-party player. */
+.toolbar{flex-wrap:wrap;justify-content:flex-end}
+.listen-action{color:var(--accent-text);background:var(--accent-soft);border-color:var(--line)}
+.listen-action[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text)}
+.dev-audio-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:13px 16px;margin:0 0 14px}
+.dev-audio-panel[hidden]{display:none}
+.audio-panel-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.audio-panel-info strong{font-size:.95rem;font-weight:700}
+.audio-status{display:block;font-size:.77rem;line-height:1.4;color:var(--muted);min-height:1.1em;overflow-wrap:anywhere}
+.audio-controls{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.audio-play,.audio-stop,.prayer-settings{border:0;display:grid;place-items:center;cursor:pointer;flex-shrink:0;line-height:1;font:inherit}
+.audio-play{width:44px;height:44px;border-radius:50%;color:#262018;background:#e7c8a3;box-shadow:0 3px 10px #0002;font-weight:800;font-size:16px}
+.audio-play:focus-visible,.audio-stop:focus-visible,.prayer-settings:focus-visible{outline:3px solid #d9b17d;outline-offset:3px}
+.audio-stop{height:34px;width:34px;border:1px solid var(--line);border-radius:50%;font-size:11px;color:var(--muted);background:var(--surface-subtle)}
+.audio-stop:disabled{opacity:.48;cursor:default}
+.audio-controls progress{width:100%;min-width:45px;height:5px;appearance:none;border:0;border-radius:99px;overflow:hidden;background:var(--line);accent-color:#c09760}
+.audio-controls progress::-webkit-progress-bar{background:transparent}
+.audio-controls progress::-webkit-progress-value{background:#c39d68;border-radius:99px}
+.audio-controls progress::-moz-progress-bar{background:#c39d68;border-radius:99px}
+.prayer-section{scroll-margin-top:90px;margin:24px 0 26px}
+.prayer-section h4{margin-bottom:14px}
+.prayer-player{position:relative;isolation:isolate;overflow:hidden;min-height:212px;border-radius:15px;background:#31352f;color:#fff;margin:0 0 17px;border:1px solid #b5986c44}
+.prayer-landscapes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);z-index:-2;pointer-events:none}
+.prayer-landscapes img{width:100%;height:100%;min-width:0;object-fit:cover;object-position:50% 44%;filter:saturate(.94)}
+.prayer-player::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101518f5 0%,#101518d9 39%,#10151899 67%,transparent 100%);z-index:-1;pointer-events:none}
+.prayer-player-content{padding:62px 20px 18px;min-height:212px;display:flex;flex-direction:column;justify-content:center;gap:13px}
+.prayer-player-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.prayer-player-heading strong{display:block;font-size:1.05rem;color:white;font-weight:700;margin:0 0 4px;letter-spacing:-.015em}
+.prayer-player-heading span,.prayer-player .audio-status{color:#f5f0e9;font-size:.78rem}
+.prayer-settings{width:34px;height:34px;border-radius:10px;border:1px solid #ffffff5a;background:#ffffff15;color:white;font-size:19px}
+.prayer-player .audio-controls progress{background:#ffffff45}
+.prayer-player .audio-controls progress::-webkit-progress-value{background:#f5d3a5}
+.prayer-player .audio-controls progress::-moz-progress-bar{background:#f5d3a5}
+.prayer-player .audio-stop{background:#ffffff1c;border-color:#ffffff50;color:white}
+.prayer-player .audio-play{width:47px;height:47px}
+.prayer-player .audio-status{min-height:1.1em}
+.prayer-text p{margin-block:var(--reading-paragraph,17px);line-height:var(--reading-leading,1.85);font-family:var(--reading-font,Georgia,serif);overflow-wrap:break-word;white-space:normal}
+.audio-preferences{border-top:1px solid var(--line);padding-top:17px;margin-top:20px}
+.audio-preferences h3{font-size:1.05rem;margin:0 0 4px}
+.audio-preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+.audio-preview-actions button{flex:1}
+.audio-preferences .setting-detail{margin-top:3px}
+@media(max-width:600px){.section-head{align-items:flex-start;flex-wrap:wrap;gap:9px}.toolbar{justify-content:flex-start;max-width:100%}.dev-audio-panel{flex-direction:column;align-items:stretch;gap:10px}.prayer-player-content{padding:48px 15px 15px}.prayer-player{min-height:195px}.prayer-player-content{min-height:195px}}
+@media(prefers-reduced-motion:reduce){.audio-panel *{scroll-behavior:auto;transition:none}}

@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: journey_vectors
+      POSTGRES_USER: journey
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - vectors:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U journey -d journey_vectors"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  semantic:
+    build:
+      context: ../..
+      dockerfile: integrations/spiritual-service/Dockerfile
+    environment:
+      SPIRITUAL_SERVICE_TOKEN: ${SPIRITUAL_SERVICE_TOKEN:?Set SPIRITUAL_SERVICE_TOKEN}
+      SEMANTIC_DATABASE_URL: postgresql://journey:${POSTGRES_PASSWORD}@postgres:5432/journey_vectors
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-flag}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      EMBEDDING_DIM: 1024
+    volumes:
+      - models:/root/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8080/health'))['indexReady']"]
+      interval: 30s
+      timeout: 5s
+      retries: 60
+      start_period: 30m
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config","/app/config.yaml"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - ./litellm.yaml:/app/config.yaml:ro
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on: [ollama]
+volumes:
+  vectors:
+  models:
+  ollama:

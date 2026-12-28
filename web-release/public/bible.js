@@ -9,50 +9,73 @@
   const credit="Bíblia Sagrada, Nova Tradução BibliaTodo (NTB-BR). Publicada por BibliaTodo Bible Society, selo editorial da BibliaTodo LLC.";
   const labels={arc1911:"Almeida 1911",ntbbr:"NTB-BR",blivre:"Bíblia Livre (BLIVRE)"};
   const cache=new Map(),ntbCache=new Map(),blivreCache=new Map();
-  function parse(ref,version="arc1911"){
-    const m=String(ref||"").match(/^(.+?)\s+(\d+):(\d+)(?:-(\d+))?$/);
+  const cleanText=value=>typeof value==="string"?value.replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim():"";
+  function parse(ref,version="ntbbr"){
+    const m=String(ref||"").trim().match(/^(.+?)\s+(\d+)\s*:\s*(\d+)(?:\s*[-–—]\s*(\d+))?$/);
     if(!m)return null;
-    const name=(version==="ntbbr"?ntbBooks:version==="blivre"?blivreBooks:names)[normalize(m[1])],chapter=Number(m[2]),start=Number(m[3]),end=Number(m[4]||m[3]);
+    const name=(version==="ntbbr"?ntbBooks:version==="blivre"?blivreBooks:version==="arc1911"?names:{})[normalize(m[1]).replace(/\s+/g," ")],chapter=Number(m[2]),start=Number(m[3]),end=Number(m[4]||m[3]);
     if(!name||chapter<1||start<1||end<start||end-start>50)return null;
     return {name,chapter,start,end,query:name+" "+chapter+":"+start+(start===end?"":"-"+end)};
   }
+  // The two complete bundled editions have two verified split verses.
+  // Translate the semantic range, not merely the verse number.
+  function mapReference(ref,version,sourceVersion){
+    if(!["ntbbr","blivre"].includes(sourceVersion)||!["ntbbr","blivre"].includes(version)||sourceVersion===version)return ref;
+    const p=parse(ref,"ntbbr");if(!p)return ref;
+    const split=p.name==="PSA"&&p.chapter===47?9:p.name==="3JN"&&p.chapter===1?14:0;
+    if(!split||sourceVersion==="blivre"&&p.end>split)return ref;
+    let {start,end}=p;
+    if(sourceVersion==="blivre"&&end===split)end++;
+    if(sourceVersion==="ntbbr"){if(end>split+1)return ref;start=Math.min(start,split);end=Math.min(end,split);}
+    const book=String(ref).trim().match(/^(.+?)\s+\d+\s*:/)[1];
+    return book+" "+p.chapter+":"+start+(start===end?"":"-"+end);
+  }
+  async function localBook(cache,url,key){
+    if(!cache.has(key)){
+      const task=(async()=>{
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7500);
+        try{
+          const r=await fetch(url,{signal:controller.signal});
+          if(!r.ok)throw Error("Texto indisponível");
+          return await r.json();
+        }finally{clearTimeout(timer);}
+      })();
+      cache.set(key,task);task.catch(()=>{if(cache.get(key)===task)cache.delete(key);});
+      if(cache.size>18)cache.delete(cache.keys().next().value);
+    }
+    return cache.get(key);
+  }
   async function requestNTB(ref){
     const p=parse(ref,"ntbbr");if(!p)throw Error("Referência não suportada");
-    if(!ntbCache.has(p.name)){
-      const task=fetch("/bible/ntb-br/"+p.name+".json").then(r=>{if(!r.ok)throw Error("Texto indisponível");return r.json()});
-      ntbCache.set(p.name,task);task.catch(()=>ntbCache.delete(p.name));
-    }
-    const book=await ntbCache.get(p.name);
+    const book=await localBook(ntbCache,"/bible/ntb-br/"+p.name+".json",p.name);
     if(book.codigo!==p.name)throw Error("Livro não confirmado");
     const chapter=book.capitulos.find(c=>c.numero===p.chapter);
-    const verses=chapter?.versiculos.filter(v=>v.numero>=p.start&&v.numero<=p.end).map(v=>({verse:v.numero,chapter:p.chapter,text:v.texto}))||[];
+    const verses=chapter?.versiculos.filter(v=>v.numero>=p.start&&v.numero<=p.end).map(v=>({verse:v.numero,chapter:p.chapter,text:cleanText(v.texto)}))||[];
     if(verses.length!==p.end-p.start+1||verses.some((v,i)=>v.verse!==p.start+i||typeof v.text!=="string"||!v.text.trim()))throw Error("Passagem incompleta");
     return {translation:"Nova Tradução BibliaTodo (NTB-BR)",version:"ntbbr",ref,verses};
   }
   async function requestBLivre(ref){
     const p=parse(ref,"blivre");if(!p)throw Error("Referência não suportada");
-    if(!blivreCache.has(p.name)){
-      const task=fetch("/bible/almeida-livre/"+p.name+".json").then(r=>{if(!r.ok)throw Error("Texto indisponível");return r.json()});
-      blivreCache.set(p.name,task);task.catch(()=>blivreCache.delete(p.name));
-    }
-    const book=await blivreCache.get(p.name);
+    const book=await localBook(blivreCache,"/bible/almeida-livre/"+p.name+".json",p.name);
     if(book.book!==p.name||book.version!=="almeida-livre")throw Error("Livro ou edição não confirmada");
     const chapter=book.chapters.find(c=>c.chapter===p.chapter);
-    const verses=chapter?.verses.filter(v=>v.number>=p.start&&v.number<=p.end).map(v=>({verse:v.number,chapter:p.chapter,text:v.text}))||[];
+    const verses=chapter?.verses.filter(v=>v.number>=p.start&&v.number<=p.end).map(v=>({verse:v.number,chapter:p.chapter,text:cleanText(v.text)}))||[];
     if(verses.length!==p.end-p.start+1||verses.some((v,i)=>v.verse!==p.start+i||typeof v.text!=="string"||!v.text.trim()))throw Error("Passagem incompleta");
     return {translation:labels.blivre,version:"blivre",ref,verses};
   }
-  async function request(ref,version="arc1911"){
+  async function request(ref,version="ntbbr",sourceVersion){
+    ref=mapReference(ref,version,sourceVersion);
     if(version==="ntbbr")return requestNTB(ref);
     if(version==="blivre")return requestBLivre(ref);
-    const parsed=parse(ref);
+    if(version!=="arc1911")throw Error("Tradução não suportada");
+    const parsed=parse(ref,"arc1911");
     if(!parsed)throw Error("Referência não suportada");
-    const localKey=String(ref).split(":")[0];
-    const chapter=window.SELA_BIBLE_LOCAL?.[localKey];
+    const localKey=String(ref).split(":")[0].trim();
+    const chapter=window.SELA_BIBLE_LOCAL?.[Object.keys(window.SELA_BIBLE_LOCAL||{}).find(k=>normalize(k)===normalize(localKey))];
     if(chapter){
       const verses=Array.from({length:parsed.end-parsed.start+1},(_,i)=>{
         const verse=parsed.start+i;
-        return {verse,chapter:parsed.chapter,text:chapter[verse]};
+        return {verse,chapter:parsed.chapter,text:cleanText(chapter[verse])};
       });
       if(verses.every(v=>typeof v.text==="string"&&v.text.trim()))return {translation:"Almeida Revista e Corrigida (1911)",version:"arc1911",ref,verses};
     }
@@ -66,8 +89,8 @@
         if(!response.ok)throw Error("Texto indisponível");
         const json=await response.json();
         // Do not silently substitute an edition, a chapter or a different verse.
-        if(json.translation_id!=="arc1911"||!Array.isArray(json.verses))throw Error("Tradução não confirmada");
-        const verses=json.verses.filter(v=>Number(v.chapter)===parsed.chapter&&Number(v.verse)>=parsed.start&&Number(v.verse)<=parsed.end&&typeof v.text==="string"&&v.text.trim()).map(v=>({verse:Number(v.verse),chapter:Number(v.chapter),text:v.text.replace(/\s+/g," ").trim()}));
+        if(json.translation_id!=="arc1911"||!Array.isArray(json.verses)||json.verses.some(v=>v.book_id!==undefined&&String(v.book_id).toUpperCase()!==parse(ref,"ntbbr")?.name))throw Error("Tradução não confirmada");
+        const verses=json.verses.filter(v=>Number(v.chapter)===parsed.chapter&&Number(v.verse)>=parsed.start&&Number(v.verse)<=parsed.end&&typeof v.text==="string"&&v.text.trim()).map(v=>({verse:Number(v.verse),chapter:Number(v.chapter),text:cleanText(v.text)}));
         if(verses.length!==parsed.end-parsed.start+1||verses.some((v,i)=>v.verse!==parsed.start+i))throw Error("Passagem incompleta");
         return {translation:"Almeida Revista e Corrigida (1911)",version:"arc1911",ref,verses};
       }finally{clearTimeout(timer);}
@@ -76,10 +99,11 @@
     cache.set(parsed.query,task);
     try{return await task;}catch(error){cache.delete(parsed.query);throw error;}
   }
-  function extractBase(studyRef,baseRef,passage){
-    const st=parse(studyRef,passage.version),base=parse(baseRef,passage.version);
+  function extractBase(studyRef,baseRef,passage,sourceVersion){
+    const st=parse(passage.ref,passage.version),base=parse(mapReference(baseRef,passage.version,sourceVersion),passage.version);
     if(!st||!base||st.name!==base.name||st.chapter!==base.chapter||base.start<st.start||base.end>st.end)return null;
-    return passage.verses.filter(v=>v.verse>=base.start&&v.verse<=base.end).map(v=>v.text).join(" ");
+    const verses=passage.verses.filter(v=>v.verse>=base.start&&v.verse<=base.end);
+    return verses.length===base.end-base.start+1?verses.map(v=>v.text).join(" "):null;
   }
-  window.SELA_BIBLE={parse,request,extractBase,labels,credit};
+  window.SELA_BIBLE={parse,request,extractBase,mapReference,cleanText,labels,credit};
 })();

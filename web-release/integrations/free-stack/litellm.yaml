@@ -1,0 +1,14 @@
+# Deliberately only an Ollama route: no API key, no hosted provider, no fallback.
+model_list:
+  - model_name: journey-private
+    litellm_params:
+      model: ollama_chat/qwen3:4b
+      api_base: http://ollama:11434
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  disable_spend_logs: true
+litellm_settings:
+  num_retries: 0
+  set_verbose: false
+  drop_params: true
+  callbacks: []

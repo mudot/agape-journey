@@ -1,0 +1,3181 @@
+{
+  "schema": 1,
+  "siteVersion": 29,
+  "siteCommit": "e0d0291dbf0f7878038c35552281767a6cbd7723",
+  "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
+  "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "a80555ae3c3c60c208741be436a715c6f3a96b6967d5599542f81cc0f2476e1c",
+      "bytes": 1538,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": ".github/workflows/agape-contextual-quality.yml",
+      "sha256": "3f865433835ebce9c570c7acec50b37ca7369d7ab1085e24b8d025da42b92ca8",
+      "bytes": 1205,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": ".github/workflows/agape-model-lab.yml",
+      "sha256": "4a1e2a465e1ef75f17049d1c29eaea2e0391b018495fa52363ad56ed3fb82447",
+      "bytes": 2174,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "d6a62d33adbe3bca602bd4fa26af135e6b2d26761b2e4b347c883d28212c7e6c",
+      "bytes": 685,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": ".npmrc",
+      "sha256": "a3909ac0447c469fda12c57374993be70f47ce73e49fd3124678c7c047f2214d",
+      "bytes": 45,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "BIBLE-SOURCES.json",
+      "sha256": "b18b32f16d2986cdff5ff6ef6596db386cb68fa817cfa97814ac3caab79c077a",
+      "bytes": 4340,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "CHECKLIST.md",
+      "sha256": "572c09deefdad5218953d0a46b6bf44d97e15bad1e6f482504212158c94f1327",
+      "bytes": 16812,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "LAUNCH.md",
+      "sha256": "99c6439131491dadbcb669a20c4ba2da5aca2f0e138cf01a87e8568fee5fa39a",
+      "bytes": 1019,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "README.md",
+      "sha256": "f512219fa705bde8714ccbef2b87c0b778833a03bf9f1f6fab47cdad2a06cd7f",
+      "bytes": 6233,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "agape-ci/README.md",
+      "sha256": "676260c620709783ada0cdbae3a11cb430f0e95e6c54906e9933c6cbfa0df0e9",
+      "bytes": 2362,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "agape-ci/compare.mjs",
+      "sha256": "6873bf1f368df1d7d64eb6c5abdf218a7128f3b0b23d8bed982d71811d326764",
+      "bytes": 1934,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "agape-ci/litellm-ollama.py",
+      "sha256": "e5b4dc0f59d2ca8851d0aeccb72b7f59993fc2965885f9242a2fd4dfb7640ff6",
+      "bytes": 922,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "agape-ci/neural.py",
+      "sha256": "51af6682738d460d1f06bb3556be141096b51082607b876b68f6badbaae1ce08",
+      "bytes": 2259,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "agape-ci/promptfooconfig.yaml",
+      "sha256": "0e62914deeaa3612808247d08682ac694965eba9fb6f9cb39aebbb68cd48c6bf",
+      "bytes": 1286,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "agape-ci/provider.mjs",
+      "sha256": "a9acce647d5580b2fc15b76aa6c3180e0ccb3b9a4b55f69984753a4054a0b491",
+      "bytes": 954,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/account-auth.ts",
+      "sha256": "db9606788acc1c00e5bed13f5cdfa514b5a678258044dfb5d7ffb4624cff330b",
+      "bytes": 2718,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/account/route.ts",
+      "sha256": "abffcbc9b713d9d1fa5f8da2d09dfa6844609a8ab25b614f66aa578ec36a904e",
+      "bytes": 8744,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/auth/route.ts",
+      "sha256": "dddc61fe60ad81882eaa64b096e48b87d780972ca9f0f13b541fea59c066413f",
+      "bytes": 6470,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/bridge/route.ts",
+      "sha256": "b9444d6750c2c1bc767fb3e9f1b29e8bdae5501ee582315218178fb812a8adcf",
+      "bytes": 1395,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/devotional/catalog.json",
+      "sha256": "8b8088c707db8328d2dcf8b42103b85acd14c0c4a2447e02ae988ebb4a408592",
+      "bytes": 10297,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/devotional/poll/route.ts",
+      "sha256": "24fe57769c11754138b3ecf8a92303729d365d4811ca5e64573637b268c7f551",
+      "bytes": 1810,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/devotional/route.ts",
+      "sha256": "3cf15a6b68ce6fd5e94a7e00a5ff87256228adafd6f3c03ce61c7d7bd9444ed4",
+      "bytes": 16174,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/discover/route.ts",
+      "sha256": "f0b689776a8aea3032198b1adb04183ff00aabd06af240ad1d60dbedb3f7c9d1",
+      "bytes": 3291,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/experience/route.ts",
+      "sha256": "18cc9f77c141665fd1c482174c8b808ab98fa2048e459bcc0746f4b3e9291664",
+      "bytes": 14155,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/api/videos/route.ts",
+      "sha256": "35b6d289662761ffc0e3c9c392ee011599b84adcfcc97195a2b27b6e7c24edb2",
+      "bytes": 2171,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/chatgpt-auth.ts",
+      "sha256": "4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc",
+      "bytes": 2550,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/devotional-data.ts",
+      "sha256": "d74ac502188762b3a70727edd96126a67f32df4228de6a298f1bb2c7e058bf9b",
+      "bytes": 2012,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/globals.css",
+      "sha256": "8546d9b115f0addd582f7ceaaa6b1c069310bcc77c43ee7b8acfe0020be3afd7",
+      "bytes": 3928,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/layout.tsx",
+      "sha256": "ac8be3807fcf48f3237b19f1c2cbc67e7dc580a466e3d8031d4b1edec8d41421",
+      "bytes": 341,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/route.ts",
+      "sha256": "12c912fda05b0c52f9a38459dad185529a6a0f05406832a98b8094e4cdd9131e",
+      "bytes": 210,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/sela-raw.d.ts",
+      "sha256": "b3b43e50882ae7599b3ec67dec62defc9f7a22bfcef151e1e455e674776e352a",
+      "bytes": 73,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "app/sela.html",
+      "sha256": "6faee494abb7cb34a4db6003966724c1de2d96f036eeeb14101953507559389f",
+      "bytes": 40802,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "cloudflare-env.d.ts",
+      "sha256": "a434789aa7a62a9379e3fc61cc599a42ae00f0e877518686d17791bc1d4413d5",
+      "bytes": 729,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components.json",
+      "sha256": "31f4ca67a4a62572571003d3d5aac85ee6fbfca67a192924bac6b168d95e98fd",
+      "bytes": 420,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/connector-error.tsx",
+      "sha256": "2d0d04559952ce9c9a327cca499f4b99f35d885cccfce375230e116695d3f155",
+      "bytes": 1082,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/accordion.tsx",
+      "sha256": "a4f153089ba886dfcf73fac26b5c01ca933fa12fbe88df6fb723912bfffdfbb0",
+      "bytes": 2048,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/alert-dialog.tsx",
+      "sha256": "9a8d950f2b9b4352d5ebb762fb44d5c28c2d353aa29712071973656a8736e311",
+      "bytes": 5439,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/alert.tsx",
+      "sha256": "2cc59b5f7bda91c1670884b1bf46bfc8a2a6f226cef184f5762acc037188885b",
+      "bytes": 1614,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/aspect-ratio.tsx",
+      "sha256": "b1c157886236782cb92d8fbcd4749532aaf6d8aabefd6e157ca40358f902f407",
+      "bytes": 274,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/attachment.tsx",
+      "sha256": "ae8a25dd1a896d3964e3ef54d97e51221b418cde287dfd794428b89951c5c790",
+      "bytes": 6002,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/avatar.tsx",
+      "sha256": "58a846bf1617b94b9681921db9b8461d0145f311424663d11678a06b6153cb34",
+      "bytes": 2916,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/badge.tsx",
+      "sha256": "46a0de5224f6a5d5d63d45246534288518dce888f031064bff925bbc7fe6ad97",
+      "bytes": 1776,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/breadcrumb.tsx",
+      "sha256": "d4c0831bba2212e778248f54a6ace6ef378df8bba4616d1abf27787a31eabae5",
+      "bytes": 2350,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/bubble.tsx",
+      "sha256": "870cc0c5cfc8a515053f7e41e706a6bd017a909b45f1305fd3b164a52cc4483b",
+      "bytes": 4699,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/button-group.tsx",
+      "sha256": "784c89d8ee683e1bc972ae69e6ea8225a7f63abe22aa1b5fc3423ae8a2a399c0",
+      "bytes": 2202,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "sha256": "cc36af0f8b5019c33cc039fbf03bb952a513072b15b55b53c592b78af3e5f4c4",
+      "bytes": 2392,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/calendar.tsx",
+      "sha256": "3855fbe0d3f8ad3a4b93071f98b76a9f6782d46ec8b05f5d2ddbee1e4e39bc84",
+      "bytes": 7832,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/card.tsx",
+      "sha256": "c48dd3b96be90a7066f1aebf294f0af9d00ebcdc367d5d4aca55429ade570c1c",
+      "bytes": 1987,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/carousel.tsx",
+      "sha256": "b7ea0dda3903d972c186f739e23da61f547bc83b5a0bf13b16856577846d5fc3",
+      "bytes": 5556,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/chart.tsx",
+      "sha256": "45aa5ea4a386f4fb5b8869ff4bab3a08cf89255190ee322043baf84c3e950b6a",
+      "bytes": 10614,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/checkbox.tsx",
+      "sha256": "b23ab9d4deeedf2ac8f512c368361ede681aa383437ef48563a6f9b7dbe95f27",
+      "bytes": 1214,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/collapsible.tsx",
+      "sha256": "c6598e5584f4258b5d9fefadbc5ad6a66888ad58729f4b634a0bb2d9c513188b",
+      "bytes": 795,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/combobox.tsx",
+      "sha256": "2d68e78b2dc7e38a085f222dede60a80b4f8229a6e91732c484605e204d46735",
+      "bytes": 9158,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/command.tsx",
+      "sha256": "361193df1e3d64a9e9b5048f045264782fcb387aab3f00f2b805fdcbf538b16a",
+      "bytes": 4818,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/context-menu.tsx",
+      "sha256": "2cf1fcf59df0649a3e2a126d1df2f639145f6b6bf5689ee54af1f40ab1245017",
+      "bytes": 8268,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/dialog.tsx",
+      "sha256": "dce39c6adc47d997bd2567f8b7a72f466b0134715105cd42f9194007b8ecdb14",
+      "bytes": 4303,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/direction.tsx",
+      "sha256": "84ae2ad658207f0e0f367978e5508cd8027cd00c29c41d3d13db21a708c3d1e6",
+      "bytes": 506,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/drawer.tsx",
+      "sha256": "cb6eaf58eb0757ca91af284e5d925b89a42ad7eb19cb3f44c575a3487aa9350f",
+      "bytes": 4255,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/dropdown-menu.tsx",
+      "sha256": "98f0dcdae38225b73734aceeb9213dd751fea2c72ea520df31003cd133deac8a",
+      "bytes": 8418,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/empty.tsx",
+      "sha256": "ae95bdcf367a076ae02e7925f14522a148798f72d9651749c6d55497dba584c0",
+      "bytes": 2396,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/field.tsx",
+      "sha256": "ba67d76f017ac059fc86cf8c344e0b2991c4322d3619e125498c19b87f6eefbd",
+      "bytes": 6159,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/form.tsx",
+      "sha256": "315b46bb75ab7d1c6061b5d750aa4bedf6e7a455e15e2d7f9182f053d5972b1e",
+      "bytes": 3757,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/hover-card.tsx",
+      "sha256": "f5d8df42c59370ec14d61bcc54f7d68e9bb7dfa0d6a872b2f7cffc2aafbf23b8",
+      "bytes": 1526,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/input-group.tsx",
+      "sha256": "6afbd58fea4c438e6252dc4568bddc122e84ababead4ad5cee50ace01100c9a0",
+      "bytes": 5065,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/input-otp.tsx",
+      "sha256": "161946daa89f0eda2575b9271c0494e35807c4ffb55598a49f67160c17fec299",
+      "bytes": 2254,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/input.tsx",
+      "sha256": "8c4612a7c41319ac5049daa3b34b080f9784b6245c17780eb87c127e58e473db",
+      "bytes": 962,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/item.tsx",
+      "sha256": "6e2144d6d87142dbbe56d568810bf546318c8aa661447ebb0d76ebbf382cb45f",
+      "bytes": 4486,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/kbd.tsx",
+      "sha256": "6088c3a5432338b1719c17e9b5d0e1fa74fd1f66060f248fc88909d33a82cd13",
+      "bytes": 862,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/label.tsx",
+      "sha256": "a476e41f08b9de5bd447de66a33d8bc2ad18f2fa6b96c064778bab4b6f439f4c",
+      "bytes": 606,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/marker.tsx",
+      "sha256": "3d798763f094b2bb5e7ade2d5cd1b9bab498bc8ca7fd4cfaf4e5835bdedc34a0",
+      "bytes": 1864,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/menubar.tsx",
+      "sha256": "9243af8afcea03703398ccd1c2a8c0a87ad6cbaf2bd272fb609f5b79fe46aebb",
+      "bytes": 8389,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/message-scroller.tsx",
+      "sha256": "bb7660a248e4e9589c3816c7c1c199ea1381a70d2c8476ae895b567a7a4d86cf",
+      "bytes": 3992,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/message.tsx",
+      "sha256": "9d2952bf3b641081f09aa2739535e6bbd1be0a4946789752a2c20d8aaef43185",
+      "bytes": 2232,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/native-select.tsx",
+      "sha256": "007516b111fca8c98a6c40c94ab91bb68cc5b52afce1ed1f5e510c3d86e7347c",
+      "bytes": 1995,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/navigation-menu.tsx",
+      "sha256": "889d358a77de88e9cb6f39ea4895ea4c76eaf01d731b74e44f1c41e97a78a044",
+      "bytes": 6658,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/pagination.tsx",
+      "sha256": "374ad135c3d4ff3ec080a0009cd9745cdd0e12faa89d2b0e86074f11e5127fd1",
+      "bytes": 2717,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/popover.tsx",
+      "sha256": "31c350309ff5d3034e6ecf1b0eda75ba8855bdbf987fc7ad6d71f0ef07c5a447",
+      "bytes": 2357,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/progress.tsx",
+      "sha256": "c8c26e8f5f041c3cdf4915347dc1d9c022f9448f149990fadcaf303e952fa57d",
+      "bytes": 755,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/radio-group.tsx",
+      "sha256": "fe5ce39636d0818c2bf9c4eebddff893d1225fa2c81b5fa4bb8cbb39a8c913ce",
+      "bytes": 1460,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/resizable.tsx",
+      "sha256": "bc63958467aa00557c551bb0d96a5ae4c965c1e1ba2380e595949d933b132f7c",
+      "bytes": 1815,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/scroll-area.tsx",
+      "sha256": "8bd9d986b2844c9a87de825c6de4787b6739b36c3dc9a05ccf3eb107160e4043",
+      "bytes": 1639,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/select.tsx",
+      "sha256": "0b796a108a4eb5ba52d9ad938b7aea36dc56ae66c703a6d0a23dbc24f96daff3",
+      "bytes": 6353,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/separator.tsx",
+      "sha256": "6da346505c8629a4668420d2a5ca48891383bbe0b0ceb14163537c671879427e",
+      "bytes": 694,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/sheet.tsx",
+      "sha256": "63863cf2df8f8973e52b3459ac9bdbf81be1262dbc70eb53d5271ffb03488e16",
+      "bytes": 4188,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/sidebar.tsx",
+      "sha256": "4a8d73e7730a2b1fcecfca31299ed26db65c2307b84197a59c6ec7c01c7ad28e",
+      "bytes": 21526,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/skeleton.tsx",
+      "sha256": "ba48dd5be5a6a1378bd4e011028654b5bf419f1e7d20ee4b9f8330c1264e7239",
+      "bytes": 276,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/slider.tsx",
+      "sha256": "0e37484f4b416e79ac18c655cac961aefacf6e67085cfc2b320ea8af545635a3",
+      "bytes": 1991,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/sonner.tsx",
+      "sha256": "13ccc9b0fe4248e622f83a1d3b2f0566b72b5e04162d7d0c8db8945ecc71b55f",
+      "bytes": 1034,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/spinner.tsx",
+      "sha256": "3e6e6e8d37fb4069f8e43e55318f8db06fbc36e6c8be0096da3c9337c1c798b9",
+      "bytes": 331,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/switch.tsx",
+      "sha256": "386d4d4deb39f34126f9700fe9bf5393d238485dd94018bba9d154dda84c62ae",
+      "bytes": 1408,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/table.tsx",
+      "sha256": "20e5a7f224959c6b75802995706a97e9da171f693d4b6b1b436388fcd9df96f3",
+      "bytes": 2478,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/tabs.tsx",
+      "sha256": "865d0194331b9b2be36723fa79d3575dc83078b4cb941cafee87cb72fc2cff46",
+      "bytes": 3782,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/textarea.tsx",
+      "sha256": "253cdeb487c73beaaccdf47fc163e36e7d5b7ae6ddf09a4f64998a109a112979",
+      "bytes": 759,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/toggle-group.tsx",
+      "sha256": "69f643e889e933f05c1439084480d8646f66a161c7d1cf0730ee926382ade35e",
+      "bytes": 2308,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/toggle.tsx",
+      "sha256": "ba4d0b0a2b2fee75dc36dfc19e32082e721024b919050c97fd5dc70faa924e16",
+      "bytes": 1565,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "components/ui/tooltip.tsx",
+      "sha256": "a0784eb77831a799fad7991df4f1b666f876201565a80175e1aa68733574a2e4",
+      "bytes": 1830,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "db/index.ts",
+      "sha256": "dc7610b00b918e0ffff1360a63626f16655ced3064b2eaf96095a4101fb14bcd",
+      "bytes": 423,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "db/schema.ts",
+      "sha256": "4c012ccdcef2e187575dec4278a01a2d919c2dcde44c3bb9f99e27e737948834",
+      "bytes": 6490,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle.config.ts",
+      "sha256": "af081f7384aaeb0082cf422e29f139d137ca2f6a57c69b2c37b9fb1f8479867b",
+      "bytes": 148,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/0000_heavy_alex_wilder.sql",
+      "sha256": "a2dce83816261c3197885ba7e2823a3fc9406569644d59f9fa668874cb777c7c",
+      "bytes": 1017,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/0001_rainy_union_jack.sql",
+      "sha256": "d075c39de75762eee676e001b26e59b87ccebf7998dc1e49a19094363dff2875",
+      "bytes": 732,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/0002_stale_medusa.sql",
+      "sha256": "29dd313aa4bd1145eab4464615a80f251e20030190efbffcd7d13a0330d5840d",
+      "bytes": 2088,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/0003_typical_silvermane.sql",
+      "sha256": "7318b298ed29a5f671e9723c39668b8885731536e6846e1f13fd776796f8c682",
+      "bytes": 915,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/0004_opposite_energizer.sql",
+      "sha256": "4ffa823f0e69cfbb3cad54e1b57ba880b0e03f49915e265f38d0ff5edc169cbb",
+      "bytes": 113,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/0005_mushy_shocker.sql",
+      "sha256": "3cf70d31c8aa2c20dcce96f74f883a5ee9aac816ac94280539df66f4ecc12520",
+      "bytes": 128,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/0000_snapshot.json",
+      "sha256": "be018f064573a6f4d59cffc883b608c1073f378cb0c439aa91147643eaac6022",
+      "bytes": 6042,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/0001_snapshot.json",
+      "sha256": "773e7a141865e85b3da21d6ef46de8b482f903d0de2f3065769a7291b35f0f24",
+      "bytes": 9655,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/0002_snapshot.json",
+      "sha256": "7cec396ebc1145868b60dd0dd45959d4cae1cb850b846469fb94bf966eb98deb",
+      "bytes": 20358,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/0003_snapshot.json",
+      "sha256": "150f6b691e3bee3a5983f5852cfa3b6242ff6475fb1e5e8b680b387bc4dc6eaf",
+      "bytes": 25580,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/0004_snapshot.json",
+      "sha256": "5ae5461760ab0e36b39ef3c5529269e89072ffe33a4bcaa56f1b0b34e336361c",
+      "bytes": 26196,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/0005_snapshot.json",
+      "sha256": "382b6f4621b339bbb9e6ead7545f8656e548ae25734ef5d1cde710f4129d05a3",
+      "bytes": 27130,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "drizzle/meta/_journal.json",
+      "sha256": "74c245963ab11942b1b05a0584d2b38895dbcaecb99336a7114de01c7d0b173b",
+      "bytes": 924,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "eeda7faabe9560fa9fdb26675b0011fa78461ca7061989732f5da9245b87e315",
+      "bytes": 791,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "examples/d1/app/api/notes/route.ts",
+      "sha256": "a3d4a74fd53b7bf53e2df41f169d9d9d44a8b22aeb6d92f4e754956079af8909",
+      "bytes": 1700,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "examples/d1/db/schema.ts",
+      "sha256": "d89eabd95716ce404f5f7ca2a254220435be8ddce7c899d7ef461ff22ec80454",
+      "bytes": 370,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "hooks/use-mobile.ts",
+      "sha256": "ad0936f84f1df79d3697bfbff9c18f8ad58431c1cbaf2359c6a853b0fcc9f28b",
+      "bytes": 565,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/README.md",
+      "sha256": "c30bc5d163a76c08d5d43dffa587de1f9744e73359361ecfba646622ef15afe6",
+      "bytes": 9484,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/SOURCES.json",
+      "sha256": "64c12fc6b5d6651b9d163982e73cae3427a21fd05302deafea52f832589879f5",
+      "bytes": 3158,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/build_crossref_graph.py",
+      "sha256": "11020fd5ec43456d36fa35ccd0f521a9b2b3bd24d67e5b01b9b0a73a39bfb9bf",
+      "bytes": 4032,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/build_scripture_index.py",
+      "sha256": "b2faed1656b48ca2ee3d9be5f9ffedd8ebc1a72e8d5a49424aa82c18c7aef4c2",
+      "bytes": 2556,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/build_semantic_index.py",
+      "sha256": "cd92d70225377fb0281751b9b63065d94cf329cd682c476f64d82abb579b625e",
+      "bytes": 2696,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/evals/free-provider.ts",
+      "sha256": "d8691d45c9b1b6a6e2898c75a1c1a1c6a43b0de5a18ec228fc4596545fe46c11",
+      "bytes": 2044,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/evals/promptfoo-free.yaml",
+      "sha256": "2e41e93d0ffb296177390c7b8065e2e70e843a8f9a50901d2efc7d300b94bf9e",
+      "bytes": 1098,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/evals/promptfooconfig.yaml",
+      "sha256": "714e9f6a0215ff0c56d3b43f55122e5ce0f97bcfd5847db5cec13c821e5e55c8",
+      "bytes": 2058,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/export_biblegraphrag.py",
+      "sha256": "1a3b14268d30afa3392cf3156bd351b205f337b96cf449c985c403efd6a86dd9",
+      "bytes": 1085,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/README.md",
+      "sha256": "47be81ca58d0fd372c3704d10f6ab640791bb105b1552180a9711c8b04b85be6",
+      "bytes": 9826,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/compose.yaml",
+      "sha256": "2417c0a369536c43652d8105d6166fc23ba0ff706fe003e7f2dbb6e5c1679778",
+      "bytes": 4178,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/litellm.yaml",
+      "sha256": "8177d6865efbfd111c05c62c9268c8f1b100eb1ae72aea5c6126e75a8c4f6d95",
+      "bytes": 397,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/prepare.py",
+      "sha256": "17e9a54669d6ea14620b72fdd40444de6df771b84d4648c165d5556953392b6d",
+      "bytes": 1339,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/relay.py",
+      "sha256": "c64fd4ef3877bcd7fa6fdf1dbb9f8b9807312da86315561cdf42b5927353c5bf",
+      "bytes": 6194,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/supabase/schema.sql",
+      "sha256": "b0cbf25a71895bfce1613f77048504b180acd012b98f2baa1c461f889626c88c",
+      "bytes": 1597,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/supabase/scoped-access.sql",
+      "sha256": "b59c1d273e5061ec622c4ae06cbf65d959b8675cda9d47380a4d8b9b6a4ee47a",
+      "bytes": 817,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/supabase/seed.py",
+      "sha256": "3936298510c845fa64ee5857b667dd9e0ce80e97589f5d5a47215240f2aa1ec0",
+      "bytes": 1838,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/free-stack/supabase/seed_sql.py",
+      "sha256": "bfa06a0f7a515d4dd04c969013d3e077f6291c7da7d551ad5ffabdcc104e0298",
+      "bytes": 1350,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/import_bible.py",
+      "sha256": "133a01984e0e958da61cf5f7923550aa547fbbac6096bdd74681e3b7a0870ac3",
+      "bytes": 4285,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/spiritual-service/Dockerfile",
+      "sha256": "460360cd7a0c4277cf01da1fa63024e02c85a730e8e647532cd34206c4508538",
+      "bytes": 377,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/spiritual-service/compose.yaml",
+      "sha256": "b52e9d8a6c15b0669df7f597ec3b3ff28249e898b02e5ee1089a2c847b1030a2",
+      "bytes": 1718,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/spiritual-service/litellm.yaml",
+      "sha256": "69d4c7f48310569bbf070b55cdb6e5eb6f82bc04d21025948e17545b8e26c190",
+      "bytes": 511,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/spiritual-service/requirements.txt",
+      "sha256": "ab480dbec3dbbd849ca5b3f079e0e0a1f27bbc5af5de25218ea261dbc3914d0b",
+      "bytes": 93,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/spiritual-service/service.py",
+      "sha256": "3ffb54e063f1b99842763bc9718e1527805ad26356baf2d91c31180e2e4e5cbf",
+      "bytes": 6185,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/tests/bible-sync.test.mjs",
+      "sha256": "da94d7f34415707058c9fe059a692036ae48f5374c2e3826525c8a9c3ad6dfa3",
+      "bytes": 2733,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/tests/editorial-fixture.ts",
+      "sha256": "b1bf188ab908623277181baefe44f14d1a13be741342a9d6931d9aea49fcaf09",
+      "bytes": 1485,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/tests/free-infrastructure.test.ts",
+      "sha256": "a8088da7a5241be08650de89f97debde66254f91f7fff4c3743e99f047655e2e",
+      "bytes": 8828,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/tests/retrieval.test.ts",
+      "sha256": "1231b044e0d025d5c0007b49b51f9c7b6a676a653e1392ecece88d4695dfebdf",
+      "bytes": 6693,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/vendor/biblegraphrag/LICENSE",
+      "sha256": "6b2b4057fc83828f50bdaaebdd6e22eeac1b10012344d5fb4013807b1cca4ca9",
+      "bytes": 1071,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/vendor/biblegraphrag/README.md",
+      "sha256": "0d8f67322aab004317b02e2ce179aa340c5b53ce4746e5fc47e17f0e12cd318a",
+      "bytes": 530,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "integrations/vendor/biblegraphrag/parser.py",
+      "sha256": "02746538d43988cf573f86f66d6e3a98802815e5ec328cb3e99858e0768e9d98",
+      "bytes": 4601,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/connector-context.ts",
+      "sha256": "bbddff68689cb0f6926fecd4b8b96f12f2054277c296e97b0df07d4ad5ece24e",
+      "bytes": 612,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/connector-contract.mts",
+      "sha256": "e1a7b24a8793af34b595690d9b1300c897c7321c14f215cedf58ad95799d7c3e",
+      "bytes": 5362,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/connector-errors.mts",
+      "sha256": "a22edf13d6873ae832c4a2a0d579fc666c73ec996ef0722d39172649d38f0871",
+      "bytes": 2717,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/connector-preview.d.ts",
+      "sha256": "abd69a94f7f61f1359063bb557574faae35e8ff5a028cc4c04b9ee248ef52642",
+      "bytes": 433,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/connectors.ts",
+      "sha256": "1c93d747e384c8e17e3e3dd5361b24412babf5eba2a11d2ae7a75f4e0924112c",
+      "bytes": 416,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/bible-arc1911.json",
+      "sha256": "e7fe34b169ed908e8f1a1839dab67e2d40dd79a8dd0e8e23b4003393c80aa39a",
+      "bytes": 101124,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/bible-blivre.json",
+      "sha256": "904210c0457fd6656871d55d018fe053f8f4eb8d7628ca14e932fd7d3940fdec",
+      "bytes": 4130034,
+      "mode": "100644",
+      "storage": "packed",
+      "parts": [
+        "release-control/payloads/904210c0457fd6656871d55d-000.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-001.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-002.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-003.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-004.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-005.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-006.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-007.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-008.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-009.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-010.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-011.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-012.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-013.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-014.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-015.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-016.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-017.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-018.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-019.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-020.b64",
+        "release-control/payloads/904210c0457fd6656871d55d-021.b64"
+      ]
+    },
+    {
+      "path": "lib/spiritual/canon.json",
+      "sha256": "8e0e56aec3fe6393fe5c27baf5687ba8cd9853cde4e2e98b9027aef3715bfc67",
+      "bytes": 5256,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/cloudflare.ts",
+      "sha256": "4a37440462852536fb429c949fafa568a46824e8f053731512fc08b2ddd9529c",
+      "bytes": 6431,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/crossref-graph.LICENSE.md",
+      "sha256": "072c2b583d42902b7ebeb73cb769fc55858cc7a45b645dde6285c3b29c6cac3c",
+      "bytes": 18546,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/crossref-graph.SOURCES.json",
+      "sha256": "9dc7a59252ab51b70600487a879d642c3fb1094b33b8f6b3a5e6cf53893b1e91",
+      "bytes": 7311,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/crossref-graph.json",
+      "sha256": "b8250c1035d804dac9598ed365628910c1a25cabdde1059052e2399fcb33f093",
+      "bytes": 422915,
+      "mode": "100644",
+      "storage": "packed",
+      "parts": [
+        "release-control/payloads/b8250c1035d804dac9598ed3-000.b64",
+        "release-control/payloads/b8250c1035d804dac9598ed3-001.b64",
+        "release-control/payloads/b8250c1035d804dac9598ed3-002.b64"
+      ]
+    },
+    {
+      "path": "lib/spiritual/engine.ts",
+      "sha256": "29dc53b6d136993c17bec41220858c3779e3beef73c2043dbca413e21f5e3a37",
+      "bytes": 12213,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/eval-fixtures.ts",
+      "sha256": "54594e8d6f728525412a87c76d0cd4165ba29dfb1f92511f8d9e0f2bee1aa1c1",
+      "bytes": 1307,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/metrics.ts",
+      "sha256": "8a3777afded0e7559777d1fc3afd54c5121f0c6b4402156b214bae5969fdae04",
+      "bytes": 1962,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/pericopes.json",
+      "sha256": "454f319a9948c851a67758b346c21f762bbe236e459fa6789ba06e23f0d3c045",
+      "bytes": 33204,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/providers.ts",
+      "sha256": "0e455231ad360b7ee1a3e22f84c26590f2b9387f08cc96907b47caf1fbad207b",
+      "bytes": 8521,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/relay.ts",
+      "sha256": "acc4671a83db853bfda014f74b2077a385ebe088651ff5c6831e456aedf38fb8",
+      "bytes": 10106,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/retrieval.ts",
+      "sha256": "16558bdd646e6dd67bb35518279a85996f7f836bf21e60d2ef31a8602a81e994",
+      "bytes": 10702,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/semantic-index.json",
+      "sha256": "5a176d5d14441d95535895c44d228f2e3aa209c20d0a00497180876a89607758",
+      "bytes": 2036689,
+      "mode": "100644",
+      "storage": "packed",
+      "parts": [
+        "release-control/payloads/5a176d5d14441d95535895c4-000.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-001.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-002.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-003.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-004.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-005.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-006.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-007.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-008.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-009.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-010.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-011.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-012.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-013.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-014.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-015.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-016.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-017.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-018.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-019.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-020.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-021.b64",
+        "release-control/payloads/5a176d5d14441d95535895c4-022.b64"
+      ]
+    },
+    {
+      "path": "lib/spiritual/semantic.ts",
+      "sha256": "1fa259373633f633ef3c849b77de36bca0b423a038e73b6fcf073525e4344e84",
+      "bytes": 2636,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/spiritual/supabase.ts",
+      "sha256": "96383562ffd3ca9886c51c536111e52a1c8a159379e92508e11da442ecdba3a0",
+      "bytes": 1530,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "lib/utils.ts",
+      "sha256": "53f3d3d070f0a9082934da25b875f9499855c2b0693868dd28be8c23d8730f68",
+      "bytes": 177,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "614bce25b089c3f19b1e17a6346c74b858034040154c6621e7d35303004767cc",
+      "bytes": 133,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "eedaeab6870c0f70f9db869fcaa24abae9b0f945cbc9acb8a43b6e7ed6bcbfca",
+      "bytes": 504152,
+      "mode": "100644",
+      "storage": "packed",
+      "parts": [
+        "release-control/payloads/eedaeab6870c0f70f9db869f-000.b64",
+        "release-control/payloads/eedaeab6870c0f70f9db869f-001.b64"
+      ]
+    },
+    {
+      "path": "package.json",
+      "sha256": "8a3e61f55d6abacce1ae57272278bd8557c8b441558b976fa61e268640c4f77b",
+      "bytes": 2251,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "postcss.config.mjs",
+      "sha256": "dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde",
+      "bytes": 94,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/agape-icon.svg",
+      "sha256": "470f433a5b6f34e60fbfea4b8d281a46250f489600777dc029e61555756df52f",
+      "bytes": 454,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/app.js",
+      "sha256": "d333dd18695267348f6dfc6d6f3bfa71c296da6467914a838e5d69d7ba0faedc",
+      "bytes": 56345,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/bible-local.js",
+      "sha256": "41a10188080ecb38eee41e3022b799a9a0f7e100c3779d52756866a3b7d99ad1",
+      "bytes": 101375,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/bible.js",
+      "sha256": "fd3ffd0b94cb319c7588645ff95ce2b5b87c1c1d12e8e6bbcaa1bb2f353cec0c",
+      "bytes": 11287,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Chr.json",
+      "sha256": "06c730dc4eaf09518815ec8d034fffc942fcaa51c5b31bb6c110161d288d956c",
+      "bytes": 124911,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Chr.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Cor.json",
+      "sha256": "d2f7ffcf446fa21e535fb15cf4c0b646f629786f75267dc03ffd9a25dc1e40c1",
+      "bytes": 60394,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Cor.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1John.json",
+      "sha256": "8e6ca99fef067b916649bebd1b998e826abbff3a0a5c2b48b32cdd875f83e180",
+      "bytes": 14807,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1John.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Kgs.json",
+      "sha256": "617c42b1c329a26ca5d34195eecb46bc936d24fb21d4edb5e96f901530fcc530",
+      "bytes": 136678,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Kgs.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Pet.json",
+      "sha256": "5a01c4cd4b31cb2d94911e263530e8f90060c143686902091222c9d7be6fb964",
+      "bytes": 16519,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Pet.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Sam.json",
+      "sha256": "638d1ab07f667771b3803078f95a7b6f1a3a275954d59146a2a4901b2cea413d",
+      "bytes": 137908,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Sam.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Thess.json",
+      "sha256": "159f9b2da707d26b61cdcdff24c8c7250c8adcb8e28b6bf021197b4de87370da",
+      "bytes": 12439,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Thess.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/1Tim.json",
+      "sha256": "ad79630b457d9e29afd94407242c4f60a367c5f6e65ca40e81c8ec8e71df245d",
+      "bytes": 15843,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/1Tim.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Chr.json",
+      "sha256": "406071cfb92bf05ddb7b960fd71327f151c01d3348fe9e3197158c755ef2fd3d",
+      "bytes": 146533,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Chr.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Cor.json",
+      "sha256": "fec8ef009913f192df7cfda1c874cadb9b97bdade4e5a4ed4ac7c54ab7f9f62f",
+      "bytes": 39663,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Cor.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2John.json",
+      "sha256": "10049871b66b8cc766f8f561d258b8ef163e1fc998d4e02d655089199826005a",
+      "bytes": 1952,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2John.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Kgs.json",
+      "sha256": "c1fe80f1a793ecb34a7b866664a48e414e2dde0235918d2377bfca8f69a96ad5",
+      "bytes": 126904,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Kgs.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Pet.json",
+      "sha256": "d6e965dedf38717bf8e025dc3bd0fad2a437b164fbbcb740c9d945c3da46d460",
+      "bytes": 10346,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Pet.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Sam.json",
+      "sha256": "8d1649c401525e00909377a29f01cf9e26b713c5b8e9bc3967aabeb1a85a2801",
+      "bytes": 113891,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Sam.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Thess.json",
+      "sha256": "079bf81607ca6104e54b6c5d010f85f4ccea37052bd0a87a04c06804db4588af",
+      "bytes": 6891,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Thess.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/2Tim.json",
+      "sha256": "c9450e157cf5c212208b589076e8296b00a78108627d8cb0a4dbb9103ef0028c",
+      "bytes": 11384,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/2Tim.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/3John.json",
+      "sha256": "8eea92788f4210982a29a92324b65e9f73cde4bdab29c30c1e08b4d534e1c97c",
+      "bytes": 2008,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/3John.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Acts.json",
+      "sha256": "f8e92eb8ca53c42826bad07382191d884fd1008bdc2869937b3dd7d72268c17a",
+      "bytes": 153194,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Acts.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Amos.json",
+      "sha256": "a39198dcf24997bafd3fd0a30b5948ca31a3f912e8d8092daf6adcc60ffb802c",
+      "bytes": 23842,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Amos.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Col.json",
+      "sha256": "9bbfcaa2cf2ea046244eb8d83cfb486cb03fbec99880a471ee3ed4b22b209730",
+      "bytes": 13580,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Col.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Dan.json",
+      "sha256": "92d7eacc9ea51c0cb25f42e114e7ba9e60147ae2825ba75addaeb29345b2f816",
+      "bytes": 66924,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Dan.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Deut.json",
+      "sha256": "7e0678257db85a6e64b1866ca25a9c1379d6314841bee7302f29c57b5ede877d",
+      "bytes": 152646,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Deut.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Eccl.json",
+      "sha256": "debc43fd88a7d9bd0a968c755f2b07a747296fc08ee764f28c3b26457ac4c948",
+      "bytes": 34315,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Eccl.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Eph.json",
+      "sha256": "cb11ff0a7050080f8525d2b580f31d4cb924ebedca9676dde3a31afff77873c3",
+      "bytes": 20152,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Eph.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Esth.json",
+      "sha256": "e1b75b7b528de73fb873211a5b36f1323a96fa5d88cabaf4aa68ee6d9a4e40e5",
+      "bytes": 32573,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Esth.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Exod.json",
+      "sha256": "bcfd30dfa3cabc33056890195931c4fb8842157fe79938152b3a5ab7d7004c9d",
+      "bytes": 180610,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Exod.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Ezek.json",
+      "sha256": "0b51338706366c568c28f8cdc7094580509c9fbe14c71909e08c6f07669c949c",
+      "bytes": 220184,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Ezek.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Ezra.json",
+      "sha256": "b31e9b6527dc4497c6b03d56ae09a88713eba8664f773a3fba3581fb4f3a3443",
+      "bytes": 44020,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Ezra.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Gal.json",
+      "sha256": "266948355c2fda5abe071ab4969eb558fe2c73af9d9246b8be69445afbb3da51",
+      "bytes": 20316,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Gal.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Gen.json",
+      "sha256": "f2827b9c23b3fbcbcea22be740d18a33a01f479a4930d910e23d166c3d7c2616",
+      "bytes": 216909,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Gen.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Hab.json",
+      "sha256": "37d55bda08e61029adfe50db1c9700add2c137d55c4ef3e52f5c978a208c9473",
+      "bytes": 8877,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Hab.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Hag.json",
+      "sha256": "691058fda454d903c0b63944af8e0a85ebe5649d0eb3622c254808d6c71e4e59",
+      "bytes": 6451,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Hag.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Heb.json",
+      "sha256": "cc6b6e9643afb3b4a340b4376ba082750ae410b13c9ece955a30cab0efbdbbe7",
+      "bytes": 45830,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Heb.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Hos.json",
+      "sha256": "c917444f79fdfe9473e26efc09de1a71f14d1091cd3288d7c89924a79895ebf4",
+      "bytes": 30458,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Hos.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Isa.json",
+      "sha256": "1bc35ae70b47ad541cf6e5aff593986ca7f9992b3e63557f4086da2cd28b8cca",
+      "bytes": 219225,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Isa.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Jas.json",
+      "sha256": "7cef433b19d15bcdc756d5f3388ca1c5f119e8240e1ab8242d3e967325d2b06e",
+      "bytes": 14971,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Jas.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Jer.json",
+      "sha256": "46e767f69473c4cdf0864c79128c71d634e0f2cb1f1d632c9b3b016a8284e47f",
+      "bytes": 243065,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Jer.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Job.json",
+      "sha256": "b6dc1cd0ca19f26cf43defdb412e0eb1506fb26c264076b5e43dda71b28833e0",
+      "bytes": 117797,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Job.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Joel.json",
+      "sha256": "a186578c9ca8238bf840f03331356ae433f2681b5e717cb8932f33f852151d6f",
+      "bytes": 11733,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Joel.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/John.json",
+      "sha256": "cf7f97140dc067f5ca937ee197b820c7e5e85b6c556f746aa104f19cc9e30896",
+      "bytes": 113487,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/John.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Jonah.json",
+      "sha256": "72ee52c3cfbb242ee4e177ae89a8c8575f5aabbd4d03025395abf0a86f3bddbd",
+      "bytes": 7678,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Jonah.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Josh.json",
+      "sha256": "1e49eea73757efb8b487b357a7c2497326ea922fc597cb3180309397d9cbf689",
+      "bytes": 105866,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Josh.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Jude.json",
+      "sha256": "a15f46c294d4ed07b4883503621c27352c2cfff51006f7364dd9ae7c36c41cb7",
+      "bytes": 4430,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Jude.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Judg.json",
+      "sha256": "207be88ac0cf46bc7a49b7c3298e0fded6002a51643deac16b577c44877a30e3",
+      "bytes": 104846,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Judg.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Lam.json",
+      "sha256": "e18a693b67705b895e906ec3ade1c727ead4edd09e69ecea5efc4dc4ea6cf3ec",
+      "bytes": 20760,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Lam.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Lev.json",
+      "sha256": "689745f1f576be972986a305b555753402fb972f556ae3d1e5b1b1a50671bea1",
+      "bytes": 132874,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Lev.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Luke.json",
+      "sha256": "d867b69cc94e7337806899c36cd0926887eaa34a25ac4c756ed90d0eadb5ebd5",
+      "bytes": 154508,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Luke.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Mal.json",
+      "sha256": "b1f440be8e0b3c51220979a1d1cff961c7b01e56586faa28c21035f2192c3563",
+      "bytes": 10343,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Mal.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Mark.json",
+      "sha256": "ab63115f1a33a2b60744d073445f1741f946e5240b596e7b3b12cd3b457672c9",
+      "bytes": 90674,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Mark.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Matt.json",
+      "sha256": "8c3adb104cea2b23c27372639f9d630b64edd53eb6ba86ea0a1cfdb34fe17f7c",
+      "bytes": 144738,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Matt.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Mic.json",
+      "sha256": "b10ddbd33d8c19617f28837674387699d3dca01c5480a16ef364887241bba165",
+      "bytes": 17828,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Mic.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Nah.json",
+      "sha256": "a040835bc26318213c995ccd09c9671cc39305c38fea8c32d17fb6105cedeec2",
+      "bytes": 7643,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Nah.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Neh.json",
+      "sha256": "4357574227b5e662fd8f5eec67d03302fd831017f2326e6c86ce57ba70e95bb0",
+      "bytes": 63075,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Neh.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Num.json",
+      "sha256": "afeddb6ce523b20ff9aaecf7627ada69684c2abed68665809827cdf2c2257821",
+      "bytes": 184532,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Num.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Obad.json",
+      "sha256": "7207a998d1b3983caaa53eedd0dd1d8cf24033676d27aa6a8a89853b3830755e",
+      "bytes": 3862,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Obad.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Phil.json",
+      "sha256": "6e58d376bbaec17b6fa96e8980d9f14aa95a7ea17af97fd3dbe8b215cef1aed1",
+      "bytes": 14592,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Phil.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Phlm.json",
+      "sha256": "046bdb498bd6005f747fffed8c0c7ae3e52f7159ce63e6470112050002ee5c5b",
+      "bytes": 3198,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Phlm.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Prov.json",
+      "sha256": "3f3c40fa3bafba3fcc1e6fe1d6c90efeb39967021997fdd8752e7b1430a8fc80",
+      "bytes": 103154,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Prov.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Ps.json",
+      "sha256": "bfc1ddb33cd2585daa802e857f9515019b0b146b89701ad0edef85c7c60aa0e1",
+      "bytes": 287203,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Ps.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Rev.json",
+      "sha256": "791918734468277212590934d551a94c3283616ae6c7aab5f769aa3cc6707606",
+      "bytes": 70136,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Rev.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Rom.json",
+      "sha256": "213b7417e09d93e4261a7b97af57a92856170b86b502d438dc91b962b6e78f19",
+      "bytes": 61777,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Rom.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Ruth.json",
+      "sha256": "c2d07ada2fd691d94d1e6a998aea71acb329b907c8c79a53d1459887069e862a",
+      "bytes": 13970,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Ruth.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Song.json",
+      "sha256": "f4d247731599f97365f0bdfe10fba9672f124d0192a0e1f4e091c332f2a7b491",
+      "bytes": 17235,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Song.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Titus.json",
+      "sha256": "45799c08264cff1897c45d03b928b2036ec39e7eadb9a1012d96b8d31ba5c9e2",
+      "bytes": 6950,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Titus.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Zech.json",
+      "sha256": "d940f4a4386af082b3e69b415ae9e4d4bc4393ce5fcc0af74309a801a467e2ec",
+      "bytes": 35691,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Zech.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/Zeph.json",
+      "sha256": "4644b534e0c117bb6d1f3b01f28ca72812f823ee1192d93fb6dd3ea3da899c8b",
+      "bytes": 9414,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/Zeph.json"
+    },
+    {
+      "path": "public/bible/almeida-livre/metadata.json",
+      "sha256": "44983444816ab14b827a68b08016d7c993b76d09293a0966ef206d9df32cda41",
+      "bytes": 908,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/almeida-livre/metadata.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1CH.json",
+      "sha256": "93ca3154d90af233081197265e1a7bdaabd7fc8e85d9106f9f87a8c5fe28801e",
+      "bytes": 137892,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1CH.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1CO.json",
+      "sha256": "cc8da7defead1e69a8cd0d44767691ebeb338c2395f6796428b2f8eb9444c3dd",
+      "bytes": 64277,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1CO.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1JN.json",
+      "sha256": "a8f574a82cace0a01075d07c47c9270bb783c331d068fbcf6834b372b5e619c7",
+      "bytes": 16401,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1JN.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1KI.json",
+      "sha256": "e37d56084a4f7071cebd4bdf05735d76e0f4b1bd3784c0cbea7c094a5cdded75",
+      "bytes": 144430,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1KI.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1PE.json",
+      "sha256": "7efeace1f7ab08a1707a43e02fd9d8febbdd494b24107e41370b99ea3a2c9cda",
+      "bytes": 17555,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1PE.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1SA.json",
+      "sha256": "a5f968f153c04a06aea2c980d46147df3984e5b259cf2e28e005fa52c24e66f2",
+      "bytes": 145839,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1SA.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1TH.json",
+      "sha256": "17edce4b12554a56950cb6f3111ca8e6cf2f0e1eeceb86e62617d1beaf5098c4",
+      "bytes": 13365,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1TH.json"
+    },
+    {
+      "path": "public/bible/ntb-br/1TI.json",
+      "sha256": "3dc28af11638fbdf3e10ca7f3622c4ea90493365bdd3bb5057a126dfbaa5d6c6",
+      "bytes": 16842,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/1TI.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2CH.json",
+      "sha256": "028f066267b531c384969d65d07a1f3a1e8a8a3ab6fb33c0e7fc6fd75fcc0189",
+      "bytes": 159915,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2CH.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2CO.json",
+      "sha256": "3ead273dd599dba6b8c3b566ca365e00494620d5e6383aadd5ab45581e62fb23",
+      "bytes": 42058,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2CO.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2JN.json",
+      "sha256": "7e1dbed5f64398c64cf82159be5072451e982e23058b71bb96bd001f83d26906",
+      "bytes": 2154,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2JN.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2KI.json",
+      "sha256": "73d1d3aa314794980b07a78903b5b73c9083d6bc932dc352a7207d20d8dd9db1",
+      "bytes": 143247,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2KI.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2PE.json",
+      "sha256": "e91ba7f486c26d5ea231bc662be78d2e654cc0e8ef2835b6c05eccf6a5e2036e",
+      "bytes": 10876,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2PE.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2SA.json",
+      "sha256": "01b60d0d4818a30f4bd56035e44ea52e4a5e8577b9a7794dcdd09d0dbe921c29",
+      "bytes": 121484,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2SA.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2TH.json",
+      "sha256": "e843ca8e32b453b1586f3385eb6c821c47ac25f6874b595ad012b8950bf146b1",
+      "bytes": 7375,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2TH.json"
+    },
+    {
+      "path": "public/bible/ntb-br/2TI.json",
+      "sha256": "63ef692175f971d30ed79e9a84a5e8fea39487f387f5355495025202cafcbe8b",
+      "bytes": 12311,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/2TI.json"
+    },
+    {
+      "path": "public/bible/ntb-br/3JN.json",
+      "sha256": "b7b44679c0f934e89308cd60d7b8469d333ff58ac99d0a37f237503c823a1c82",
+      "bytes": 2260,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/3JN.json"
+    },
+    {
+      "path": "public/bible/ntb-br/ACT.json",
+      "sha256": "7eaf8dfbd03882ed39d10b4ed56082aacae4585fbafde46770ee30b8ce3ebb46",
+      "bytes": 156590,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/ACT.json"
+    },
+    {
+      "path": "public/bible/ntb-br/AMO.json",
+      "sha256": "0416836c8f2d87eafde21474a078feea91b2cc0160bf9e87d4a1aca1386fb8d6",
+      "bytes": 27981,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/AMO.json"
+    },
+    {
+      "path": "public/bible/ntb-br/COL.json",
+      "sha256": "4a9871a49223fef1bf139885979189fa5335541382b8af68fdaaeabb254c3bda",
+      "bytes": 14314,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/COL.json"
+    },
+    {
+      "path": "public/bible/ntb-br/CREDITS.txt",
+      "sha256": "2b6db2cf7d5172ac89b8cf17397b7a6288863e5a877baf919f7c5cb51ebf5b3c",
+      "bytes": 13736,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/bible/ntb-br/DAN.json",
+      "sha256": "99f4ba744495ed0860cc9a8b65ea04744f64f1125e63d6a99cd0ff29b4014ae2",
+      "bytes": 70487,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/DAN.json"
+    },
+    {
+      "path": "public/bible/ntb-br/DEU.json",
+      "sha256": "b92d68d8c0d5885e15a86847be6231f877cea26a343331b585bdb20e49885a7c",
+      "bytes": 167126,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/DEU.json"
+    },
+    {
+      "path": "public/bible/ntb-br/ECC.json",
+      "sha256": "2181b23e7d006d5bcd4277b6af5b65dcab81a7d410ecd1bddffd68548a1964aa",
+      "bytes": 35289,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/ECC.json"
+    },
+    {
+      "path": "public/bible/ntb-br/EPH.json",
+      "sha256": "ec414b157f820e9d9ab4ef830e775f25a2765d36c1e4ebd1f51e65d51e7a0a8a",
+      "bytes": 21102,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/EPH.json"
+    },
+    {
+      "path": "public/bible/ntb-br/EST.json",
+      "sha256": "d7573c0173dc17432f634b387626a1991ebcd8f870f53163c58bbf6591948aab",
+      "bytes": 34335,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/EST.json"
+    },
+    {
+      "path": "public/bible/ntb-br/EXO.json",
+      "sha256": "d6cda9b0f1aa126ab3f67b23bd01a47560faa26948270486c394c150c3d4f9b4",
+      "bytes": 193450,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/EXO.json"
+    },
+    {
+      "path": "public/bible/ntb-br/EZK.json",
+      "sha256": "d7bd829b0e60768ff9a41161c2426953c460ea5ae102c2b03bf1abd036525f61",
+      "bytes": 231142,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/EZK.json"
+    },
+    {
+      "path": "public/bible/ntb-br/EZR.json",
+      "sha256": "2556bdd1d4e67c4cc770084c233979c0bfea559507010b2072f8851fa60dcbff",
+      "bytes": 47721,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/EZR.json"
+    },
+    {
+      "path": "public/bible/ntb-br/GAL.json",
+      "sha256": "fc5b99255dee9caaf0abbcb8973c968f5df0b290350fd272f2e3ca76a1956d60",
+      "bytes": 21662,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/GAL.json"
+    },
+    {
+      "path": "public/bible/ntb-br/GEN.json",
+      "sha256": "442502d2b841b6a060e45f4d96434c3d66d48f09c5d679db4d9ea67d1f955e38",
+      "bytes": 239165,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/GEN.json"
+    },
+    {
+      "path": "public/bible/ntb-br/HAB.json",
+      "sha256": "e8781a83afadfe78101a14b8addb8bb947f6633a52a5ae8fd64f100210759166",
+      "bytes": 10568,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/HAB.json"
+    },
+    {
+      "path": "public/bible/ntb-br/HAG.json",
+      "sha256": "061668ed5ee9dfe09b569ad0808f5c0a9189cd8b15d44eeee333685a49fea5ba",
+      "bytes": 7204,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/HAG.json"
+    },
+    {
+      "path": "public/bible/ntb-br/HEB.json",
+      "sha256": "f1b646a8629e66be757b58d00ff0af263b4edc5ba10bfcbdeced95abe7c8669c",
+      "bytes": 49031,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/HEB.json"
+    },
+    {
+      "path": "public/bible/ntb-br/HOS.json",
+      "sha256": "6c4e34f88173e0ed99883279261fca10c86009642f5dc22fa2bc221ae6e0afbd",
+      "bytes": 37033,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/HOS.json"
+    },
+    {
+      "path": "public/bible/ntb-br/ISA.json",
+      "sha256": "e98d3991b7656adf74eab3cec428a32eeae78a3ab9637d04820331d936363775",
+      "bytes": 246607,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/ISA.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JAS.json",
+      "sha256": "3d77157f5e1e2d95e622fae3e6acb53929b2a2a1ee342d7fcf99fcc6f9f427f0",
+      "bytes": 16164,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JAS.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JDG.json",
+      "sha256": "2a6934a8c6143face8b6389264b19179bc8d78f72ca4618395f25d7ea8634d3e",
+      "bytes": 111599,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JDG.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JER.json",
+      "sha256": "7edd8549e2c3e09da5935690da75d6d430c396d409f3e2c63d1207a08df52112",
+      "bytes": 268362,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JER.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JHN.json",
+      "sha256": "baea2e81aa66e9b8ac0825b0e2de60b4be0dd14aa356033db04ba3e5f81a1f0b",
+      "bytes": 125025,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JHN.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JOB.json",
+      "sha256": "ea25fbd1b703941dda15e1be07bd49b11ee182d7a338191a8b158e9361328e1c",
+      "bytes": 139873,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JOB.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JOL.json",
+      "sha256": "1bfb15f285bb099de505f56f0704b70e020b6340bcfb9cd0816c481d839eb7b7",
+      "bytes": 13857,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JOL.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JON.json",
+      "sha256": "e457343fb53aba2ab05daec3bc7148334aa2281f3f80bd64032da2996b3478cd",
+      "bytes": 8321,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JON.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JOS.json",
+      "sha256": "043293e7fb63b8da997659292e5dd8acb6355650560c719c68e15bd417a554e5",
+      "bytes": 111976,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JOS.json"
+    },
+    {
+      "path": "public/bible/ntb-br/JUD.json",
+      "sha256": "03c88ba71c6eccdba83759e087bd6f01fc9eed5f9435024a9e739e4fad6ab15e",
+      "bytes": 4906,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/JUD.json"
+    },
+    {
+      "path": "public/bible/ntb-br/LAM.json",
+      "sha256": "7fc00e70244a6ec555e178dd26f21098493ec9cf713060dc4800d78f959c0f52",
+      "bytes": 24548,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/LAM.json"
+    },
+    {
+      "path": "public/bible/ntb-br/LEV.json",
+      "sha256": "486534e1d84a0b16d3d841e17a19ec55c318a1e056be03fcbd54944a65754518",
+      "bytes": 142079,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/LEV.json"
+    },
+    {
+      "path": "public/bible/ntb-br/LICENSE.txt",
+      "sha256": "8ecef05ae81caf868d1ac755f82a1b6f8a110917fe20b523554d1800aa0173d8",
+      "bytes": 9815,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/bible/ntb-br/LUK.json",
+      "sha256": "666b91333cd02f3b3cad1057d1c36621df5a6b50785f64dcfb78fd7a32f155c5",
+      "bytes": 164209,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/LUK.json"
+    },
+    {
+      "path": "public/bible/ntb-br/MAL.json",
+      "sha256": "3dee4332c6ab4e45193bb523f59f42b6129e934ad76c7eba81857939d973d209",
+      "bytes": 11549,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/MAL.json"
+    },
+    {
+      "path": "public/bible/ntb-br/MAT.json",
+      "sha256": "7e7779490633bc6b44d3d3b7700c07f36549d26591894f753b64ae57ecad57ab",
+      "bytes": 155129,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/MAT.json"
+    },
+    {
+      "path": "public/bible/ntb-br/MIC.json",
+      "sha256": "13ac7e6a54551155d000f0f6916ed6ce81ca409d6c871682a6501ce57b2cc596",
+      "bytes": 21436,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/MIC.json"
+    },
+    {
+      "path": "public/bible/ntb-br/MRK.json",
+      "sha256": "89cb488b5362fd6d7c2e181e95680b5d0bc1bfe8b69b69b2bc7994fc7eee30b7",
+      "bytes": 95590,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/MRK.json"
+    },
+    {
+      "path": "public/bible/ntb-br/NAM.json",
+      "sha256": "a2789425aa2c4c5a7a1ad5c52ca9d35a8d36b5466205cc7c1407f4fdbfca017e",
+      "bytes": 9237,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/NAM.json"
+    },
+    {
+      "path": "public/bible/ntb-br/NEH.json",
+      "sha256": "28613fe7d5de5fcf75dc2e903abccec983b900e145f01c0d9d989d4ff692b20d",
+      "bytes": 67933,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/NEH.json"
+    },
+    {
+      "path": "public/bible/ntb-br/NUM.json",
+      "sha256": "fc0e3c6b6d7b95c87153cbee4210d2f05e0ddc95427c5ab4cae84f229ff9c558",
+      "bytes": 201611,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/NUM.json"
+    },
+    {
+      "path": "public/bible/ntb-br/OBA.json",
+      "sha256": "51fdff754a44ea27777e37d78bc9dede72be29d0a5b94cf36cabfef6f25ad8b3",
+      "bytes": 4319,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/OBA.json"
+    },
+    {
+      "path": "public/bible/ntb-br/PHM.json",
+      "sha256": "82e847a29b0a6ba458bbceaff1cae9c536f9f6b5db11f2f29a9f78e324000baa",
+      "bytes": 3353,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/PHM.json"
+    },
+    {
+      "path": "public/bible/ntb-br/PHP.json",
+      "sha256": "ed9d53b656e2177aee68001496ceb2c6185dd708cbfa1bfb5040fbbd10ffff63",
+      "bytes": 15357,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/PHP.json"
+    },
+    {
+      "path": "public/bible/ntb-br/PRO.json",
+      "sha256": "83aca6c7f07a148d58919fdaae69e0eaf6487c7772bf039d55fa0f834015867d",
+      "bytes": 115945,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/PRO.json"
+    },
+    {
+      "path": "public/bible/ntb-br/PSA.json",
+      "sha256": "75f9a9bff68da77bea7ba0af3d20328693d3ada4bacb6b183fe2f8861c427fe6",
+      "bytes": 343641,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/PSA.json"
+    },
+    {
+      "path": "public/bible/ntb-br/README.txt",
+      "sha256": "52382697583e72cbb49bfb94a78b4a10f345d4349f7b6246d2d289604db1a27b",
+      "bytes": 4332,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/bible/ntb-br/REV.json",
+      "sha256": "97cf8162dbbf25df5c18ffd9c229dd6ba14bede45dba38bef585a55b6e8c80b5",
+      "bytes": 73240,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/REV.json"
+    },
+    {
+      "path": "public/bible/ntb-br/ROM.json",
+      "sha256": "cda9e6a27bd4794491abb10dc75de7bc956c759f4116740091037a8cc06ebd9c",
+      "bytes": 65823,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/ROM.json"
+    },
+    {
+      "path": "public/bible/ntb-br/RUT.json",
+      "sha256": "6a0336fac3d62d2a8b61e1252c1457c21623d9f63beb6519aadb7510120fc475",
+      "bytes": 14972,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/RUT.json"
+    },
+    {
+      "path": "public/bible/ntb-br/SNG.json",
+      "sha256": "1ffed6f132777e6979f5879f9c93bb6a929c876a55e0562646dbf39e3ea638ed",
+      "bytes": 19695,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/SNG.json"
+    },
+    {
+      "path": "public/bible/ntb-br/TIT.json",
+      "sha256": "82ebe1e0b5c012a68954f79ad477a598431155e44f7b411deff186a5b3ef8ffe",
+      "bytes": 7247,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/TIT.json"
+    },
+    {
+      "path": "public/bible/ntb-br/ZEC.json",
+      "sha256": "3051d4c7b7bb4de313547e8a0f0572968865b9283ffea66f491488ac002390d5",
+      "bytes": 40392,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/ZEC.json"
+    },
+    {
+      "path": "public/bible/ntb-br/ZEP.json",
+      "sha256": "0f9d7a4e7cd226128e0d69e68cb4be0407905fe6a2e364d976cfd24668031d80",
+      "bytes": 11050,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/ZEP.json"
+    },
+    {
+      "path": "public/bible/ntb-br/edition.json",
+      "sha256": "0a24fb6a004cda528a73697127681cb912677cf105fcf2e75723655a04e32e95",
+      "bytes": 2427,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/bible/ntb-br/edition.json"
+    },
+    {
+      "path": "public/christian-calendar.js",
+      "sha256": "3926a8fa9b3c456fd87f982b829adf4c08daa86368f5ae16ab577207032e4f4f",
+      "bytes": 3661,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/experience.css",
+      "sha256": "b8fcc122828eb069b9cd600dde623958971eda39c6c475eeeedd702cf88d0373",
+      "bytes": 27070,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/experience.js",
+      "sha256": "9910779a3fc839af3ebec105abb168448507eef94bf3126f427b8f87705bc7cc",
+      "bytes": 40685,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/hero.webp",
+      "sha256": "9f29d4bc5bc5b4cdeef7dd26bc2c593da1710469ee48de066fc1b3045c938c70",
+      "bytes": 61872,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/hero.webp"
+    },
+    {
+      "path": "public/interaction.css",
+      "sha256": "c960e21baf1530874fe6b9a0e7e155058305789942eb21beb1b7b90fd9d2414a",
+      "bytes": 3291,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/interaction.js",
+      "sha256": "5745b0364202228253be50cf951c8ac7254effb3fe79b5493fc60eb627d2a29e",
+      "bytes": 2786,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/journey.js",
+      "sha256": "2ce6f3cf95a2040e858405f8036c9967cc4ca7c3faa45eafd141768d4ac2f040",
+      "bytes": 1636,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/narration.css",
+      "sha256": "3c406298b0e1d4b9e09c4fb51cd2d80cdb0c7865f523881b89833b532790d552",
+      "bytes": 4480,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/narration.js",
+      "sha256": "4d1158ca44543c2b62ffe0e5120c86ce822a503d5488c538fc245e0e7e47d8a5",
+      "bytes": 29686,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/prayer/README.md",
+      "sha256": "e1ed145919d8181a3598f0adcec649b270d6d9f235061a6cc82d0dd48a278358",
+      "bytes": 456,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/prayer/aurora.mp3",
+      "sha256": "475ad8ffb9454b61714e8721e701b22c2974ba94cf9fd5d259593450951724ac",
+      "bytes": 192716,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/prayer/aurora.mp3"
+    },
+    {
+      "path": "public/prayer/cordas.mp3",
+      "sha256": "b88f16d0ea4b98871da1692d14aca56583207d64bb6c7500d7b2f8a850ca0081",
+      "bytes": 192716,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/prayer/cordas.mp3"
+    },
+    {
+      "path": "public/prayer/ocean.webp",
+      "sha256": "b18ec2e4ec593fdb53a3c1982894bd908edfea5a12ee16bbee02803b7127f636",
+      "bytes": 11342,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/prayer/ocean.webp"
+    },
+    {
+      "path": "public/prayer/piano.mp3",
+      "sha256": "bbb79957092ae886c46475cee7a77d5df517d55e5532cdc345e6e4bd2c6b6853",
+      "bytes": 192716,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/prayer/piano.mp3"
+    },
+    {
+      "path": "public/prayer/sky.webp",
+      "sha256": "75b0c9f7957a2f15ca29ebbc01423faf6f633558d666feb13c1e0ee293df7a09",
+      "bytes": 20676,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/prayer/sky.webp"
+    },
+    {
+      "path": "public/prayer/sunrise.webp",
+      "sha256": "4379211c88897339662675990df9b8f21aeebf6e7b69586c284f671f8eb0ab9c",
+      "bytes": 8558,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/prayer/sunrise.webp"
+    },
+    {
+      "path": "public/seasonal/advent.webp",
+      "sha256": "e3c2aa65abd6dbb389a926db71f8c3f455686f93d9a0b0c82a5eac82f5027d6a",
+      "bytes": 29694,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/advent.webp"
+    },
+    {
+      "path": "public/seasonal/all-saints.webp",
+      "sha256": "9eecf8648085da1d7c0fc63e5bff62b20675743f8777715676967181e89a5fc3",
+      "bytes": 25430,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/all-saints.webp"
+    },
+    {
+      "path": "public/seasonal/ascension.webp",
+      "sha256": "c7441c8b434baa881f64a7d2434449cf8ee94a7b39011e40b8df44fb748f9092",
+      "bytes": 31692,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/ascension.webp"
+    },
+    {
+      "path": "public/seasonal/christmas.webp",
+      "sha256": "9c44af3a0e7efd380ce594e28ce1dae005d4d8a7f211a1e19beb18b9abd78db1",
+      "bytes": 49882,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/christmas.webp"
+    },
+    {
+      "path": "public/seasonal/corpus-christi.webp",
+      "sha256": "7fc278d3b6e8eb7d233255e395de336697810ae798ea4f382f7c6f844d250695",
+      "bytes": 50164,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/corpus-christi.webp"
+    },
+    {
+      "path": "public/seasonal/easter.webp",
+      "sha256": "1f8e7c0b0c7e15bc6e3c70fc7ed70283ff29636f3040ba2c330d1c8b55e71c5b",
+      "bytes": 62810,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/easter.webp"
+    },
+    {
+      "path": "public/seasonal/epiphany.webp",
+      "sha256": "3302ed555e9c25d1260a1f0bc51cdbb6ee24d5036eb32e0b0acf0986ce91c012",
+      "bytes": 54028,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/epiphany.webp"
+    },
+    {
+      "path": "public/seasonal/holy-week.webp",
+      "sha256": "b1ee93715051f766891e122db112e05281a06b2b6fe6abd501a77fb68b6d6a0e",
+      "bytes": 52358,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/holy-week.webp"
+    },
+    {
+      "path": "public/seasonal/lent.webp",
+      "sha256": "96ae829102c9d0bbeb0c748ec152a3f8dd30a5dc5ce3cc0a5b66752512825d16",
+      "bytes": 53856,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/lent.webp"
+    },
+    {
+      "path": "public/seasonal/ordinary.webp",
+      "sha256": "43f141714beead321aa61b6a1f37a04152c86a2cb8092c93f1b4ac14a1522a4f",
+      "bytes": 48830,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/ordinary.webp"
+    },
+    {
+      "path": "public/seasonal/pentecost.webp",
+      "sha256": "de00b6975ee07758e2edf0d0739a3283ef5838a48b9dec8106abc43f7727626d",
+      "bytes": 26426,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/pentecost.webp"
+    },
+    {
+      "path": "public/seasonal/reformation.webp",
+      "sha256": "fed8f644e7a90fb6c6caf0659f4e01b1f4b5c27a0ad00f7b0e11d2facdf68758",
+      "bytes": 39106,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/seasonal/reformation.webp"
+    },
+    {
+      "path": "public/story-backgrounds.jpg",
+      "sha256": "0a74d1861c0ae66299dc05f27475ca29c8cc3b99a048d7a7efadf671a073d011",
+      "bytes": 138225,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/story-backgrounds.jpg"
+    },
+    {
+      "path": "public/styles.css",
+      "sha256": "88d02972e64a9dc5e62f8673bea980e47756c78df864a3edc41e121091cd94ac",
+      "bytes": 38104,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/themes.js",
+      "sha256": "500a2c34308ac6b0048ccddb585ff292a1445778c4a31f30138bb46bf2f9fede",
+      "bytes": 28740,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/videos.js",
+      "sha256": "cc87cd99ea259f4610e0613c2e980ee7524d19d805387df3ce505f8a4dd414b0",
+      "bytes": 5810,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/NOTICE",
+      "sha256": "b2ce63bbf46cfbd752c9ee88ed3e1cdfaf97780783a73a56711337ade636358c",
+      "bytes": 700,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/README.md",
+      "sha256": "e48cad5e39aa0f684ecd9c219968fe0badfffe189d174cc81888c0ce82d6cea5",
+      "bytes": 2449,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/NOTICE",
+      "sha256": "deb714a8b5cb980aac2b88415fc8e49b75d65bc89b3f3f58466872b59a2fd491",
+      "bytes": 490,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/data/LICENSE.mfa-dictionary.md",
+      "sha256": "dc781911ac85edede519a742e56c104199f2b6027ce51b77304e61b1a3ad2517",
+      "bytes": 1603,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/data/lexicon.tsv",
+      "sha256": "0bc25b54898d67c07a73567f4bff5438480a24256388b02c6fa8b7c4c8408e80",
+      "bytes": 931949,
+      "mode": "100644",
+      "storage": "packed",
+      "parts": [
+        "release-control/payloads/0bc25b54898d67c07a73567f-000.b64",
+        "release-control/payloads/0bc25b54898d67c07a73567f-001.b64",
+        "release-control/payloads/0bc25b54898d67c07a73567f-002.b64",
+        "release-control/payloads/0bc25b54898d67c07a73567f-003.b64",
+        "release-control/payloads/0bc25b54898d67c07a73567f-004.b64"
+      ]
+    },
+    {
+      "path": "public/voice/assets/dizione/data/open_table.json",
+      "sha256": "a0e71c7d2f4e59c7affa1aebb5241c574f9c7ec0282e81326397a54da46bd9cb",
+      "bytes": 1609,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/engine.js",
+      "sha256": "b76eb5d1c7283f96e16cb6054d7ef79baaa032e58a8c7abb18332cc781c5e705",
+      "bytes": 7242,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/g2p.js",
+      "sha256": "71660c478ab43eb4252c2a598b66caf7616d4209c6bb7fb41618f400fde704fe",
+      "bytes": 13067,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/index.js",
+      "sha256": "35e0265bed78771aa768fe86f9d6b2dbe0cabbe52d409fa0208072fa044785a1",
+      "bytes": 260,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/node.js",
+      "sha256": "c56aaa83499ce147420ceb0c66ef53f34826a76f47d161263893dcc4687daf97",
+      "bytes": 504,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/normalize.js",
+      "sha256": "6caddbfd93aa8c1a233a05459341841ee6d4976401645d50fa01da96b3593838",
+      "bytes": 7548,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/dizione/symbols.js",
+      "sha256": "3afd111538fb23d7b3b621a693866bb18ae7ea65dfeeff9e503383582932fe74",
+      "bytes": 961,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/model.json",
+      "sha256": "0cef74c03aa5b4d705c8ea9810ec71b053da9b33a40925dbdf880ed471120060",
+      "bytes": 846,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/assets/model.onnx",
+      "sha256": "0ac1ffc83e508973513182ed79d4626556e35bcffcccd99ee066dde6d2c77e5b",
+      "bytes": 21370200,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/assets/model.onnx"
+    },
+    {
+      "path": "public/voice/assets/model.onnx.s4.gz",
+      "sha256": "8c2bb1ab4557a46f008d57327379ce02567c7c00d564caca49b861d8d5274372",
+      "bytes": 17670307,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/assets/model.onnx.s4.gz"
+    },
+    {
+      "path": "public/voice/kokoro-worker.js",
+      "sha256": "67125029c87bcde3ba0f230acf6a97a096f059c4489d814afb7e5ef0fd96e91f",
+      "bytes": 12114,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/ESPEAK-LICENSE.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/KOKORO-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/NOTICE",
+      "sha256": "352f90e2a79c8a3af81829e9120507e964920f9a02e0cb134a5ddb9b2a936a20",
+      "bytes": 1414,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/PIPER-BUILD.md",
+      "sha256": "f840820a5733d096abe5ce5e526b1a74aa84ba6f47fbe96faf13606b91e106a3",
+      "bytes": 2057,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/pack-manifest.json",
+      "sha256": "f465da4358628a4b3164eaa0b9bb3485b3985d339a343494507084469087ddb1",
+      "bytes": 1061,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/packed/model-q8-01.bin",
+      "sha256": "1f9e05c82766844dafaa204fdf23ee67f37603690b99a0c548b45931cdd7bed8",
+      "bytes": 18557796,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/packed/model-q8-01.bin"
+    },
+    {
+      "path": "public/voice/kokoro/packed/model-q8-02.bin",
+      "sha256": "28af41a4e5c9cf261aa1c5fb1125736a7bc3dcc8738e8a40f2d483530479b278",
+      "bytes": 15328916,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/packed/model-q8-02.bin"
+    },
+    {
+      "path": "public/voice/kokoro/packed/model-q8-03.bin",
+      "sha256": "4ba35a178663d23d7bb2b5e818d9401c0f0e196561eb76a70a4107c3445d40e7",
+      "bytes": 17199425,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/packed/model-q8-03.bin"
+    },
+    {
+      "path": "public/voice/kokoro/packed/model-q8-04.bin",
+      "sha256": "46b4ebeb040e86fe9cb413cae4855bd9947b7a1919b46c85213d278a5529060b",
+      "bytes": 11950347,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/packed/model-q8-04.bin"
+    },
+    {
+      "path": "public/voice/kokoro/pf_dora.bin",
+      "sha256": "3da7b5b2d91847ebf5646f57631af6ececae3c29a89cd300f06edf9aa6cfe9ee",
+      "bytes": 522240,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/pf_dora.bin"
+    },
+    {
+      "path": "public/voice/kokoro/piper-phoneme-pt.mjs",
+      "sha256": "a9cbb9d26afa4e6b50476f3502637ab517098e396123ac9eaa64ad2cd72e611e",
+      "bytes": 112825,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/kokoro/piper-phonemize-pt.data",
+      "sha256": "2db364d49f053da547c34c10a39784a1fd0ac8ba9c1747619dcd02638f8d3acf",
+      "bytes": 1475704,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/piper-phonemize-pt.data"
+    },
+    {
+      "path": "public/voice/kokoro/piper_phonemize.wasm",
+      "sha256": "b777cd107a91d2bcc6a1ea46f2c26a662a7407394fe84589198aeaa83dd7a9d6",
+      "bytes": 635212,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/piper_phonemize.wasm"
+    },
+    {
+      "path": "public/voice/kokoro/pm_alex.bin",
+      "sha256": "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a",
+      "bytes": 522240,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/kokoro/pm_alex.bin"
+    },
+    {
+      "path": "public/voice/kokoro/tokenizer.json",
+      "sha256": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+      "bytes": 3497,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/model-pack.mjs",
+      "sha256": "98fc0756b4fb5e0b95edc5aa6592a4f64c115b256794e13b3326fff5fe15efb6",
+      "bytes": 1777,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/ort/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "bytes": 1073,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/ort/ThirdPartyNotices.txt",
+      "sha256": "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc",
+      "bytes": 326866,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/ort/ThirdPartyNotices.txt"
+    },
+    {
+      "path": "public/voice/ort/ort-wasm-simd-threaded.jsep.mjs",
+      "sha256": "1cbcba8f2c769c1eecbab66a1b1e55ef11704515bf4306373e3db3c37cf6dcd8",
+      "bytes": 44677,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/ort/ort-wasm-simd-threaded.jsep.wasm",
+      "sha256": "b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368",
+      "bytes": 21872216,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/ort/ort-wasm-simd-threaded.jsep.wasm"
+    },
+    {
+      "path": "public/voice/ort/ort-wasm-simd-threaded.mjs",
+      "sha256": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8",
+      "bytes": 20856,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/ort/ort-wasm-simd-threaded.wasm",
+      "sha256": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4",
+      "bytes": 11210254,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/ort/ort-wasm-simd-threaded.wasm"
+    },
+    {
+      "path": "public/voice/ort/ort.wasm.min.mjs",
+      "sha256": "6ef726f355b791129f7ddf3f62e7877a16b9b777abe87004b8ab306e6b9cf265",
+      "bytes": 48259,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/ort/ort.webgpu.min.mjs",
+      "sha256": "e131e81c9324807e1e6f9103e8f8e936112827dcc9993cde9407a333b1f07ae0",
+      "bytes": 357582,
+      "mode": "100644",
+      "storage": "public-asset",
+      "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/ort/ort.webgpu.min.mjs"
+    },
+    {
+      "path": "public/voice/tokens.js",
+      "sha256": "579413f013321a331b8dc6dfcb0da2bfdbdb343ce81a7b617872ed757819ac03",
+      "bytes": 1480,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "public/voice/worker.js",
+      "sha256": "51950ba743b94228ffc58e471e8cb485756c72446ff2c4beec860a36b4239ff2",
+      "bytes": 14078,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/build-verified.sh",
+      "sha256": "2ae5329ac860076070c9217a43106a15cb5ecf907a0f7baeb9ef903f76b53c68",
+      "bytes": 661,
+      "mode": "100755",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/connector-preview/connector-preview-session.mjs",
+      "sha256": "57224ad185a25115a14fccc68d3217e55b199260c3dd98a2c807beffec1a0a9b",
+      "bytes": 6855,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/connector-preview/host-binding.mjs",
+      "sha256": "9e44ab6864133a5c82f834a5904ebb7d6104cb783c24efba3c0fe1a161182cea",
+      "bytes": 7793,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/connector-preview/protocol.mjs",
+      "sha256": "111e062ebf08d3f180130f5bc3dcb3c1414c1d7be3c032c9d675a61c0c7513a8",
+      "bytes": 1781,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/connector-preview/worker.mjs",
+      "sha256": "bd9c98fc68f29d975fe10508dfc9029bb681dc5789a62861d5c938bdea2064bb",
+      "bytes": 618,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/execution-profile.mjs",
+      "sha256": "2e71116f4d2b70cff8bb70436f8dd5c709ec7ff62893424530f404e0193d3630",
+      "bytes": 624,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/install-ci.mjs",
+      "sha256": "4a5a92d60a08d0ba54effd8373da2da06284312c55b767287c68a0bec7200da7",
+      "bytes": 1685,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/install-ci.sh",
+      "sha256": "10d8764a61be50351dc3496e13588270de7956f0aa5f1189c49cabb2d89fe5c0",
+      "bytes": 6783,
+      "mode": "100755",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/install-pnpm.sh",
+      "sha256": "a684c02c2b493dfbf262a66252a5cd36f81ca995a4024761728662ae63aa40c0",
+      "bytes": 9015,
+      "mode": "100755",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/npm-install.mjs",
+      "sha256": "9715c6a32d1d4a0289ef6376a0e819c3b6a6416b8a9877733d9fb4339ce626b6",
+      "bytes": 7025,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/pnpm-install.mjs",
+      "sha256": "a83164e344c1947053def83b546be8115deaa827314bbaead7afe6b6451c5cdf",
+      "bytes": 10633,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/run-framework.mjs",
+      "sha256": "9bf9f41a29314cabe0238b8e9c540ec3f7b5a6adafc7c8fb6c3940722d061dca",
+      "bytes": 993,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/sites-env.mjs",
+      "sha256": "21d7bde6acb9f716287e652c1b0e43ae4803d79be367ca2192fcba14740b5338",
+      "bytes": 522,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/sites-env.sh",
+      "sha256": "d18af7b222db748c9de257d5955b9d7f77ec350dab6321f114f0bc44c20388ac",
+      "bytes": 1600,
+      "mode": "100755",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/test-account.mjs",
+      "sha256": "76644ef1116337e11ddc957c53505df8305853f75361307eaa0145f41fd3fbfa",
+      "bytes": 4246,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/test-auth.mjs",
+      "sha256": "421a5159498300c91d94d46b43db4be40b207734ee37bb62140523b16764ea62",
+      "bytes": 5426,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/test-calendar.mjs",
+      "sha256": "2293b74bc6607d2fc37f2fbb5b1e44d62c0c7206f14f8a84d2b589c835906c54",
+      "bytes": 1019,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/test-experience.mjs",
+      "sha256": "317c77e934e68b5c79ad8277b9700ce780441f96baf02a50368a119395ed0dd5",
+      "bytes": 5842,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/test-worker-auth.mjs",
+      "sha256": "83c2ddc378cf59ddddefc8449e3af95c2bb6b07ff73412944f886f0925604372",
+      "bytes": 3276,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/tests/tiny-voca.mjs",
+      "sha256": "a165a9c9678967fc904977f51e984d7df40d655a3fd03cd9e4b273bff0b4322c",
+      "bytes": 3378,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/tool-environment.mjs",
+      "sha256": "6da99286e0eb7905595ca851e68983bedf94a0f93814819d61f2b1f3a0342ba2",
+      "bytes": 791,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/vite/connector-preview-plugin.mjs",
+      "sha256": "a6a9fe2086e302f94a3f91e3c1a68a45bb3aa07d4a79faf01b14732191eb4e80",
+      "bytes": 7211,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/vite/sites-vite-plugin.LICENSE",
+      "sha256": "7de1e115d165f176e68f962acdb809b5ab8d8ae78d3981e0701392b2ac50c713",
+      "bytes": 1063,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/vite/sites-vite-plugin.ts",
+      "sha256": "07af20e7097d9ed1d76f7c446d02997550b8fc5ca89668b249e25eabd62c6834",
+      "bytes": 7185,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "a4c1cc83b63ef9d39641d3babaefffa063dccbbc93338e18017b5013d713163e",
+      "bytes": 893,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "vendor/shadcn-tailwind-4.13.0.LICENSE.md",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "bytes": 1063,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "vendor/shadcn-tailwind-4.13.0.css",
+      "sha256": "bc7d83425702955b4cb67cb14ede9d603f9d912376d57a2d81d661094d2a782a",
+      "bytes": 16041,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "22ff558b1636d251e076f74c1697c7166079861667af10922d6bc505cb8f8290",
+      "bytes": 2673,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "worker/index.ts",
+      "sha256": "a0a10229cdda6f5fdb32234e3539007412233bb4938a671866c9295a44a3bdb6",
+      "bytes": 1303,
+      "mode": "100644",
+      "storage": "file"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".openai/hosting.json",
+      "reason": "Private managed Site deployment configuration; recreate locally if authorized."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Ágape Journey — regras permanentes de desenvolvimento
+
+- **Sincronização obrigatória:** cada mudança publicada no Site gerenciado precisa, no mesmo ciclo, ser espelhada no repositório público `mudot/agape-journey`. Antes de iniciar, conferir versão/commit publicados e `release-control/site-sync.json`; reconciliar divergências antes de editar.
+- Após testar e confirmar publicação, exportar somente o SHA exato publicado com `release-control/export-site.py`, atualizar `web-release/`, payloads e manifesto juntos, verificar `node release-control/verify-sync.mjs`, enviar ao GitHub e conferir o commit remoto. Não sinalizar conclusão sem as duas evidências. Reportar falhas de sincronização ou testes sem alegar sucesso.
+- Não reescrever ou apagar o histórico. Preservar Android, banco D1/R2, autenticação, contas, preferências, histórico e configuração do Site. Não alterar produção a partir da raiz histórica do GitHub; somente usar o fluxo nativo de publicação do Site.
+- Nunca adicionar segredos, chaves, credenciais, relatos pessoais, logs, exportações do banco, artefatos de assinatura ou arquivos de ambiente reais ao repositório público. Preservar licenças; assets pesados publicados ficam fixados por hash no manifesto. Não ativar serviços pagos nem alterar limites gratuitos sem autorização.
+- Alterações em banco/migração, permissões, infraestrutura, autenticação ou Android exigem revisão de escopo e testes adequados; o espelho não executa migrações nem implanta um segundo aplicativo. Siga `release-control/README.md`.

@@ -1,0 +1,36 @@
+{
+  "modelBytes": 92361116,
+  "sha256": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478",
+  "packedBytes": 63036484,
+  "phonemeBytes": 1475704,
+  "parts": [
+    {
+      "path": "kokoro/packed/model-q8-01.bin",
+      "offset": 0,
+      "rawBytes": 25165824,
+      "bytes": 18557796,
+      "sha256": "1f9e05c82766844dafaa204fdf23ee67f37603690b99a0c548b45931cdd7bed8"
+    },
+    {
+      "path": "kokoro/packed/model-q8-02.bin",
+      "offset": 25165824,
+      "rawBytes": 25165824,
+      "bytes": 15328916,
+      "sha256": "28af41a4e5c9cf261aa1c5fb1125736a7bc3dcc8738e8a40f2d483530479b278"
+    },
+    {
+      "path": "kokoro/packed/model-q8-03.bin",
+      "offset": 50331648,
+      "rawBytes": 25165824,
+      "bytes": 17199425,
+      "sha256": "4ba35a178663d23d7bb2b5e818d9401c0f0e196561eb76a70a4107c3445d40e7"
+    },
+    {
+      "path": "kokoro/packed/model-q8-04.bin",
+      "offset": 75497472,
+      "rawBytes": 16863644,
+      "bytes": 11950347,
+      "sha256": "46b4ebeb040e86fe9cb413cae4855bd9947b7a1919b46c85213d278a5529060b"
+    }
+  ]
+}

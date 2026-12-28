@@ -1,0 +1,2 @@
+# BibleGraphRAG parser
+Unmodified upstream parser from [protonspy/BibleGraphRAG](https://github.com/protonspy/BibleGraphRAG/blob/main/core/pipe/parser.py), Git blob 11f8916efc4d8340f2edd7f24b41683a563a3ea3. MIT license included. The script `integrations/export_biblegraphrag.py` uses the actual parser to export licensed BLIVRE text to the upstream structured format. Full upstream Microsoft GraphRAG community extraction / LanceDB indexing is not run by the Sites worker. The hosted app uses its own bounded local passage graph.

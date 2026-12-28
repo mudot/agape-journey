@@ -1,0 +1,279 @@
+{
+  "title": "Ágape Journey compact cross-reference index",
+  "source": "https://github.com/calebmpeterson/bible-cross-reference-json",
+  "originalSource": "https://github.com/robertrouse/theographic-bible-metadata",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Validated against BLIVRE verse identifiers; grouped source verses into neighborhoods of eight; ranked targets by support; selected up to eight target chapters per neighborhood; compact numeric chapter indexes. No translation text included.",
+  "sourceVerses": 31102,
+  "sourceReferencesProcessed": 369967,
+  "indexedChapters": 1189,
+  "neighborhoods": 4407,
+  "indexedConnections": 34826,
+  "sourceFiles": [
+    {
+      "file": "1-chronicles.json",
+      "sha": "0a6efe68349a060139fced41c7407de151f9015c"
+    },
+    {
+      "file": "1-corinthians.json",
+      "sha": "54d9368b169b15a3991af5090697562f0d7d0dfc"
+    },
+    {
+      "file": "1-john.json",
+      "sha": "23516c12df6ada56f91a334736369f9fc1d2a6c1"
+    },
+    {
+      "file": "1-kings.json",
+      "sha": "27ff32df1bbdeba7d2fd35d13d973aef6dcb4a77"
+    },
+    {
+      "file": "1-peter.json",
+      "sha": "44e487605f62b66c9d36278df2b19f2eff3e30ea"
+    },
+    {
+      "file": "1-samuel.json",
+      "sha": "1e4c63e5244bb3095b349bdfaa065284f7f38b45"
+    },
+    {
+      "file": "1-thessalonians.json",
+      "sha": "ca41be477f699ecfbf99b626ccceeeb17abbcf7f"
+    },
+    {
+      "file": "1-timothy.json",
+      "sha": "0b1fa928a041fe7a638d3ec40c749f3eda49bb16"
+    },
+    {
+      "file": "2-chronicles.json",
+      "sha": "cc063e1753e9adbdcaebe57030cdc16cbb4c362d"
+    },
+    {
+      "file": "2-corinthians.json",
+      "sha": "2d8a32b3a97cdf53e809fea409e989361ae3ae87"
+    },
+    {
+      "file": "2-john.json",
+      "sha": "cd8b6c31037fbe09c65394b5dff2f93ca19ce192"
+    },
+    {
+      "file": "2-kings.json",
+      "sha": "76faea630aa6882a9275f2af693a098389be6c5b"
+    },
+    {
+      "file": "2-peter.json",
+      "sha": "2f6b7fcac165f344bf2d927db359b488e4987328"
+    },
+    {
+      "file": "2-samuel.json",
+      "sha": "dad0ea511d7e6f12989f499c2d314fa94969f14e"
+    },
+    {
+      "file": "2-thessalonians.json",
+      "sha": "89b92fc708f017ad0882622146aaaa1dcba0e31f"
+    },
+    {
+      "file": "2-timothy.json",
+      "sha": "64a7042cb5975ff2f50db59236591e5218438d35"
+    },
+    {
+      "file": "3-john.json",
+      "sha": "600f09b1c6ea9f80124387aba1604b67153ac14b"
+    },
+    {
+      "file": "acts.json",
+      "sha": "41844c01ca2a115096ebbe00547c0cfbf2461bad"
+    },
+    {
+      "file": "amos.json",
+      "sha": "1a71a2aa855726f86ea75c70b1a68f4fb095182d"
+    },
+    {
+      "file": "colossians.json",
+      "sha": "b547934f0b6a8c5834884c47c08db3f1b35aaae4"
+    },
+    {
+      "file": "daniel.json",
+      "sha": "4afaf95f3afc1efb243cacb69cb17357c28c58f1"
+    },
+    {
+      "file": "deuteronomy.json",
+      "sha": "d3946210389df66583e122688098536b4051f3ae"
+    },
+    {
+      "file": "ecclesiastes.json",
+      "sha": "b020d8260a79799fdff83f74a60cbd544b6c58d0"
+    },
+    {
+      "file": "ephesians.json",
+      "sha": "4c5d3bd2560022d1d7139ffeb03079ce6c179f3e"
+    },
+    {
+      "file": "esther.json",
+      "sha": "de689c6711e81f4c93a9e75517aa0eca28afa88b"
+    },
+    {
+      "file": "exodus.json",
+      "sha": "a5e3f162b63b50f2e1b648a2817dd02a481cb178"
+    },
+    {
+      "file": "ezekiel.json",
+      "sha": "238ffbbeffdb1b6a282ac49e986374eb83913f7a"
+    },
+    {
+      "file": "ezra.json",
+      "sha": "66163470dfd940d5b2968a0aba2c4ef06963c3fa"
+    },
+    {
+      "file": "galatians.json",
+      "sha": "f9a784ec3dd8a38580b3721b4a2e3f0a630e2a68"
+    },
+    {
+      "file": "genesis.json",
+      "sha": "994a65da15b71e86fa6a0386210914564475e84b"
+    },
+    {
+      "file": "habakkuk.json",
+      "sha": "6043ac1254a2cbb01273d76f344dce0112138536"
+    },
+    {
+      "file": "haggai.json",
+      "sha": "be17358630a1ed819fb890b6868eb3ef843e2307"
+    },
+    {
+      "file": "hebrews.json",
+      "sha": "e83563dbad7dbaff49d3ce66e68524a7c384bef3"
+    },
+    {
+      "file": "hosea.json",
+      "sha": "cc0efca4abba862d62bf3fdc37268a832dcd6298"
+    },
+    {
+      "file": "isaiah.json",
+      "sha": "65d066fcf2ed7ec477c87774f075bdb745567143"
+    },
+    {
+      "file": "james.json",
+      "sha": "f558c88fff57eed643682699b1c20c969e3047fc"
+    },
+    {
+      "file": "jeremiah.json",
+      "sha": "bdd07721ed8cf385da594b06d3e67f6f8a4abd18"
+    },
+    {
+      "file": "job.json",
+      "sha": "297dda3c7d05b8eaf70d66be437dcf392c8220fd"
+    },
+    {
+      "file": "joel.json",
+      "sha": "36782238e6ebaeeb373edbd2d9ee04a9b5e64f08"
+    },
+    {
+      "file": "john.json",
+      "sha": "a24680889c9ba1ca11946d01fd05dd56da65bdb1"
+    },
+    {
+      "file": "jonah.json",
+      "sha": "8a1d447d9a3088e2c4d01ebc73fc613b492d2738"
+    },
+    {
+      "file": "joshua.json",
+      "sha": "ce7c5d8697ceb3c168c20f3836dd5c205510aff5"
+    },
+    {
+      "file": "jude.json",
+      "sha": "f4b67e080d2dc9e1a1b7cfbec5abd8592a7479f9"
+    },
+    {
+      "file": "judges.json",
+      "sha": "b74800239d925dcc55859a83acc84b547fcb17a9"
+    },
+    {
+      "file": "lamentations.json",
+      "sha": "2e8ef4ef60d379e95f785d399c08a8cdfd755b06"
+    },
+    {
+      "file": "leviticus.json",
+      "sha": "aa0562b39b0c92365433c0ec86af93d47770c7ec"
+    },
+    {
+      "file": "luke.json",
+      "sha": "83c1d97d00c86d1d11c62c8a8364d17138535c03"
+    },
+    {
+      "file": "malachi.json",
+      "sha": "9baa52179574347ef72b5d821562654ddb2d9116"
+    },
+    {
+      "file": "mark.json",
+      "sha": "991491f50e6287d4b5c5fe474135046f87e2a04a"
+    },
+    {
+      "file": "matthew.json",
+      "sha": "81ebc386c15a00d17a25471ace68df38cff35d52"
+    },
+    {
+      "file": "micah.json",
+      "sha": "3e056cf1b47bf980d7729fb191533138f21e04e4"
+    },
+    {
+      "file": "nahum.json",
+      "sha": "614a43b22fa13df98c5fae1725bb40d4e5ee067a"
+    },
+    {
+      "file": "nehemiah.json",
+      "sha": "81c47511a1d5cda73752d4ee36f6ad7370f970c4"
+    },
+    {
+      "file": "numbers.json",
+      "sha": "e977f329aebc3384c5dd916c7c746f35266be9de"
+    },
+    {
+      "file": "obadiah.json",
+      "sha": "79e1e2ffaaba5f17a156206d70b85442cf9a1c59"
+    },
+    {
+      "file": "philemon.json",
+      "sha": "04ef300756ab778803a154917a26521d848812c3"
+    },
+    {
+      "file": "philippians.json",
+      "sha": "a7cc07437486841919fa3aa511a889a38b1e95e8"
+    },
+    {
+      "file": "proverbs.json",
+      "sha": "2b4688845deec4630b96850231443575d127969f"
+    },
+    {
+      "file": "psalms.json",
+      "sha": "9276ef88b68c82c724a71c8b9455fe13cc641eac"
+    },
+    {
+      "file": "revelation.json",
+      "sha": "6a38f3a43755a52c9cfdf930be80fab77346cac2"
+    },
+    {
+      "file": "romans.json",
+      "sha": "8ce6ab8f629e668394686bf9e1ef49f5c9dc97e2"
+    },
+    {
+      "file": "ruth.json",
+      "sha": "5d58d9d4c5566f8b034690f9f7f3774d4cb619e7"
+    },
+    {
+      "file": "song-of-solomon.json",
+      "sha": "b27e08896a96fe3757d604a82541cecfae2df372"
+    },
+    {
+      "file": "titus.json",
+      "sha": "13220cea2d8f7c4a807f6ccf1d2cf9cface04e8d"
+    },
+    {
+      "file": "zechariah.json",
+      "sha": "e2364bef7accfdee2577de8cc736ba67338e4540"
+    },
+    {
+      "file": "zephaniah.json",
+      "sha": "b6b67d836f567bce6f320e30243baa3f12cf46d8"
+    }
+  ]
+}

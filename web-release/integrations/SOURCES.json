@@ -1,0 +1,83 @@
+{
+  "gemini": {
+    "url": "https://ai.google.dev/gemini-api/docs",
+    "status": "key_configured_contextual_planner_and_generator",
+    "production_live_generation_not_verified": true
+  },
+  "litellm": {
+    "url": "https://github.com/BerriAI/litellm",
+    "status": "optional_local_gateway_cloud_ephemeral_github_actions_inference_verified_real_run_52197976907"
+  },
+  "sentence-transformers": {
+    "url": "https://github.com/huggingface/sentence-transformers",
+    "status": "cloud_ephemeral_github_actions_neural_lab_verified_real_run_52197976907"
+  },
+  "FlagEmbedding": {
+    "url": "https://github.com/FlagOpen/FlagEmbedding",
+    "status": "BGE_M3_live_cloudflare_and_python_github_actions_neural_lab_verified_real_run_52197976907"
+  },
+  "pgvector": {
+    "url": "https://github.com/pgvector/pgvector",
+    "status": "supabase_free_public_LSA_96_live_verified"
+  },
+  "promptfoo": {
+    "url": "https://github.com/promptfoo/promptfoo",
+    "status": "github_actions_production_synthetic_eval_verified_3_of_3_run_52198233705_weekly_schedule"
+  },
+  "langfuse": {
+    "url": "https://github.com/langfuse/langfuse",
+    "status": "hobby_live_metadata_only_verified"
+  },
+  "ollama": {
+    "url": "https://github.com/ollama/ollama",
+    "status": "optional_local_model_cloud_ephemeral_github_actions_inference_verified_real_run_52197976907"
+  },
+  "bible-data": {
+    "url": "https://github.com/midvash/bible-data",
+    "status": "active_licensed_complete_BLIVRE_corpus_and_reader",
+    "books": 66,
+    "chapters": 1189,
+    "verses": 31102,
+    "source": "https://ebible.org/details.php?id=porbr2018",
+    "license": "CC BY 4.0 BR"
+  },
+  "bible-json-xml": {
+    "url": "https://github.com/thiagobodruk/bible",
+    "status": "actual_JSON_XML_schema_import_supported_editions_require_individual_license"
+  },
+  "bible-graph-rag": {
+    "url": "https://github.com/protonspy/BibleGraphRAG",
+    "status": "upstream_MIT_parser_and_active_full_canon_compact_graph",
+    "parser_blob": "11f8916efc4d8340f2edd7f24b41683a563a3ea3",
+    "full_upstream_index_not_deployed": true,
+    "indexed_connections": 34826,
+    "graph_chapters": 1189
+  },
+  "bible-semsearch": {
+    "url": "https://github.com/ashrielbrian/bible_semsearch",
+    "status": "active_independent_local_LSA_96_hybrid_retrieval_and_optional_external_neural_backend",
+    "local_passages": 4892,
+    "external_host_required_for_neural_backend_only": true
+  },
+  "cross-reference-data": {
+    "url": "https://github.com/calebmpeterson/bible-cross-reference-json",
+    "status": "active_compact_cross_reference_index",
+    "license": "CC BY-SA 4.0",
+    "source_references_processed": 369967,
+    "indexed_connections": 34826
+  },
+  "free-infrastructure": {
+    "status": "authenticated_encrypted_async_relay_implemented_sqlite_simulation_passed",
+    "profiles": [
+      "local",
+      "neural",
+      "eval"
+    ],
+    "paid_provider_billing_mode": "opt_in_strict_free_only",
+    "external_service_accounts_activated": false
+  },
+  "cloudflare-workers-ai": {
+    "status": "free_only_live_verified_v20_Llama_3_3_70B_and_BGE_M3",
+    "url": "https://developers.cloudflare.com/workers-ai/"
+  }
+}

@@ -1,0 +1,415 @@
+/* Ágape Journey — on-device PT-BR narration, optional Tiny-Voca and quiet prayer music. */
+(()=>{
+  "use strict";
+  const byId=id=>document.getElementById(id);
+  const tracks={piano:{name:"Piano sereno",file:"piano.mp3"},cordas:{name:"Cordas de paz",file:"cordas.mp3"},aurora:{name:"Aurora suave",file:"aurora.mp3"},none:{name:"Sem música"}};
+  const getPrefs=()=>({engine:byId("readerEngine")?.value||"kokoro",preload:byId("readerPreload")?.value||"auto",systemVoice:byId("readerSystemVoice")?.value||"",voice:byId("readerVoice")?.value==="male"?"male":"female",music:tracks[byId("readerMusic")?.value]?byId("readerMusic").value:"piano"});
+  let prefs=getPrefs(),context=null,engine=null,engineMode=null,ready=null,resolveReady,rejectReady,timer=null,serial=0,active=null,musicPreview=null,idleTimer=null,warmPending=false,prefetchPromise=null,resolvePrefetch=null,backgroundStatus="",warmTimer=null,autoAttempt=0;
+  const CACHE_VERSION="agape-a456470",CACHE_NAME="tiny-voca-ptbr-"+CACHE_VERSION;
+  const memory=navigator.deviceMemory||0,connection=navigator.connection;
+  const isMobile=()=>navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(matchMedia("(pointer:coarse)").matches&&innerWidth<=1024);
+  function preferredProvider(){
+    // The smaller CPU/SIMD runtime is normally much quicker to start on phones and constrained connections.
+    return isMobile()||(memory&&memory<=4)||connection?.saveData||/^[23]g$|^slow-2g$/.test(connection?.effectiveType||"")||!navigator.gpu?"wasm":"webgpu";
+  }
+  const cacheURL=path=>new URL("/voice/"+path+"?v="+CACHE_VERSION,location.origin).href;
+  async function cachedVoice(provider){
+    try{
+      const cache=await caches.open(CACHE_NAME);
+      const has=async path=>{const value=await cache.match(cacheURL(path));return !!value;};
+      const results=await Promise.all([has("assets/model.onnx"),has("assets/model.onnx.s4.gz"),
+        has("assets/dizione/data/lexicon.tsv"),has("assets/dizione/data/open_table.json"),
+        has(provider==="webgpu"?"ort/ort-wasm-simd-threaded.jsep.wasm":"ort/ort-wasm-simd-threaded.wasm")]);
+      return (results[0]||(typeof DecompressionStream==="function"&&results[1]))&&results.slice(2).every(Boolean);
+    }catch{return false;}
+  }
+  function usedVoice(){try{return localStorage.getItem("agape.voice.used.v1")==="1";}catch{return false;}}
+  function markUsed(){try{localStorage.setItem("agape.voice.used.v1","1");}catch{}}
+  function releaseIdle(){
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{if(!active&&engine)terminateEngine(new Error("Sessão de voz ociosa"));},
+      memory&&memory<=2?60000:isMobile()?240000:360000);
+  }
+  function backgroundText(message){
+    backgroundStatus=message;setText("voicePreparationStatus",message);
+  }
+  function canAutoDownload(){
+    return !connection?.saveData&&!/^[23]g$|^slow-2g$/.test(connection?.effectiveType||"")&&connection?.type!=="cellular";
+  }
+  async function cachedKokoro(){
+    try{
+      const old=await caches.open("kokoro-ptbr-1939ad2-v1"),cached=await old.match("https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx");if(cached)return true;
+      const c=await caches.open("kokoro-ptbr-1939ad2-pack-v2");
+      return (await Promise.all([1,2,3,4].map(n=>c.match(new URL("/voice/kokoro/packed/model-q8-0"+n+".bin",location.origin).href)))).every(Boolean);
+    }catch{return false;}
+  }
+  function canWarmSession(){return !isMobile()||(memory>=4);}
+  function generationBusy(){return byId("generationWait")&&!byId("generationWait").hidden;}
+  function scheduleWarmClip(){
+    clearTimeout(warmTimer);
+    if(!engine||engineMode!=="kokoro"||resolveReady||!ready||active||document.hidden||generationBusy()||getPrefs().preload==="off"||!canWarmSession())return;
+    warmTimer=setTimeout(()=>{
+      if(!engine||engineMode!=="kokoro"||active||document.hidden||generationBusy()||getPrefs().preload==="off")return;
+      const p=getPrefs(),text=content("dev").trim(),prayer=content("prayer").trim();
+      if(text)engine.postMessage({type:"warm",text,voice:p.voice==="male"?1:0,speed:1});
+      if(prayer)engine.postMessage({type:"warm",text:prayer,voice:p.voice==="male"?1:0,speed:.92});
+    },500);
+  }
+  async function maybeWarm(force=false){
+    const mode=getPrefs().engine;
+    if(active||warmPending||document.hidden||(!force&&generationBusy())||(!force&&getPrefs().preload==="off"&&mode==="kokoro"))return;
+    if(mode==="device")return;
+    if(mode==="kokoro"&&engineMode==="kokoro"&&ready){if(force&&!resolveReady)backgroundText("Voz pronta para ouvir.");return;}
+    if(!force&&Date.now()-autoAttempt<15000)return;
+    warmPending=true;autoAttempt=Date.now();
+    try{
+      if(mode==="kokoro"){
+        const cached=await cachedKokoro();
+        if(!force&&!cached&&!canAutoDownload()){backgroundText("Aguardando conexão rápida ou preparo manual.");return;}
+        if(active||getPrefs().engine!=="kokoro"||document.hidden)return;
+        if(force||canWarmSession()){
+          backgroundText("Preparando voz em segundo plano…");
+          await loadEngine("wasm","kokoro",!force);if(!active){backgroundText("Voz pronta para ouvir.");scheduleWarmClip();releaseIdle();}
+        }else{
+          backgroundText("Baixando arquivos em segundo plano…");
+          const prepared=await prefetchKokoro();if(!active){backgroundText(prepared?.cached?"Arquivos prontos. A voz inicia ao ouvir.":"Preparo indisponível. Tente ao ouvir.");releaseIdle();}
+        }
+      }else if(!engine&&usedVoice()&&!connection?.saveData&&!(memory&&memory<=2)&&await cachedVoice(preferredProvider())){
+        await loadEngine(preferredProvider(),"tiny",true);if(!active)releaseIdle();
+      }
+    }catch{if(mode==="kokoro"&&!active)backgroundText("Não foi possível preparar em segundo plano. Tente ao ouvir.");}
+    finally{warmPending=false;}
+  }
+  function scheduleWarm(delay=900){
+    if(document.hidden)return;
+    setTimeout(()=>{
+      const run=()=>void maybeWarm();
+      if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:2000});else run();
+    },delay);
+  }
+  const decodedMusic=new Map();
+  const setText=(id,text)=>{const el=byId(id);if(el&&el.textContent!==text)el.textContent=text;};
+  const ids={dev:{play:"devAudioPlay",stop:"devAudioStop",progress:"devAudioProgress",status:"devAudioStatus",label:"devocional"},prayer:{play:"prayerAudioPlay",stop:"prayerAudioStop",progress:"prayerAudioProgress",status:"prayerAudioStatus",label:"oração"},preview:{play:"testVoice",status:"audioPreviewStatus",label:"voz"}};
+  function ui(kind,state,message,progress){
+    const i=ids[kind];if(!i)return;
+    const b=byId(i.play);const stop=byId(i.stop),bar=byId(i.progress);
+    if(b){
+      const playing=state==="playing"||state==="buffering",busy=state==="loading",paused=state==="paused";
+      if(kind==="preview")b.textContent=playing?"Pausar voz":busy?"Cancelar prévia":paused?"Continuar voz":"Ouvir voz";
+      else{
+        b.querySelector(".audio-icon").textContent=playing?"❚❚":busy?"…":"▶";
+        b.setAttribute("aria-label",(playing?"Pausar ":busy?"Cancelar preparação: ":paused?"Continuar ":"Reproduzir ")+i.label);
+        b.setAttribute("aria-pressed",String(playing));
+      }
+      b.dataset.state=state;
+    }
+    if(stop)stop.disabled=!(["playing","loading","buffering","paused"].includes(state));
+    if(bar&&Number.isFinite(progress))bar.value=Math.min(1,Math.max(0,progress));
+    if(message!==undefined)setText(i.status,message);
+    if(kind==="dev"){
+      const t=byId("listenDevotional");if(t)t.setAttribute("aria-pressed",String(state==="playing"||state==="loading"||state==="buffering"));
+    }
+  }
+  function unlock(){
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)throw new Error("Web Audio não disponível");
+    if(!context||context.state==="closed")context=new AudioCtx();
+    // Called synchronously by a click before downloads or inference.
+    if(context.state!=="running")return context.resume();
+    return Promise.resolve();
+  }
+  function instantStop(node){try{node?.stop();}catch{}try{node?.disconnect();}catch{}}
+  function haltMusicPreview(message=""){
+    if(!musicPreview)return;let old=musicPreview;musicPreview=null;instantStop(old.source);try{old.gain?.disconnect();}catch{}
+    byId("testMusic").textContent="Ouvir trilha";if(message)setText("audioPreviewStatus",message);
+  }
+  function terminateEngine(error){
+    clearTimeout(timer);timer=null;clearTimeout(idleTimer);idleTimer=null;clearTimeout(warmTimer);
+    if(rejectReady)rejectReady(error);resolveReady=null;rejectReady=null;
+    resolvePrefetch?.({cached:false});resolvePrefetch=null;prefetchPromise=null;
+    engine?.terminate();engine=null;engineMode=null;ready=null;
+  }
+  function ensureEngine(mode){
+    if(engine&&engineMode===mode)return;
+    if(engine)terminateEngine(new Error("Motor alterado"));
+    engineMode=mode;
+    engine=new Worker(mode==="kokoro"?"/voice/kokoro-worker.js?v=29":"/voice/worker.js?v=27",{type:"module",name:"agape-"+mode});
+    engine.onmessage=({data:m})=>{
+      const s=active;
+      if(m.type==="status"){
+        const pct=Number.isFinite(m.progress)?" · "+Math.round(m.progress*100)+"%":"";
+        if(s&&!s.started&&!s.done)ui(s.kind,s.paused?"paused":"loading",m.text+pct,0);
+        if(mode==="kokoro")backgroundText(m.text+pct);
+        return;
+      }
+      if(m.type==="prefetched"){resolvePrefetch?.(m);resolvePrefetch=null;if(mode==="kokoro"&&!s)backgroundText(m.cached?"Arquivos prontos. A voz inicia ao ouvir.":"Preparo indisponível. Tente ao ouvir.");return;}
+      if(m.type==="ready"){
+        clearTimeout(timer);timer=null;resolveReady?.(m);resolveReady=null;rejectReady=null;
+        if(mode==="kokoro")backgroundText("Voz pronta para ouvir.");
+        if(!active){releaseIdle();scheduleWarmClip();}
+        return;
+      }
+      if(m.type==="error"&&m.id==null){const e=new Error(m.message||"Falha no modelo");terminateEngine(e);if(s)fail(s,e);else if(mode==="kokoro")backgroundText("Não foi possível preparar a voz.");return;}
+      if(!s||m.id!==s.id)return;
+      if(m.type==="sentence"){
+        if(!m.audio?.length)return;
+        s.queue.push({samples:m.audio,sampleRate:m.sampleRate,index:m.index,total:m.total,provider:m.provider,prewarmed:m.prewarmed});
+        if(!s.paused)playNext(s);
+      }else if(m.type==="done"){s.done=true;if(!s.paused)playNext(s);}
+      else if(m.type==="error")fail(s,new Error(m.message||"Falha de síntese"));
+    };
+    engine.onerror=e=>{const err=new Error(e?.message||"Não foi possível iniciar o motor de voz");terminateEngine(err);if(active)fail(active,err);else if(mode==="kokoro")backgroundText("Não foi possível preparar a voz.");};
+    engine.onmessageerror=()=>{if(active)fail(active,new Error("Não foi possível receber o áudio."));};
+  }
+  function prefetchKokoro(){
+    ensureEngine("kokoro");if(prefetchPromise)return prefetchPromise;
+    prefetchPromise=new Promise(resolve=>resolvePrefetch=resolve);
+    engine.postMessage({type:"prefetch",voice:getPrefs().voice==="male"?1:0});
+    return prefetchPromise;
+  }
+  function loadEngine(provider=preferredProvider(),mode=getPrefs().engine,background=false){
+    clearTimeout(idleTimer);idleTimer=null;
+    if(engine&&engineMode===mode&&ready){if(!background)engine.postMessage({type:"priority"});return ready;}
+    try{ensureEngine(mode);}catch(e){terminateEngine(e);return Promise.reject(e);}
+    ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
+    ready.catch(()=>{});
+    engine.postMessage({type:"load",provider,background,voice:getPrefs().voice==="male"?1:0});
+    timer=setTimeout(()=>{const e=new Error("Tempo de carregamento excedido");terminateEngine(e);if(active)fail(active,e);},mode==="kokoro"?240000:150000);
+    return ready;
+  }
+  function stopActive(message="Pronto para ouvir",completed=false,abortLoading=false){
+    const s=active;if(!s)return;active=null;
+    clearInterval(s.tick);clearTimeout(s.nativeTimer);if(s.native){s.nativeToken++;try{speechSynthesis.cancel();}catch{}}if(engine)engine.postMessage({type:"cancel",id:s.id});for(const item of s.scheduled)instantStop(item.source);s.scheduled.length=0;instantStop(s.musicSource);
+    try{s.musicGain?.disconnect();s.musicFilter?.disconnect();s.voiceBus?.disconnect();}catch{}
+    s.queue.length=0;
+    ui(s.kind,completed?"finished":"idle",message,completed?1:0);
+    if(abortLoading&&!s.started&&resolveReady&&engine)terminateEngine(new Error("Preparação cancelada"));else releaseIdle();
+  }
+  function fail(s,error){
+    if(active!==s)return;
+    console.warn("Ágape áudio:",error?.message||error);
+    stopActive(error?.publicMessage||"Não foi possível preparar o áudio. Tente novamente.");
+  }
+  async function getMusic(key){
+    if(!tracks[key]?.file)return null;
+    if(!decodedMusic.has(key)){
+      const result=(async()=>{
+        const response=await fetch("/prayer/"+tracks[key].file);if(!response.ok)throw new Error("Trilha indisponível");
+        return await context.decodeAudioData(await response.arrayBuffer());
+      })();
+      decodedMusic.set(key,result);result.catch(()=>decodedMusic.delete(key));
+    }
+    return decodedMusic.get(key);
+  }
+  function startPrayerMusic(s){
+    if(s.kind!=="prayer"||s.musicSource||s.musicKey==="none"||s.musicFailed||!s.musicBuffer||!s.started||s.paused||active!==s)return;
+    const source=context.createBufferSource(),gain=context.createGain(),filter=context.createBiquadFilter();
+    filter.type="lowpass";filter.frequency.value=3400;filter.Q.value=.5;
+    source.buffer=s.musicBuffer;source.loop=true;gain.gain.setValueAtTime(0,context.currentTime);
+    gain.gain.linearRampToValueAtTime(.23,context.currentTime+1.2);source.connect(filter).connect(gain).connect(context.destination);
+    s.musicSource=source;s.musicGain=gain;s.musicFilter=filter;source.start();
+  }
+  function spokenRef(text){return text.replace(/(\d+)\s*:\s*(\d+)\s*[-–]\s*(\d+)/g,"capítulo $1, versículos $2 a $3").replace(/(\d+)\s*:\s*(\d+)/g,"capítulo $1, versículo $2");}
+  function content(kind){
+    if(kind==="preview")return "A paz esteja com você. Que a Palavra de Deus ilumine seu coração e guie cada passo da sua caminhada.";
+    const prayer=byId("prayerSection")?.querySelector("[data-reading-prayer]")?.textContent?.trim().replace(/^\s*(?:\*\*)?oraç[aã]o(?:\*\*)?\s*[:—–-]\s*/i,"")||"";
+    if(kind==="prayer")return prayer;
+    const d=window.AGAPE?.current;if(!d)return "";
+    const reflection=Array.from(document.querySelectorAll("#devText p")).map(p=>p.dataset.readingPrayer?"Oração. "+prayer:p.textContent.trim());
+    const verse=window.AGAPE.base||byId("verseText")?.textContent||"";
+    const scripture=Array.from(document.querySelectorAll("#passageText p")).map(p=>p.textContent.trim());
+    const extras=Array.from(document.querySelectorAll("#extraStudy .extra-passage")).map(x=>Array.from(x.querySelectorAll(":scope > p")).map(p=>p.textContent.trim()).join(" ")).filter(Boolean);
+    return [d.title,"Versículo base. "+spokenRef(window.AGAPE.baseRef)+".",verse,"Reflexão.",...reflection,"Estudo bíblico. "+spokenRef(d.study)+".",...scripture,"Contexto da passagem.",d.context,...extras].filter(Boolean).map(x=>/[.!?…]$/.test(x)?x:x+".").join(" ");
+  }
+  function updateProgress(s){
+    if(active!==s||!s.scheduled.length||s.paused)return;
+    const now=context.currentTime,slot=s.scheduled.find(item=>now>=item.at&&now<item.end)||s.scheduled[0],chunk=slot.chunk;
+    const elapsed=Math.max(0,now-slot.at),frac=Math.min(1,elapsed/slot.source.buffer.duration);
+    const progress=(chunk.index+frac*.96)/Math.max(1,chunk.total);
+    s.progress=Math.max(s.progress,Math.min(.99,progress));
+    const bar=byId(ids[s.kind].progress);if(bar)bar.value=s.progress;
+  }
+  function playNext(s){
+    if(active!==s||s.paused||!s.unlocked)return;
+    try{
+      // Schedule the next buffer against the audio clock before the current one ends, avoiding JS callback gaps.
+      while(s.queue.length&&s.scheduled.length<2){
+        const chunk=s.queue.shift(),buffer=context.createBuffer(1,chunk.samples.length,chunk.sampleRate);
+        buffer.copyToChannel(chunk.samples,0);
+        const source=context.createBufferSource();source.buffer=buffer;source.connect(s.voiceBus||context.destination);
+        const prev=s.scheduled.at(-1),now=context.currentTime;
+        const at=prev&&prev.end>now?prev.end:now+.006;
+        const slot={source,chunk,at,end:at+buffer.duration};
+        s.scheduled.push(slot);
+        source.onended=()=>{
+          if(active!==s)return;
+          const i=s.scheduled.indexOf(slot);if(i<0)return;
+          s.scheduled.splice(i,1);source.disconnect();
+          if(engine)engine.postMessage({type:"credit",id:s.id});
+          playNext(s);
+        };
+        source.start(at);
+        if(!s.started){
+          s.started=true;markUsed();
+          const control=byId(ids[s.kind].play);
+          if(control){control.dataset.firstAudioMs=String(Math.round(performance.now()-s.requestTime));control.dataset.provider=chunk.provider||"";control.dataset.runtime=s.runtime||"";control.dataset.prewarmed=String(!!chunk.prewarmed);}
+          if(!s.tick)s.tick=setInterval(()=>updateProgress(s),180);
+        }
+        ui(s.kind,"playing",s.kind==="preview"?"Reproduzindo prévia…":"Em reprodução"+(s.musicFailed?" · sem música":""),s.progress);
+        startPrayerMusic(s);
+      }
+      if(!s.scheduled.length&&!s.queue.length){
+        if(s.done){if(s.started)stopActive(s.kind==="preview"?"Prévia concluída.":"Áudio concluído",true);else fail(s,new Error("Nenhum trecho foi sintetizado"));return;}
+        if(s.started)ui(s.kind,"buffering","Preparando próximo trecho…",s.progress);
+      }
+    }catch(e){fail(s,e);}
+  }
+  const nativeSpeech=window.speechSynthesis;
+  function localVoices(){
+    return (nativeSpeech?.getVoices()||[]).filter(v=>v.localService===true&&/^pt[-_]br$/i.test(v.lang))
+      .sort((a,b)=>Number(/premium|enhanced|natural|melhorada|aprimorada/i.test(b.name))-Number(/premium|enhanced|natural|melhorada|aprimorada/i.test(a.name))||Number(b.default)-Number(a.default));
+  }
+  function storedVoice(){try{return localStorage.getItem("agape.voice.local.v1")||"";}catch{return "";}}
+  function updateVoiceChoices(){
+    const mode=getPrefs().engine,select=byId("readerSystemVoice"),voices=localVoices(),previous=select.value||storedVoice();
+    byId("systemVoiceField").hidden=mode!=="device";byId("modelVoiceField").hidden=mode==="device";byId("neuralVoiceField").hidden=mode!=="kokoro";
+    select.replaceChildren(new Option(voices.length?"Automática (melhor disponível)":"Nenhuma voz local encontrada",""));
+    for(const voice of voices)select.append(new Option(voice.name,voice.voiceURI));
+    if(voices.some(v=>v.voiceURI===previous))select.value=previous;
+    setText("systemVoiceStatus",voices.length?"Voz instalada no aparelho, sem download do aplicativo.":"Instale ou ative uma voz PT-BR offline nas configurações de acessibilidade do aparelho, ou escolha outro motor.");
+  }
+  function nativeChunks(text){
+    let chunks;
+    try{chunks=Array.from(new Intl.Segmenter("pt-BR",{granularity:"sentence"}).segment(text),x=>x.segment.trim());}
+    catch{chunks=text.match(/[^.!?…]+[.!?…]*/g)||[text];}
+    // Some Android speech engines stop unexpectedly on very long utterances.
+    return chunks.flatMap(chunk=>{
+      if(chunk.length<=260)return [chunk];
+      const parts=[];let part="";
+      for(const word of chunk.split(/s+/)){if(part&&part.length+word.length>240){parts.push(part);part=word;}else part+=(part?" ":"")+word;}
+      if(part)parts.push(part);return parts;
+    }).filter(Boolean);
+  }
+  function playNative(s){
+    if(active!==s||s.paused)return;
+    if(s.nativeIndex>=s.nativeChunks.length){stopActive(s.kind==="preview"?"Prévia concluída.":"Áudio concluído",true);return;}
+    const token=++s.nativeToken,chunk=s.nativeChunks[s.nativeIndex],utterance=new SpeechSynthesisUtterance(chunk);
+    s.utterance=utterance;utterance.lang="pt-BR";utterance.voice=s.nativeVoice;
+    utterance.pitch=1;utterance.rate=s.kind==="prayer"?.90:.96;utterance.volume=1;
+    const valid=()=>active===s&&!s.paused&&token===s.nativeToken;
+    const mark=()=>{if(!valid())return;clearTimeout(s.nativeTimer);if(!s.started){
+      s.started=true;const control=byId(ids[s.kind].play);if(control){control.dataset.firstAudioMs=String(Math.round(performance.now()-s.requestTime));control.dataset.provider="device";control.dataset.runtime="local";}
+    }ui(s.kind,"playing","Em reprodução",s.progress);startPrayerMusic(s);};
+    utterance.onstart=mark;
+    utterance.onboundary=e=>{if(!valid())return;mark();s.progress=Math.max(s.progress,(s.nativeIndex+Math.min(.95,e.charIndex/Math.max(1,chunk.length)))/s.nativeChunks.length);const bar=byId(ids[s.kind].progress);if(bar)bar.value=s.progress;};
+    utterance.onend=()=>{if(!valid())return;clearTimeout(s.nativeTimer);s.nativeIndex++;s.progress=s.nativeIndex/s.nativeChunks.length;playNative(s);};
+    utterance.onerror=e=>{if(!valid())return;clearTimeout(s.nativeTimer);fail(s,{message:e.error,publicMessage:"Não foi possível usar esta voz local. Experimente outra voz nas configurações."});};
+    s.nativeTimer=setTimeout(()=>{if(valid())fail(s,{message:"Voz local sem resposta",publicMessage:"A voz local não respondeu. Experimente outra voz nas configurações."});},12000);
+    try{nativeSpeech.speak(utterance);}catch(e){fail(s,e);}
+  }
+  function startNative(s,text){
+    const voices=localVoices(),voice=voices.find(v=>v.voiceURI===prefs.systemVoice)||voices[0];
+    if(!voice){fail(s,{message:"Sem voz PT-BR local",publicMessage:"Nenhuma voz PT-BR local disponível. Ative uma voz offline no aparelho ou escolha Kokoro ou Tiny-Voca nas configurações."});return;}
+    s.native=true;s.nativeVoice=voice;s.nativeChunks=nativeChunks(text);s.nativeIndex=0;s.nativeToken=0;
+    // Start speech synchronously inside the click, independent of music loading.
+    playNative(s);
+    if(s.musicKey!=="none"){
+      try{unlock().then(()=>getMusic(s.musicKey)).then(buffer=>{if(active===s){s.musicBuffer=buffer;startPrayerMusic(s);}}).catch(()=>{s.musicFailed=true;});}catch{s.musicFailed=true;}
+    }
+  }
+  function modelVoiceBus(s){
+    const input=context.createBiquadFilter(),soften=context.createBiquadFilter(),limit=context.createDynamicsCompressor();
+    input.type="highpass";input.frequency.value=75;input.Q.value=.5;
+    soften.type="highshelf";soften.frequency.value=3000;soften.gain.value=prefs.engine==="kokoro"?-.75:-3;
+    limit.threshold.value=-16;limit.knee.value=20;limit.ratio.value=2.5;limit.attack.value=.015;limit.release.value=.16;
+    input.connect(soften).connect(limit).connect(context.destination);s.voiceBus=input;
+  }
+  async function start(kind){
+    const text=content(kind).trim();
+    if(!text){ui(kind,"idle","Não há texto disponível para narrar.",0);return;}
+    haltMusicPreview();stopActive();clearTimeout(warmTimer);prefs=getPrefs();
+    const s={id:++serial,kind,queue:[],scheduled:[],done:false,paused:false,started:false,progress:0,requestTime:performance.now(),musicKey:kind==="prayer"?prefs.music:"none",unlocked:false};
+    active=s;clearTimeout(idleTimer);ui(kind,"loading","Preparando voz no aparelho…",0);
+    if(prefs.engine==="device"){startNative(s,text);return;}
+    try{
+      const unlocked=unlock();
+      const modelReady=loadEngine();
+      if(s.musicKey!=="none")getMusic(s.musicKey).then(buffer=>{if(active!==s)return;s.musicBuffer=buffer;startPrayerMusic(s);}).catch(()=>{if(active===s)s.musicFailed=true;});
+      const [,loaded]=await Promise.all([unlocked,modelReady]);if(active!==s)return;s.unlocked=true;s.runtime=loaded.runtime;modelVoiceBus(s);
+      ui(kind,s.paused?"paused":"loading","Preparando primeiro trecho…",0);
+      engine.postMessage({type:"speak",id:s.id,text,voice:prefs.voice==="male"?1:0,speed:kind==="prayer"?.92:1});
+    }catch(e){fail(s,e);}
+  }
+  async function toggle(kind){
+    const s=active;
+    if(!s||s.kind!==kind){void start(kind);return;}
+    // A second click during initial preparation cancels instead of silently running in background.
+    if(!s.started){stopActive("Preparação cancelada",false,true);return;}
+    if(s.native){
+      if(s.paused){s.paused=false;if(s.musicSource)context?.resume().catch(()=>{});playNative(s);}
+      else{s.paused=true;s.nativeToken++;clearTimeout(s.nativeTimer);nativeSpeech.cancel();if(s.musicSource)context?.suspend().catch(()=>{});ui(kind,"paused","Pausado",s.progress);}
+      return;
+    }
+    if(s.paused){
+      try{await unlock();if(active!==s)return;s.paused=false;ui(kind,"playing","Em reprodução",s.progress);startPrayerMusic(s);playNext(s);}
+      catch(e){fail(s,e);}
+    }else{
+      s.paused=true;try{await context.suspend();if(active===s&&s.paused)ui(kind,"paused","Pausado",s.progress);}
+      catch(e){fail(s,e);}
+    }
+  }
+  async function previewTrack(){
+    if(musicPreview){haltMusicPreview("Prévia encerrada.");return;}
+    const key=getPrefs().music;
+    if(key==="none"){setText("audioPreviewStatus","Sem música selecionada.");return;}
+    stopActive();const s={};musicPreview=s;
+    byId("testMusic").textContent="Parar trilha";setText("audioPreviewStatus","Preparando trilha…");
+    try{
+      await unlock();const buffer=await getMusic(key);if(musicPreview!==s)return;
+      const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;gain.gain.value=.23;const filter=context.createBiquadFilter();filter.type="lowpass";filter.frequency.value=3400;filter.Q.value=.5;source.connect(filter).connect(gain).connect(context.destination);s.source=source;s.gain=gain;
+      source.onended=()=>{if(musicPreview===s)haltMusicPreview("Prévia concluída.");};
+      source.start();setText("audioPreviewStatus","Ouvindo "+tracks[key].name+"…");
+    }catch(e){if(musicPreview===s)haltMusicPreview("Não foi possível ouvir a trilha.");}
+  }
+  function configure(){window.AGAPE.switchView("settings");byId("audioPreferences").scrollIntoView({behavior:"smooth",block:"center"});}
+  function bindPrayer(){
+    if(!byId("prayerAudioPlay"))return;
+    byId("prayerAudioPlay").onclick=()=>toggle("prayer");byId("prayerAudioStop").onclick=()=>{if(active?.kind==="prayer")stopActive(active.started?"Pronto para ouvir":"Preparação cancelada",false,true);};
+    byId("prayerAudioSettings").onclick=configure;
+    setText("prayerAudioTrack",tracks[prefs.music].name);
+  }
+  byId("listenDevotional").onclick=()=>{
+    byId("devAudioPanel").hidden=false;byId("listenDevotional").setAttribute("aria-expanded","true");void toggle("dev");
+  };
+  byId("devAudioPlay").onclick=()=>toggle("dev");
+  byId("devAudioStop").onclick=()=>{if(active?.kind==="dev")stopActive(active.started?"Pronto para ouvir":"Preparação cancelada",false,true);};
+  byId("testVoice").onclick=()=>toggle("preview");byId("testMusic").onclick=previewTrack;
+  document.addEventListener("agape:audioPrefs",()=>{
+    const next=getPrefs();if(next.engine!==prefs.engine||next.systemVoice!==prefs.systemVoice||next.voice!==prefs.voice||next.music!==prefs.music){stopActive("Configurações atualizadas");haltMusicPreview("Configurações atualizadas.");}
+    const changedEngine=next.engine!==prefs.engine,changedPreload=next.preload!==prefs.preload,changedVoice=next.voice!==prefs.voice;
+    prefs=next;updateVoiceChoices();prefs=getPrefs();if(engine&&engineMode!==prefs.engine)terminateEngine(new Error("Motor alterado"));
+    if(changedPreload&&prefs.preload==="off"&&!active&&engine&&(resolveReady||resolvePrefetch))terminateEngine(new Error("Preparo automático desativado"));
+    if(changedEngine||changedPreload){autoAttempt=0;if(prefs.engine==="kokoro"&&prefs.preload==="auto")scheduleWarm(450);}
+    if(changedVoice)scheduleWarmClip();
+    setText("prayerAudioTrack",tracks[prefs.music].name);
+  });
+  document.addEventListener("agape:reading",()=>{
+    stopActive();haltMusicPreview();byId("devAudioPanel").hidden=true;byId("listenDevotional").setAttribute("aria-expanded","false");ui("dev","idle","Pronto para ouvir",0);bindPrayer();scheduleWarmClip();scheduleWarm(750);
+  });
+  document.addEventListener("agape:view",()=>{stopActive("Pronto para ouvir",false,true);haltMusicPreview();});
+  window.addEventListener("pagehide",()=>{stopActive();haltMusicPreview();if(engine)terminateEngine(new Error("Página fechada"));});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleWarm(750);});
+  connection?.addEventListener?.("change",()=>{autoAttempt=0;scheduleWarm(750);});
+  document.addEventListener("agape:generationEnd",()=>{scheduleWarmClip();scheduleWarm(750);});
+  // Start after the page is usable, including first visits. No download on a known slow or metered connection.
+  if("IntersectionObserver" in window){
+    const warmObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))scheduleWarm(500);},{rootMargin:"420px"});
+    warmObserver.observe(byId("result"));
+  }
+  if(document.readyState==="complete")scheduleWarm(1200);else window.addEventListener("load",()=>scheduleWarm(1200),{once:true});
+  byId("prepareVoice").onclick=()=>{autoAttempt=0;void maybeWarm(true);};
+  byId("readerSystemVoice").onchange=()=>{try{localStorage.setItem("agape.voice.local.v1",byId("readerSystemVoice").value);}catch{}document.dispatchEvent(new CustomEvent("agape:audioPrefs"));};
+  nativeSpeech?.addEventListener?.("voiceschanged",()=>{updateVoiceChoices();prefs=getPrefs();});
+  updateVoiceChoices();prefs=getPrefs();
+  bindPrayer();
+})();

@@ -5,7 +5,7 @@
   const T=window.THEMES;
   const normalize=(s)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   const tokens=s=>normalize(s).split(" ").filter(Boolean);
-  let translationId="arc1911";
+  let translationId="ntbbr";
   const translationName=()=>window.SELA_BIBLE.labels[translationId];
   const bibleLink=ref=>translationId==="ntbbr"?"https://www.bibliatodo.org/pt/ntb-br/":translationId==="blivre"?"https://ebible.org/details.php?id=porbr2018":"https://www.biblegateway.com/passage/?search="+encodeURIComponent(ref)+"&version=ARC";
   const titleCase=s=>s.charAt(0).toLocaleUpperCase("pt-BR")+s.slice(1);
@@ -286,34 +286,43 @@
     container.replaceChildren(...rows);
   }
   async function loadBible(d){
-    const seq=++bibleSequence,version=translationId,label=translationName();
+    const seq=++bibleSequence,version=translationId,label=translationName(),bible=window.SELA_BIBLE;
+    const source=d.sourceTranslation||undefined;
+    const mappedStudy=bible.mapReference(d.study,version,source),mappedBase=bible.mapReference(d.ref,version,source);
     currentPassage=null;currentBase=null;
+    $("studyRef").textContent=mappedStudy;$("verseRef").textContent=mappedBase;
     $("passageStatus").textContent="Carregando "+label+"…";$("passageText").replaceChildren();$("retryPassage").hidden=true;
     $("verseText").textContent="Carregando versículo…";$("verseTranslation").textContent=label;
-    const bible=window.SELA_BIBLE;
+    const active=()=>seq===bibleSequence;
+    function setBase(text,ref){currentBase=text;$("verseText").textContent="“"+text+"”";$("verseTranslation").textContent=label;$("verseRef").textContent=ref;}
     try{
-      const passage=await bible.request(d.study,version);
-      if(seq!==bibleSequence)return;
+      const passage=await bible.request(d.study,version,source);
+      if(!active())return;
       currentPassage=passage;
       $("passageStatus").textContent=passage.translation+(version==="arc1911"?" · domínio público":version==="ntbbr"?" · BibliaTodo Bible Society":" · CC BY 4.0 BR");
-      showVerses($("passageText"),passage);
-      const base=bible.extractBase(d.study,d.ref,passage);
-      if(base){currentBase=base;$("verseText").textContent="“"+base+"”";$("verseTranslation").textContent=label;}
-      else{
-        try{const exact=await bible.request(d.ref,version);if(seq!==bibleSequence)return;currentBase=exact.verses.map(v=>v.text).join(" ");$("verseText").textContent="“"+currentBase+"”";$("verseTranslation").textContent=label;}catch{}
-      }
+      $("studyRef").textContent=passage.ref;showVerses($("passageText"),passage);
+      const base=bible.extractBase(d.study,d.ref,passage,source);
+      if(base)setBase(base,mappedBase);
     }catch{
-      if(seq!==bibleSequence)return;
-      $("passageStatus").textContent="Texto bíblico indisponível no momento.";
-      $("passageText").append(textEl("p","Consulte a passagem completa pelo link abaixo."));
+      if(!active())return;
+      $("passageStatus").textContent="Passagem indisponível em "+label+".";
+      $("passageText").append(textEl("p","Tente novamente, consulte a fonte ou escolha outra tradução nas configurações."));
       $("retryPassage").hidden=false;
-      try{const exact=await bible.request(d.ref,version);if(seq!==bibleSequence)return;currentBase=exact.verses.map(v=>v.text).join(" ");$("verseText").textContent="“"+currentBase+"”";$("verseTranslation").textContent=label;}catch{}
-    }finally{if(seq===bibleSequence){if(!currentBase){
-      $("verseText").textContent="“"+fallbackText(d)+"”"; $("verseTranslation").textContent=displayedLabel(d)+" (tradução selecionada indisponível)";
-    }document.dispatchEvent(new Event("agape:passage"));}}
+    }
+    if(!currentBase&&active()){
+      try{const exact=await bible.request(d.ref,version,source);if(!active())return;setBase(exact.verses.map(v=>v.text).join(" "),exact.ref);}catch{
+        if(!active())return;
+        $("verseText").textContent="“"+bible.cleanText(fallbackText(d))+"”";
+        $("verseRef").textContent=d.ref;
+        $("verseTranslation").textContent=displayedLabel(d)+" (tradução selecionada indisponível)";
+        $("retryPassage").hidden=false;
+      }
+    }
+    if(active())document.dispatchEvent(new Event("agape:passage"));
   }
   $("retryPassage").onclick=()=>loadBible(current);
-  function extraPassage(ex){
+  function extraPassage(ex,source){
+    const version=translationId,reference=window.SELA_BIBLE.mapReference(ex.ref,version,source);
     const box=document.createElement("div");box.className="extra-passage";
     const actions=document.createElement("div");actions.className="extra-actions";
     const a=textEl("a","Consultar passagem","text-link");a.href=bibleLink(ex.ref);a.target="_blank";a.rel="noopener noreferrer";
@@ -324,17 +333,17 @@
       if(!passageBox.hidden){passageBox.hidden=true;read.textContent="Ler aqui";read.setAttribute("aria-expanded","false");return;}
       passageBox.hidden=false;read.textContent="Recolher";read.setAttribute("aria-expanded","true");
       status.textContent="Carregando "+translationName()+"…";content.replaceChildren();
-      try{const data=await window.SELA_BIBLE.request(ex.ref,translationId);if(!box.isConnected)return;status.textContent=data.translation;showVerses(content,data);}
+      try{const data=await window.SELA_BIBLE.request(ex.ref,version,source);if(!box.isConnected||version!==translationId)return;status.textContent=data.translation;showVerses(content,data);}
       catch{if(box.isConnected)status.textContent="Texto indisponível. Use o link de consulta.";}
     };
     actions.append(read,a);
-    box.append(textEl("strong",ex.ref),textEl("p",ex.context),passageBox,actions);
+    box.append(textEl("strong",reference),textEl("p",cleanProse(ex.context)),passageBox,actions);
     return box;
   }
   function refreshBibleLinks(d){
     $("verseRef").href=bibleLink(d.ref);$("studyLink").href=bibleLink(d.study);
     const extras=Array.isArray(d.extra)?d.extra:d.extra?[d.extra]:[];
-    $("extraStudy").replaceChildren(...extras.map(extraPassage));$("extraStudy").hidden=!extras.length;
+    $("extraStudy").replaceChildren(...extras.map(ex=>extraPassage(ex,d.sourceTranslation)));$("extraStudy").hidden=!extras.length;
     $("siteList").replaceChildren(...[
       {href:"https://www.gutenberg.org/ebooks/62383",title:"Almeida 1911",desc:"Edição integral · Project Gutenberg",mark:"A"},
       {href:"https://www.bibliatodo.org/pt/ntb-br/",title:"NTB-BR",desc:"BibliaTodo Bible Society · edição oficial",mark:"N"},
@@ -347,15 +356,40 @@
     if(!["arc1911","ntbbr","blivre"].includes(value)||value===translationId)return;
     translationId=value;if(current){refreshBibleLinks(current);loadBible(current);}
   }
+  // Separate from the Bible edition text: fix malformed AI prose, including saved readings.
+  const cleanProse=s=>String(s??"").replace(/\s+/g," ").trim()
+    .replace(/^[,;:.!?\s]+/u,"").replace(/\s+([,.;:!?])/g,"$1")
+    .replace(/^([“"‘'«(]*)(\p{Ll})/u,(_,prefix,letter)=>prefix+letter.toLocaleUpperCase("pt-BR"));
+  const normalizeDevotional=d=>({...d,title:cleanProse(d.title),topic:cleanProse(d.topic),context:cleanProse(d.context),
+    paragraphs:d.paragraphs.map(p=>cleanProse(p).replace(/^(Oração:\s*)[,;:.!?\s]+/iu,"$1")).map(p=>p.replace(/^(Oração:\s*)(\p{Ll})/u,(_,prefix,letter)=>prefix+letter.toLocaleUpperCase("pt-BR"))),
+    extra:Array.isArray(d.extra)?d.extra.map(x=>({...x,context:cleanProse(x.context)})):d.extra?{...d.extra,context:cleanProse(d.extra.context)}:[]});
+  const thematicPrayers={
+    "fe":"Senhor, quando eu quiser controlar todos os resultados, ensina-me a confiar em Ti. Que a minha fé não se limite às palavras, mas se revele na honestidade, na coragem e no amor com que dou o próximo passo. Dá-me serenidade para aceitar o que não posso mudar e sabedoria para agir no que depende de mim. Amém.",
+    "jesus":"Jesus, manso e humilde de coração, acolhe meu cansaço e ensina-me a caminhar contigo. Liberta-me da necessidade de provar meu valor a cada instante. Que eu aprenda de Ti a servir sem orgulho, a descansar sem culpa e a tratar os outros com misericórdia. Amém.",
+    "maria":"Senhor, assim como Maria ouviu a Tua Palavra com humildade e coragem, abre meu coração para acolher a Tua vontade. Que eu não fuja do bem por medo do desconhecido. Ensina-me a dizer sim à verdade, à justiça e ao serviço, mesmo nas pequenas escolhas. Amém.",
+    "oracao":"Pai, ajuda-me a fazer silêncio diante de Ti, sem esconder minhas dúvidas ou apressar as respostas. Ensina-me a escutar a Tua Palavra, a reconhecer minhas faltas e a levar contigo as necessidades dos outros. Que a oração transforme meu modo de viver. Amém.",
+    "esperanca":"Deus da esperança, sustenta-me nos dias em que não percebo caminhos de saída. Que eu não confunda a demora com abandono. Dá-me perseverança, pessoas com quem dividir os pesos e olhos atentos às possibilidades de fazer o bem hoje. Amém.",
+    "gratidao":"Pai, obrigado pelos dons que tantas vezes deixo passar despercebidos. Ensina-me a agradecer sem ignorar a dor de quem sofre. Que a gratidão me livre da comparação e me torne mais generoso com o tempo, o cuidado e os recursos que recebi. Amém."
+  };
+  const prayerMatch=s=>/^\s*(?:\*\*)?oraç[aã]o(?:\*\*)?\s*[:—–-]\s*/i.test(s);
+  const defaultPrayer=d=>thematicPrayers[normalize(d.theme||d.topic)]||"Senhor Deus, ilumina minha consciência com a Tua Palavra e ensina-me a reconhecer o que precisa mudar em mim. Que eu não procure apenas respostas confortáveis, mas tenha coragem de viver a verdade com amor. Concede-me discernimento para dar um passo concreto de fidelidade hoje, paciência com minhas limitações e um coração disponível para servir. Amém.";
+  function prayerSection(text){
+    const node=$("prayerTemplate").content.firstElementChild.cloneNode(true);
+    const prayer=textEl("p",cleanProse(text));prayer.dataset.readingPrayer="true";
+    node.querySelector(".prayer-text").append(prayer);return node;
+  }
   function render(d,first=false){
-    current=d;
+    d=normalizeDevotional(d);current=d;
     $("generationSource").textContent=d.source==="ai"?"Devocional contextual"+(d.provider==="gemini"?" · Gemini":""):d.fallback?"Reflexão geral":"Reflexão temática";
     $("topicTag").textContent=d.topic;
     $("devTitle").textContent=d.title;
     $("verseText").textContent="“"+d.verse+"”";
     $("verseRef").textContent=d.ref;$("verseRef").href=bibleLink(d.ref);
-    $("devText").replaceChildren(...d.paragraphs.map((p,i)=>textEl("p",p,i===d.paragraphs.length-1?"practice":"")));
-    $("studyRef").textContent=d.study;$("studyText").textContent=d.context;$("studyLink").href=bibleLink(d.study);
+    let hasPrayer=false;
+    const paragraphs=d.paragraphs.map((p,i)=>{if(!hasPrayer&&prayerMatch(p)){hasPrayer=true;return prayerSection(p);}return textEl("p",cleanProse(p),i===d.paragraphs.length-1?"practice":"");});
+    if(!hasPrayer)paragraphs.push(prayerSection(defaultPrayer(d)));
+    $("devText").replaceChildren(...paragraphs);
+    $("studyRef").textContent=d.study;$("studyText").textContent=cleanProse(d.context);$("studyLink").href=bibleLink(d.study);
     const extras=Array.isArray(d.extra)?d.extra:d.extra?[d.extra]:[];
     refreshBibleLinks(d);
     loadBible(d);
@@ -395,16 +429,16 @@
       actions.append(open,del);card.append(textEl("span",d.topic,"tag"),textEl("h2",d.title),textEl("p",d.ref+(date?" · "+date:"")));if(getNote(d.id))card.append(textEl("p","Anotação: "+getNote(d.id),"saved-note"));card.append(actions);list.append(card);
     }
   }
-  let aiReady=false,personalReady=false,freeProviderMode=false,generationSequence=0,generationAbort=null,pendingLocalJob=null;
+  let generationSequence=0,generationAbort=null,pendingLocalJob=null,generationTimer=null;
   const isPublicTheme=topic=>T.some(t=>normalize(t.t)===normalize(topic.trim()));
   const updateConsent=()=>{$("contextMemoryLabel").hidden=!$("topic").value.trim()||isPublicTheme($("topic").value);};
-  async function checkAI(){try{const r=await fetch("/api/devotional",{headers:{Accept:"application/json"}}),data=await r.json();aiReady=data.status==="configured";personalReady=data.personalConfigured===true;freeProviderMode=data.costMode==="free-only";}catch{aiReady=false;personalReady=false;}}
-  const ready=checkAI();
+  function resetGenerationUI(){clearInterval(generationTimer);generationTimer=null;$("generationWait").hidden=true;$("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";}
+  $("cancelGeneration").onclick=()=>{cancelGeneration();notify("Geração cancelada.");};
   function cancelGeneration(){
     generationSequence++;
     generationAbort?.abort();generationAbort=null;
     if(pendingLocalJob){const id=pendingLocalJob;pendingLocalJob=null;fetch("/api/devotional/poll",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({jobId:id,action:"cancel"}),keepalive:true}).catch(()=>{});}
-    $("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";
+    resetGenerationUI();
   }
   async function submit(topic,options={}){
     if(!options.journey){activeDay=null;$("journeyReadBanner").hidden=true;}
@@ -413,10 +447,12 @@
     if(clean.length>4000){$("inputError").textContent="Digite até 4.000 caracteres.";$("inputError").hidden=false;return;}
     $("inputError").hidden=true;$("topic").value=clean;updateConsent();cancelGeneration();
     const seq=generationSequence;
-    await ready;await checkAI();if(seq!==generationSequence)return;
+    if(seq!==generationSequence)return;
     let devotional=null;
-    if(accountMode==="online"&&aiReady&&(publicTheme||personalReady)){
-      $("generateButton").disabled=true;$("generateButton").textContent="Compreendendo seu relato…";
+    if(accountMode==="online"){
+      $("generateButton").disabled=true;$("generateButton").textContent="Criando devocional…";
+      $("generationWait").hidden=false;const startTime=performance.now();
+      const updateWait=()=>{$("generationElapsed").textContent="Geração em andamento · "+Math.floor((performance.now()-startTime)/1000)+" s";};updateWait();generationTimer=setInterval(updateWait,1000);
       generationAbort=new AbortController();
       try{
         const res=await fetch("/api/devotional",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({topic:clean,consent:true,memory:!publicTheme&&$("contextMemory").checked}),signal:generationAbort.signal});
@@ -427,7 +463,7 @@
           const signal=generationAbort.signal;
           while(data.status==="queued"&&!signal.aborted&&seq===generationSequence){
             $("generateButton").textContent=data.stage==="plan"?"Encontrando passagens…":"Preparando sua reflexão…";
-            await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{signal.removeEventListener("abort",onAbort);resolve();},3000);const onAbort=()=>{clearTimeout(timer);reject(new DOMException("Aborted","AbortError"));};signal.addEventListener("abort",onAbort,{once:true});});
+            await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{signal.removeEventListener("abort",onAbort);resolve();},1000);const onAbort=()=>{clearTimeout(timer);reject(new DOMException("Aborted","AbortError"));};signal.addEventListener("abort",onAbort,{once:true});});
             if(signal.aborted||seq!==generationSequence)return;
             const poll=await fetch("/api/devotional/poll",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({jobId}),signal});
             data=await poll.json();
@@ -439,18 +475,18 @@
         if(data.status==="ok"&&g&&typeof g.title==="string"&&typeof g.topic==="string"&&Array.isArray(g.paragraphs)&&typeof g.ref==="string"&&typeof g.study==="string"){
           devotional={...g,id:options.id||crypto.randomUUID(),extra:Array.isArray(g.extra)?g.extra:[],created:new Date().toISOString()};
         }else{
-          const hints={quota:"Limite ou saldo da API atingido.",authentication:"A chave da API não foi aceita.",model_access:"Modelo indisponível para o projeto.",permission:"A API precisa de permissão.",rate_limit:"Limite de solicitações atingido.",daily_limit:"Limite diário de gerações atingido.",timeout:"A solicitação demorou demais.",storage:"Não foi possível acessar a conta.",repeated:"A reflexão ficou semelhante às anteriores. Tente novamente.",private_provider_required:"A geração pessoal ainda precisa de um provedor autorizado.",free_provider_required:"O motor de IA gratuito ainda não está disponível.",free_quota:"A franquia diária gratuita da IA foi atingida. Tente novamente amanhã.",no_context:"Não encontrei uma passagem adequada ao relato. Acrescente algum contexto.",local_busy:"O motor local está ocupado. Aguarde alguns minutos.",local_service:"O motor local não conseguiu concluir. Verifique se o computador está ligado.",job_not_found:"A geração local expirou. Tente novamente."};
+          const hints={quota:"Limite ou saldo da API atingido.",authentication:"A chave da API não foi aceita.",model_access:"Modelo indisponível para o projeto.",permission:"A API precisa de permissão.",rate_limit:"Limite de solicitações atingido.",daily_limit:"Limite diário de gerações atingido.",timeout:"A solicitação demorou demais.",storage:"Não foi possível acessar a conta.",repeated:"A reflexão ficou semelhante às anteriores. Tente novamente.",editorial_quality:"A reflexão não atingiu o padrão de qualidade. Tente novamente.",private_provider_required:"A geração pessoal ainda precisa de um provedor autorizado.",free_provider_required:"O motor de IA gratuito ainda não está disponível.",free_quota:"A franquia diária gratuita da IA foi atingida. Tente novamente amanhã.",no_context:"Não encontrei uma passagem adequada ao relato. Acrescente algum contexto.",local_busy:"O motor local está ocupado. Aguarde alguns minutos.",local_service:"O motor local não conseguiu concluir. Verifique se o computador está ligado.",job_not_found:"A geração local expirou. Tente novamente."};
           const msg=data.status==="sign_in_required"?"Entre na sua conta para usar a IA.":hints[data.reason]||"Geração contextual indisponível neste momento.";
           $("inputError").textContent=msg;$("inputError").hidden=false;return;
         }
       }catch(err){if(seq!==generationSequence)return;$("inputError").textContent="Não foi possível gerar sua reflexão. Tente novamente."; $("inputError").hidden=false;return;}
-      finally{if(seq===generationSequence){$("generateButton").disabled=false;$("generateButton").textContent="Gerar devocional";generationAbort=null;}}
+      finally{if(seq===generationSequence){resetGenerationUI();generationAbort=null;document.dispatchEvent(new CustomEvent("agape:generationEnd"));}}
       if(seq!==generationSequence)return;
     }else if(publicTheme||options.journey&&accountMode!=="online"){
       devotional=generate(clean);devotional.id=options.id||crypto.randomUUID();
       notify("Reflexão temática do catálogo, sem IA.");
     }else{
-      $("inputError").textContent=accountMode!=="online"?"Entre na sua conta para gerar um devocional a partir do seu relato." :freeProviderMode?"O motor gratuito de geração pessoal está indisponível. Tente novamente mais tarde.":"A geração contextual precisa de um provedor de IA autorizado para relatos pessoais.";
+      $("inputError").textContent="Entre na sua conta para gerar um devocional a partir do seu relato.";
       $("inputError").hidden=false;
       if(accountMode!=="online")openAccount();
       return;
@@ -516,7 +552,7 @@
     $("authPassword").value="";$("authPassword").type="password";$("showPassword").textContent="Mostrar";$("showPassword").setAttribute("aria-pressed","false");
     $("showPassword").setAttribute("aria-label","Mostrar senha");
     $("authPassword").autocomplete=signup?"new-password":"current-password";
-    $("authPassword").minLength=signup?15:1;
+    $("authPassword").minLength=signup?6:1;
     $("passwordHint").hidden=!signup;$("authBetaNote").hidden=!signup;
     $("authSubmitText").textContent=signup?"Criar conta":"Entrar";
     $("authAlternateText").textContent=signup?"Já tem uma conta?":"Ainda não tem conta?";
@@ -547,13 +583,13 @@
   $("authForm").onsubmit=async e=>{
     e.preventDefault();if(authBusy)return;showAuthError("");
     const email=$("authEmail").value.trim(),password=$("authPassword").value,mode=authMode;
-    if(mode==="signup"&&password.length<15){showAuthError("Escolha uma senha com pelo menos 15 caracteres.");return;}
+    if(mode==="signup"&&password.length<6){showAuthError("Escolha uma senha com pelo menos 6 caracteres.");return;}
     setAuthBusy(true);$("authSubmitText").textContent=mode==="signup"?"Criando conta…":"Entrando…";
     try{
       const result=await authRequest(mode,{email,password});
       $("authPassword").value="";
       if(!result.ok){
-        const messages={invalid_credentials:"E-mail ou senha incorretos.",account_unavailable:"Não foi possível criar a conta. Se já se cadastrou, tente entrar.",weak_password:"Escolha uma senha com pelo menos 15 caracteres.",rate_limit:"Muitas tentativas. Aguarde alguns minutos para tentar novamente.",unavailable:"Não foi possível acessar sua conta agora. Tente novamente.",invalid:"Confira o e-mail e a senha."};
+        const messages={invalid_credentials:"E-mail ou senha incorretos.",account_unavailable:"Não foi possível criar a conta. Se já se cadastrou, tente entrar.",weak_password:"Escolha uma senha com pelo menos 6 caracteres.",rate_limit:"Muitas tentativas. Aguarde alguns minutos para tentar novamente.",unavailable:"Não foi possível acessar sua conta agora. Tente novamente.",invalid:"Confira o e-mail e a senha."};
         showAuthError(messages[result.data.status]||"Não foi possível continuar.");return;
       }
       if(!await loadAccount()||accountMode!=="online"){showAuthError("A sessão foi criada, mas seus dados não carregaram. Recarregue a página para continuar.");return;}
@@ -679,9 +715,9 @@
   $("saveBtn").onclick=async()=>{const exists=saved.some(x=>x.id===current.id);if(await persist(exists?saved.filter(x=>x.id!==current.id):[{...current,created:new Date().toISOString()},...saved]))notify(exists?"Removido dos salvos.":"Devocional salvo "+storageDescription()+".");};
   $("copyBtn").onclick=async()=>{
     const d=current;
-    const value=[d.title,"Tema: "+d.topic,"\nVersículo base: "+d.ref,"“"+displayedText(d)+"” ("+displayedLabel(d)+")",...d.paragraphs,"\nEstudo bíblico: "+d.study,...(currentPassage?[currentPassage.translation,...currentPassage.verses.map(v=>v.verse+" "+v.text)]:[]),d.context,bibleLink(d.study),...(Array.isArray(d.extra)?d.extra:d.extra?[d.extra]:[]).flatMap(ex=>[ex.ref,ex.context,bibleLink(ex.ref)]),"\nVídeos relacionados:",...currentVideoResults.map(v=>decodeTitle(v.title)+" — "+videoURL(v)),...(displayedLabel(d).includes("BLIVRE")||currentPassage?.version==="blivre"?["Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles. Fonte: https://ebible.org/details.php?id=porbr2018 · CC BY 4.0 BR: https://creativecommons.org/licenses/by/4.0/br/"]:[]),"\nReferências: https://www.bibliaonline.com.br/ | https://bibleproject.com/pt/"].join("\n\n");
+    const value=[d.title,"Tema: "+d.topic,"\nVersículo base: "+$("verseRef").textContent,"“"+displayedText(d)+"” ("+displayedLabel(d)+")",...d.paragraphs,...(d.paragraphs.some(prayerMatch)?[]:["Oração: "+defaultPrayer(d)]),"\nEstudo bíblico: "+(currentPassage?.ref||d.study),...(currentPassage?[currentPassage.translation,...currentPassage.verses.map(v=>v.verse+" "+v.text)]:[]),d.context,bibleLink(d.study),...(Array.isArray(d.extra)?d.extra:d.extra?[d.extra]:[]).flatMap(ex=>[ex.ref,ex.context,bibleLink(ex.ref)]),"\nVídeos relacionados:",...currentVideoResults.map(v=>decodeTitle(v.title)+" — "+videoURL(v)),...(displayedLabel(d).includes("BLIVRE")||currentPassage?.version==="blivre"?["Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles. Fonte: https://ebible.org/details.php?id=porbr2018 · CC BY 4.0 BR: https://creativecommons.org/licenses/by/4.0/br/"]:[]),"\nReferências: https://www.bibliaonline.com.br/ | https://bibleproject.com/pt/"].join("\n\n");
     try{await navigator.clipboard.writeText(value);notify("Devocional copiado.");}catch{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();let ok=false;try{ok=document.execCommand("copy");}catch{}area.remove();notify(ok?"Devocional copiado.":"Seu navegador não permitiu copiar.");}
   };
-  window.AGAPE={get current(){return current},get base(){return displayedText(current)},get translation(){return displayedLabel(current)},setTranslation,get online(){return accountMode==="online"},get loaded(){return accountLoaded},get email(){return accountName},get fontIndex(){return fontIndex},setFont(index){if(Number.isInteger(index)&&index>=0&&index<fontScales.length){fontIndex=index;updateFont();}},openAccount,loadAccount,switchView,notify,generateTopic(topic){switchView("create");return submit(topic);},openDevotional(d){switchView("create");$("topic").value=d.topic;render(d);$("result").scrollIntoView({behavior:"smooth",block:"start"});}};
+  window.AGAPE={get current(){return current},get base(){return displayedText(current)},get translation(){return displayedLabel(current)},get baseRef(){return $("verseRef").textContent},setTranslation,get online(){return accountMode==="online"},get loaded(){return accountLoaded},get email(){return accountName},get fontIndex(){return fontIndex},setFont(index){if(Number.isInteger(index)&&index>=0&&index<fontScales.length){fontIndex=index;updateFont();}},openAccount,loadAccount,switchView,notify,generateTopic(topic){switchView("create");return submit(topic);},openDevotional(d){switchView("create");$("topic").value=d.topic;render(d);$("result").scrollIntoView({behavior:"smooth",block:"start"});}};
   render(current,true);updateAccountUI();loadAccount();
 })();

@@ -9,18 +9,20 @@
 <title>Ágape Journey — Devocionais</title>
 <script>(function(){try{var m=localStorage.getItem("sela.theme");if(m!=="light"&&m!=="dark"&&m!=="seasonal")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=m;}catch(e){}})()</script>
 <link rel="icon" type="image/svg+xml" href="/agape-icon.svg" />
-<link rel="stylesheet" href="/styles.css" />
+<link rel="stylesheet" href="/styles.css?v=29" />
 <link rel="stylesheet" href="/experience.css" />
 <link rel="stylesheet" href="/interaction.css" />
+<link rel="stylesheet" href="/narration.css" />
 <script defer src="/themes.js"></script>
 <script defer src="/videos.js"></script>
 <script defer src="/bible-local.js"></script>
 <script defer src="/bible.js"></script>
 <script defer src="/journey.js"></script>
 <script defer src="/christian-calendar.js"></script>
-<script defer src="/app.js"></script>
-<script defer src="/experience.js"></script>
+<script defer src="/app.js?v=29"></script>
+<script defer src="/experience.js?v=29"></script>
 <script defer src="/interaction.js"></script>
+<script defer src="/narration.js?v=29"></script>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -68,8 +70,8 @@
             <span class="search-icon" aria-hidden="true"></span>
             <textarea id="topic" name="topic" rows="4" placeholder="Ex.: Estou passando por uma situação no trabalho e não sei como lidar com ela..." maxlength="4000" autocomplete="off" required></textarea>
             <button class="primary" id="generateButton" type="submit">Gerar devocional</button>
+            <div id="generationWait" class="generation-wait" hidden><span id="generationElapsed" role="status"></span><button type="button" class="action" id="cancelGeneration">Cancelar</button></div>
           </div>
-          <p class="small-note">Ao gerar, seu relato será processado pelo provedor de IA autorizado (Cloudflare Workers AI ou motor privado) para compor uma reflexão inédita e contextual. O devocional será registrado no seu histórico. Não inclua nomes, contatos ou outras informações que identifiquem pessoas.</p>
           <label class="context-consent" id="contextMemoryLabel" hidden><input id="contextMemory" type="checkbox"> Considerar minhas reflexões recentes como contexto adicional (opcional).</label>
           <p id="inputError" role="alert" class="error" hidden></p>
         </form>
@@ -86,10 +88,14 @@
           <h2>Leitura</h2>
           <div class="toolbar">
             <div class="size-control" aria-label="Tamanho do texto"><button id="fontDown" class="size-btn" aria-label="Diminuir tamanho do texto">A−</button><span id="fontValue" aria-live="polite">100%</span><button id="fontUp" class="size-btn" aria-label="Aumentar tamanho do texto">A+</button></div>
-            <button class="action" id="readerSettings" type="button" aria-label="Personalizar leitor"><span>Aa</span></button><button class="action" id="shareBtn" type="button" aria-label="Compartilhar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Compartilhar</span></button><button class="action" id="copyBtn" aria-label="Copiar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar</span></button>
+            <button class="action listen-action" id="listenDevotional" type="button" aria-controls="devAudioPanel" aria-expanded="false" aria-label="Ouvir devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14v4a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 2zm18 0v4a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 2z"/></svg><span>Ouvir</span></button><button class="action" id="readerSettings" type="button" aria-label="Personalizar leitor"><span>Aa</span></button><button class="action" id="shareBtn" type="button" aria-label="Compartilhar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Compartilhar</span></button><button class="action" id="copyBtn" aria-label="Copiar devocional"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar</span></button>
             <button class="action" id="saveBtn" aria-label="Salvar devocional" aria-pressed="false"><svg class="ui-icon save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.4c0 4.4-5.5 8-8.8 11-3.3-3-8.8-6.6-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg><span id="saveText">Salvar</span></button>
           </div>
         </div>
+        <section id="devAudioPanel" class="dev-audio-panel audio-panel" aria-label="Player do devocional" hidden>
+          <div class="audio-panel-info"><strong>Ouvir devocional</strong><span id="devAudioStatus" class="audio-status" role="status" aria-live="polite">Pronto para ouvir</span></div>
+          <div class="audio-controls"><button class="audio-play" id="devAudioPlay" type="button" aria-label="Reproduzir devocional"><span class="audio-icon" aria-hidden="true">▶</span></button><progress id="devAudioProgress" max="1" value="0" aria-label="Progresso da narração"></progress><button class="audio-stop" id="devAudioStop" type="button" aria-label="Parar devocional" disabled>■</button></div>
+        </section>
         <div class="reading-layout">
           <article class="reading-card" id="reading">
             <div class="reading-meta"><span class="tag" id="topicTag">Fé</span><span class="time"><span aria-hidden="true">◷</span> <span id="readTime">3 min de leitura</span></span><span id="generationSource" class="source-label">Reflexão temática</span></div>
@@ -122,6 +128,7 @@
               <h3>Neste devocional</h3>
               <a class="contents-link" href="#verseSection">Versículo base</a>
               <a class="contents-link" href="#reflectionSection">Reflexão</a>
+              <a class="contents-link" href="#prayerSection">Oração</a>
               <a class="contents-link" href="#studySection">Estudo bíblico</a>
               <a class="contents-link" href="#videoSection">Vídeos</a>
               <a class="contents-link" href="#notesSection">Anotações</a>
@@ -196,13 +203,14 @@
             <label class="file-label" for="avatarFile">Escolher foto</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="removeAvatar" class="bare-button" type="button" hidden>Remover foto</button>
             <p id="profileStatus" class="small-note" role="status"></p>
             <details class="setting-detail"><summary>Alterar e-mail</summary><form id="emailForm" class="settings-form"><label for="newEmail">Novo e-mail</label><input id="newEmail" type="email" autocomplete="email" required maxlength="254"><label for="emailPassword">Senha atual</label><input id="emailPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="primary" type="submit">Alterar e-mail</button><p class="small-note">No beta, a confirmação por e-mail ainda não está disponível.</p><p id="emailStatus" class="error" role="status"></p></form></details>
-            <details class="setting-detail"><summary>Alterar senha</summary><form id="passwordForm" class="settings-form"><label for="oldPassword">Senha atual</label><input id="oldPassword" type="password" autocomplete="current-password" required maxlength="128"><label for="newPassword">Nova senha (15 caracteres ou mais)</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="15" maxlength="128"><label for="confirmPassword">Confirme a nova senha</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="15" maxlength="128"><button class="primary" type="submit">Alterar senha</button><p id="passwordStatus" class="error" role="status"></p></form></details>
+            <details class="setting-detail"><summary>Alterar senha</summary><form id="passwordForm" class="settings-form"><label for="oldPassword">Senha atual</label><input id="oldPassword" type="password" autocomplete="current-password" required maxlength="128"><label for="newPassword">Nova senha (6 caracteres ou mais)</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="6" maxlength="128"><label for="confirmPassword">Confirme a nova senha</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="6" maxlength="128"><button class="primary" type="submit">Alterar senha</button><p id="passwordStatus" class="error" role="status"></p></form></details>
             <button id="settingsLogout" class="action" type="button">Sair da conta</button>
           </div>
+          <details class="setting-detail"><summary>Privacidade e uso da IA</summary><p class="small-note">Relatos são processados pelo provedor de IA autorizado (Cloudflare Workers AI ou motor privado). Os devocionais gerados ficam no histórico da conta. Evite compartilhar informações que identifiquem você ou outras pessoas.</p></details>
         </section>
         <section class="settings-card" id="readerPreferences"><h2>Personalizar leitor</h2>
           <div class="settings-form">
-            <label for="readerTranslation">Tradução bíblica</label><select id="readerTranslation"><option value="arc1911">Almeida Revista e Corrigida (1911)</option><option value="ntbbr">Nova Tradução BibliaTodo (NTB-BR)</option><option value="blivre">Bíblia Livre (BLIVRE)</option></select>
+            <label for="readerTranslation">Tradução bíblica</label><select id="readerTranslation"><option value="ntbbr" selected>Nova Tradução BibliaTodo (NTB-BR)</option><option value="arc1911">Almeida Revista e Corrigida (1911)</option><option value="blivre">Bíblia Livre (BLIVRE)</option></select>
             <p class="small-note">NTB-BR: <a href="https://www.bibliatodo.org/pt/ntb-br/" target="_blank" rel="noopener noreferrer">BibliaTodo Bible Society</a> · edição oficial. <a href="/bible/ntb-br/LICENSE.txt" target="_blank" rel="noopener noreferrer">Licença</a> · <a href="/bible/ntb-br/CREDITS.txt" target="_blank" rel="noopener noreferrer">Créditos</a></p>
             <p class="small-note">Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles · <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener noreferrer">Fonte</a> · <a href="https://creativecommons.org/licenses/by/4.0/br/" target="_blank" rel="noopener noreferrer">CC BY 4.0 BR</a>. Dados estruturados: <a href="https://github.com/midvash/bible-data" target="_blank" rel="noopener noreferrer">Bible Data</a>. Referências cruzadas adaptadas de <a href="https://github.com/calebmpeterson/bible-cross-reference-json" target="_blank" rel="noopener noreferrer">Bible Verse Cross References</a> / <a href="https://github.com/robertrouse/theographic-bible-metadata" target="_blank" rel="noopener noreferrer">Theographic Bible Metadata</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p><label for="appearanceTheme">Aparência do aplicativo</label><select id="appearanceTheme"><option value="light">Claro · original</option><option value="dark">Escuro · original</option><option value="seasonal">Sazonal · calendário cristão</option></select>
             <div id="seasonChoice" class="season-choice" hidden><label for="readerSeason">Celebração sazonal</label><select id="readerSeason"><option value="auto">Automático · calendário cristão</option><option value="ordinary">Tempo comum</option><option value="advent">Advento</option><option value="christmas">Natal</option><option value="epiphany">Epifania</option><option value="lent">Quaresma</option><option value="holy-week">Semana Santa</option><option value="easter">Páscoa</option><option value="ascension">Ascensão</option><option value="pentecost">Pentecostes</option><option value="corpus-christi">Corpus Christi</option><option value="reformation">Reforma Protestante</option><option value="all-saints">Todos os Santos</option></select>
@@ -213,6 +221,16 @@
             <label for="readerSpacing">Espaço entre parágrafos</label><select id="readerSpacing"><option value="normal">Normal</option><option value="wide">Amplo</option></select>
             <label for="readerSurface">Fundo do leitor</label><select id="readerSurface"><option value="auto">Acompanhar tema</option><option value="sepia">Papel sépia</option><option value="highcontrast">Alto contraste</option></select>
             <label for="readerWidth">Largura da leitura</label><select id="readerWidth"><option value="normal">Normal</option><option value="narrow">Estreita</option></select>
+          </div>
+          <div class="audio-preferences settings-form" id="audioPreferences">
+            <h3>Áudio e oração</h3>
+            <label for="readerEngine">Motor de voz</label><select id="readerEngine"><option value="kokoro" selected>Kokoro neural · padrão</option><option value="device">Voz local do dispositivo · mais rápida</option><option value="tiny">Tiny-Voca · compacto (voz sintética)</option></select>
+            <div id="systemVoiceField"><label for="readerSystemVoice">Voz em português brasileiro</label><select id="readerSystemVoice"><option value="">Automática</option></select><p class="small-note" id="systemVoiceStatus"></p></div>
+            <div id="neuralVoiceField"><label for="readerPreload">Preparar a voz em segundo plano</label><select id="readerPreload"><option value="auto">Automático · conexão rápida</option><option value="off">Somente quando eu ouvir</option></select><p class="small-note" id="neuralVoiceStatus">Primeiro uso: cerca de 77 MB, reutilizados no cache local.</p><div class="audio-preview-actions"><button type="button" class="action" id="prepareVoice">Preparar agora</button><span class="small-note" role="status" id="voicePreparationStatus"></span></div></div><div id="modelVoiceField" hidden><label for="readerVoice">Voz da narração</label><select id="readerVoice"><option value="female">Feminina</option><option value="male">Masculina</option></select></div>
+            <label for="readerMusic">Fundo musical da oração</label><select id="readerMusic"><option value="piano">Piano sereno</option><option value="cordas">Cordas de paz</option><option value="aurora">Aurora suave</option><option value="none">Sem música</option></select>
+            <div class="audio-preview-actions"><button class="action" id="testVoice" type="button">Ouvir voz</button><button class="action" id="testMusic" type="button">Ouvir trilha</button></div>
+            <span id="audioPreviewStatus" role="status" class="small-note"></span>
+            <details class="setting-detail"><summary>Sobre as vozes</summary><p class="small-note">Kokoro é a voz padrão: a narração é gerada no aparelho com modelo neural PT-BR compactado sem perda. O preparo automático ocorre em segundo plano em conexões rápidas e respeita a economia de dados. A voz local do dispositivo é uma alternativa sem download pelo aplicativo; sua qualidade depende da voz instalada. Nenhum dos motores locais envia o texto a uma API de síntese. <a href="/voice/kokoro/NOTICE">Créditos Kokoro</a>. Tiny-Voca é uma alternativa compacta, com timbre mais sintético; seus arquivos são baixados sob demanda e reutilizados no cache. Tiny-Voca PT-BR: <a href="https://github.com/SemFence/tiny-voca-ptbr" target="_blank" rel="noopener noreferrer">SemFence · Gustavo Toledo</a> (pesos <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, código Apache 2.0). <a href="/voice/NOTICE" target="_blank" rel="noopener noreferrer">Créditos</a>.</p></details>
           </div>
           <div class="reader-preview" id="readerPreview"><span class="small-note">Prévia</span><p id="previewVerse">A carregar…</p><p id="previewReference">Salmos 23:1</p></div>
           <button class="action" id="resetReader" type="button">Restaurar padrões</button><p id="readerStatus" role="status" class="small-note"></p>
@@ -248,7 +266,7 @@
       <input type="email" id="authEmail" maxlength="254" autocomplete="email" placeholder="voce@exemplo.com" required>
       <label for="authPassword">Senha</label>
       <div class="password-field"><input type="password" id="authPassword" maxlength="128" autocomplete="current-password" required><button type="button" id="showPassword" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
-      <small id="passwordHint" hidden>Use pelo menos 15 caracteres. Uma frase longa é uma ótima escolha.</small>
+      <small id="passwordHint" hidden>Use pelo menos 6 caracteres. Uma frase longa é uma ótima escolha.</small>
       <p id="authError" class="error" role="alert" hidden></p>
       <button class="primary auth-submit" id="authSubmit" type="submit"><span id="authSubmitText">Entrar</span> <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     </form>
@@ -269,6 +287,15 @@
 <dialog id="calendarDialog" class="account-dialog calendar-dialog" aria-label="Calendário cristão"><div class="dialog-top"><h2>Calendário cristão</h2><button class="dialog-close" id="closeCalendar" aria-label="Fechar" type="button">×</button></div><p class="small-note">Datas do calendário cristão ocidental; algumas celebrações variam conforme a tradição.</p><div id="christianDates" class="history-list"></div></dialog>
 <dialog id="marksDialog" class="account-dialog" aria-label="Marcações"><div class="dialog-top"><h2>Marcações</h2><button class="dialog-close" id="closeMarks" aria-label="Fechar" type="button">×</button></div><div id="marksList" class="history-list"></div></dialog>
 <div id="selectionBar" class="selection-bar" hidden role="toolbar" aria-label="Marcar trecho selecionado"><button type="button" id="highlightText">Marcar</button><button type="button" id="underlineText">Sublinhar</button><button type="button" id="cancelSelection" aria-label="Cancelar seleção">×</button></div>
+<template id="prayerTemplate"><section class="prayer-section" id="prayerSection" aria-labelledby="prayerTitle">
+  <h4 id="prayerTitle">Momento de oração</h4>
+  <div class="prayer-player audio-panel" aria-label="Player de oração">
+    <div class="prayer-landscapes" aria-hidden="true"><img src="/prayer/sunrise.webp" alt="" loading="lazy" decoding="async"><img src="/prayer/ocean.webp" alt="" loading="lazy" decoding="async"><img src="/prayer/sky.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="prayer-player-content"><div class="prayer-player-heading"><div><strong>Oração em áudio</strong><span id="prayerAudioTrack">Piano sereno</span></div><button class="prayer-settings" type="button" id="prayerAudioSettings" aria-label="Configurações de áudio">⚙</button></div>
+    <div class="audio-controls"><button class="audio-play" id="prayerAudioPlay" type="button" aria-label="Reproduzir oração"><span class="audio-icon" aria-hidden="true">▶</span></button><progress id="prayerAudioProgress" max="1" value="0" aria-label="Progresso da oração"></progress><button class="audio-stop" id="prayerAudioStop" type="button" aria-label="Parar oração" disabled>■</button></div><span class="audio-status" id="prayerAudioStatus" role="status" aria-live="polite">Pronto para ouvir</span></div>
+  </div>
+  <div class="prayer-text"></div>
+</section></template>
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

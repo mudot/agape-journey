@@ -7,7 +7,7 @@ const button=(text,fn,cls="action")=>{const b=el("button",text,cls);b.type="butt
 const local=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const saveLocal=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));return true}catch{return false}};
 const dateLabel=d=>{try{return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(new Date(d+"T12:00:00"));}catch{return d}};
-const failText={invalid:"Confira os dados informados.",invalid_credentials:"Senha atual incorreta.",account_unavailable:"E-mail indisponível ou conta já existente.",weak_password:"A senha precisa ter pelo menos 15 caracteres.",rate_limit:"Muitas tentativas. Aguarde alguns minutos.",sign_in_required:"Entre na sua conta para continuar.",not_found:"Este conteúdo não está disponível.",limit:"O limite deste recurso foi atingido.",owner_cannot_leave:"O administrador não pode sair do grupo.",unavailable:"Serviço indisponível. Tente novamente."};
+const failText={invalid:"Confira os dados informados.",invalid_credentials:"Senha atual incorreta.",account_unavailable:"E-mail indisponível ou conta já existente.",weak_password:"A senha precisa ter pelo menos 6 caracteres.",rate_limit:"Muitas tentativas. Aguarde alguns minutos.",sign_in_required:"Entre na sua conta para continuar.",not_found:"Este conteúdo não está disponível.",limit:"O limite deste recurso foi atingido.",owner_cannot_leave:"O administrador não pode sair do grupo.",unavailable:"Serviço indisponível. Tente novamente."};
 const errorText=e=>failText[e.message]||"Não foi possível concluir. Tente novamente.";
 async function request(view,data){
  const url="/api/experience"+(typeof view==="string"?"?"+view:"");
@@ -20,10 +20,12 @@ const link=(key,value)=>{const u=new URL(location.origin+location.pathname);u.se
 function dialog(id){const d=$(id);if(!d.open)d.showModal();}
 function formBusy(f,busy){for(const x of f.querySelectorAll("button"))x.disabled=busy;}
 let epoch=0,profile={displayName:"",avatar:false},settingsTimer=null,settingsRevision=0;
-const defaults={font:"georgia",scale:1,leading:"comfortable",spacing:"normal",surface:"auto",width:"normal",translation:"arc1911",season:"auto"};
+const defaults={font:"georgia",scale:1,leading:"comfortable",spacing:"normal",surface:"auto",width:"normal",translation:"ntbbr",season:"auto",engine:"kokoro",engineVersion:"2",preload:"auto",voice:"female",music:"piano"};
 const fonts={georgia:'Georgia,"Times New Roman",serif',palatino:'"Palatino Linotype",Palatino,"Book Antiqua",serif',sans:'Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif',times:'"Times New Roman",Times,serif'};
-const prefIds={font:"readerFont",scale:"readerScale",leading:"readerLeading",spacing:"readerSpacing",surface:"readerSurface",width:"readerWidth",translation:"readerTranslation",season:"readerSeason"};
-let prefs={...defaults,scale:A.fontIndex,...local("agape.reader.v1",{})};
+const prefIds={font:"readerFont",scale:"readerScale",leading:"readerLeading",spacing:"readerSpacing",surface:"readerSurface",width:"readerWidth",translation:"readerTranslation",season:"readerSeason",engine:"readerEngine",preload:"readerPreload",voice:"readerVoice",music:"readerMusic"};
+// Version 28 stored the old device default even when the user never chose it.
+function audioDefaults(previous={}){const next={...previous};if(next.engineVersion!=="2"){if(!next.engine||next.engine==="device")next.engine="kokoro";next.engineVersion="2";}return next;}
+let prefs={...defaults,scale:A.fontIndex,...audioDefaults(local("agape.reader.v1",{}))};
 let previewVersion="",previewSequence=0;
 // Each celebration has its own devotional focus and a discoverable symbolic detail.
 const seasonStories={
@@ -61,7 +63,7 @@ function applySeason(){
 $("seasonalSymbol").onclick=()=>{const open=$("seasonalMeaning").hidden;$("seasonalMeaning").hidden=!open;$("seasonalSymbol").setAttribute("aria-expanded",String(open));};
 document.addEventListener("agape:theme",()=>{applySeason();renderSeason();});
 function applyTranslation(){
- const version=["arc1911","ntbbr","blivre"].includes(prefs.translation)?prefs.translation:"arc1911";A.setTranslation(version);
+ const version=["arc1911","ntbbr","blivre"].includes(prefs.translation)?prefs.translation:"ntbbr";A.setTranslation(version);
  if(previewVersion===version)return;previewVersion=version;
  const seq=++previewSequence;
  $("previewVerse").textContent="Carregando versículo…";
@@ -75,7 +77,7 @@ function applyPrefs(){
  const root=document.documentElement;root.style.setProperty("--reading-font",fonts[prefs.font]||fonts.georgia);root.style.setProperty("--reading-leading",({compact:"1.55",comfortable:"1.85",relaxed:"2.1"})[prefs.leading]||"1.85");root.style.setProperty("--reading-paragraph",prefs.spacing==="wide"?"27px":"17px");root.dataset.readerSurface=prefs.surface;root.dataset.readerWidth=prefs.width;
  if(prefs.season!=="auto"&&!C.seasons[prefs.season])prefs.season="auto";
  for(const [k,id] of Object.entries(prefIds))$(id).value=String(prefs[k]);
- A.setFont(Number(prefs.scale));applySeason();applyTranslation();
+ A.setFont(Number(prefs.scale));applySeason();applyTranslation();document.dispatchEvent(new CustomEvent("agape:audioPrefs",{detail:{engine:prefs.engine,preload:prefs.preload,voice:prefs.voice,music:prefs.music}}));
 }
 async function saveSettings(){
  const rev=++settingsRevision,session=epoch;
@@ -99,8 +101,8 @@ function showProfile(){
 }
 async function loadProfile(){
  const seq=epoch;showProfile();
- if(!A.online){profile={displayName:"",avatar:false};prefs={...defaults,scale:A.fontIndex,...local("agape.reader.v1",{})};applyPrefs();showProfile();return;}
- try{const result=await get("profile");if(seq!==epoch)return;profile=result.profile;const has=Object.keys(profile.reader||{}).length; prefs={...defaults,...(has?profile.reader:{scale:A.fontIndex})};applyPrefs();showProfile();$("readerStatus").textContent="Preferências da sua conta.";}catch(e){if(seq===epoch)$("profileStatus").textContent=errorText(e);}
+ if(!A.online){profile={displayName:"",avatar:false};prefs={...defaults,scale:A.fontIndex,...audioDefaults(local("agape.reader.v1",{}))};applyPrefs();showProfile();return;}
+ try{const result=await get("profile");if(seq!==epoch)return;profile=result.profile;const has=Object.keys(profile.reader||{}).length; prefs={...defaults,...(has?audioDefaults(profile.reader):{scale:A.fontIndex})};applyPrefs();showProfile();$("readerStatus").textContent="Preferências da sua conta.";}catch(e){if(seq===epoch)$("profileStatus").textContent=errorText(e);}
 }
 $("nameForm").onsubmit=async e=>{e.preventDefault();if(!A.online)return;formBusy(e.target,true);const before=profile.displayName;profile.displayName=$("displayName").value.trim();try{await post("settings",{displayName:profile.displayName,reader:prefs});showProfile();$("profileStatus").textContent="Perfil atualizado.";}catch(err){profile.displayName=before;$("profileStatus").textContent=errorText(err);}finally{formBusy(e.target,false);}};
 $("avatarFile").onchange=async e=>{const f=e.target.files?.[0];e.target.value="";if(!f||!A.online)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>15*1024*1024){$("profileStatus").textContent="Escolha uma foto JPG, PNG ou WebP de até 15 MB.";return;}
@@ -216,21 +218,21 @@ document.addEventListener("agape:reading",()=>{selection=null;$("selectionBar").
 // Story maker. Original photographic backgrounds, rendered locally as a 9:16 PNG.
 let shared=null,shareToken=null,storyBg=0,storyImage=new Image(),storyReady=false;
 storyImage.onload=()=>{storyReady=true;if($("shareDialog").open)drawStory();};storyImage.src="/story-backgrounds.jpg";
-function wrap(ctx,text,width){const lines=[];for(const paragraph of String(text).split("\n")){let line="";for(const word of paragraph.split(/\s+/)){const next=line?line+" "+word:word;if(ctx.measureText(next).width>width&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);}return lines;}
+function wrap(ctx,text,width){const lines=[];for(const paragraph of String(text).replace(/[ \t]+([,.;:!?])/g,"$1").split("\n")){let line="";for(const word of paragraph.split(/\s+/)){const next=line?line+" "+word:word;if(ctx.measureText(next).width>width&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);}return lines;}
 function drawStory(){
  if(!shared)return;const canvas=$("storyCanvas"),ctx=canvas.getContext("2d"),w=1080,h=1920;ctx.fillStyle="#343039";ctx.fillRect(0,0,w,h);
  if(storyBg<3&&storyReady){const sw=storyImage.width/3,sh=storyImage.height,dh=sw*h/w;ctx.drawImage(storyImage,storyBg*sw,(sh-dh)/2,sw,dh,0,0,w,h);const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,"rgba(15,13,18,.40)");grad.addColorStop(.42,"rgba(15,13,18,.59)");grad.addColorStop(1,"rgba(15,13,18,.35)");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);}
  else{const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,"#514052");grad.addColorStop(1,"#29262d");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);}
  ctx.fillStyle="#f8f1e9";ctx.textAlign="center";ctx.font="500 34px system-ui";ctx.fillText("ÁGAPE  JOURNEY",w/2,235);ctx.strokeStyle="#dfba91";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(480,285);ctx.lineTo(600,285);ctx.stroke();
  const verse=$("storyContent").value==="verse";let text=verse?"“"+shared.base+"”":shared.devotional.title+"\n"+shared.devotional.paragraphs[0];
- const ref=verse?shared.devotional.ref+" · "+shared.translation:shared.devotional.topic;
+ const ref=verse?(shared.baseRef||shared.devotional.ref)+" · "+shared.translation:shared.devotional.topic;
  let size=verse?66:60,lines=[];for(;size>=29;size-=3){ctx.font=size+"px Georgia";lines=wrap(ctx,text,850);if(lines.length*size*1.37<1090)break;}
  if(lines.length*size*1.37>1090){const max=Math.floor(1090/(size*1.37));lines=lines.slice(0,max);lines[max-1]=lines[max-1].replace(/\s+\S*$/,"")+"…";}
  const step=size*1.37,start=910-(lines.length*step)/2;
  ctx.font=size+"px Georgia";lines.forEach((line,i)=>ctx.fillText(line,w/2,start+i*step,890));ctx.font="500 36px system-ui";ctx.fillStyle="#f3d9bd";ctx.fillText(ref,w/2,start+lines.length*step+60,870);ctx.fillStyle="#f8f1e9";ctx.font="30px system-ui";ctx.fillText("Um momento com a Palavra",w/2,1707);if(verse&&shared.translation.includes("BLIVRE")){ctx.font="21px system-ui";ctx.fillText("BLIVRE © 2018 Diego Santos, Mario Sérgio e Marco Teles",w/2,1755,960);ctx.fillText("ebible.org/details.php?id=porbr2018 · CC BY 4.0 BR",w/2,1784,960);}
 }
 function shareUi(){const yes=!!shareToken;$("makeShare").hidden=yes;$("shareUrl").hidden=!yes;$("copyShare").hidden=!yes;$("revokeShare").hidden=!yes;$("shareUrl").value=yes?link("share",shareToken):"";}
-$("shareBtn").onclick=async()=>{shared={devotional:A.current,base:A.base,translation:A.translation};shareToken=null;shareUi();$("shareStatus").textContent="O site ainda está em beta privado; o link funciona para quem tem acesso.";dialog("shareDialog");drawStory();if(A.online)try{const id=shared.devotional.id,result=await get("share_owned",{entry:id});if(shared?.devotional.id===id){shareToken=result.token;shareUi();}}catch{}};
+$("shareBtn").onclick=async()=>{shared={devotional:A.current,base:A.base,baseRef:A.baseRef,translation:A.translation};shareToken=null;shareUi();$("shareStatus").textContent="O site ainda está em beta privado; o link funciona para quem tem acesso.";dialog("shareDialog");drawStory();if(A.online)try{const id=shared.devotional.id,result=await get("share_owned",{entry:id});if(shared?.devotional.id===id){shareToken=result.token;shareUi();}}catch{}};
 $("closeShare").onclick=()=>$("shareDialog").close();$("storyContent").onchange=drawStory;for(const b of document.querySelectorAll(".background-option"))b.onclick=()=>{storyBg=Number(b.dataset.bg);for(const other of document.querySelectorAll(".background-option"))other.classList.toggle("active",other===b);drawStory();};
 const storyFile=()=>new Promise((resolve,reject)=>{$("storyCanvas").toBlob(b=>b?resolve(new File([b],"agape-journey-story.png",{type:"image/png"})):reject(Error("unavailable")),"image/png");});
 function download(file){const a=el("a");a.download=file.name;a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}

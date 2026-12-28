@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798289131964,
+      "tag": "0000_heavy_alex_wilder",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798290505640,
+      "tag": "0001_rainy_union_jack",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798291937712,
+      "tag": "0002_stale_medusa",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798404074778,
+      "tag": "0003_typical_silvermane",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798417973479,
+      "tag": "0004_opposite_energizer",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798418807882,
+      "tag": "0005_mushy_shocker",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+Kokoro-82M v1.0 by hexgrad, Apache-2.0.
+ONNX quantized model and tokenizer: onnx-community/Kokoro-82M-v1.0-ONNX, immutable revision 1939ad2a8e416c0acfeecc08a694d14ef25f2231. The identical original quantized model is distributed in four lossless gzip containers. Legacy cached weights are reused; older browsers may obtain the upstream immutable model. No remote speech synthesis API.
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231
+https://huggingface.co/hexgrad/Kokoro-82M
+Voice styles pf_dora and pm_alex from kokoro-js 1.2.1 (Apache-2.0), https://github.com/hexgrad/kokoro
+Phonemizer: @diffusionstudio/piper-wasm 1.0.0, Piper phonemize and eSpeak NG; original WASM, export added to upstream JS wrapper; Portuguese and common biblical-name dictionary subset retained in piper-phonemize-pt.data. The phoneme tables remain unchanged.
+Source and instructions for building the exact package: https://github.com/diffusionstudio/piper-wasm and PIPER-BUILD.md. The slim data package is made by retaining all nondictionary files and dictionaries pt,en,es,fr,it,la,el,grc,he,de; the embedded package file-offset table is adjusted accordingly.
+Piper phonemize source: https://github.com/wide-video/piper-phonemize
+eSpeak NG source: https://github.com/rhasspy/espeak-ng (GPLv3; see ESPEAK-LICENSE.txt).
+ONNX Runtime Web is shared with the existing Tiny-Voca worker.

@@ -1,0 +1,27 @@
+description: Ágape Journey — avaliação contextual exclusivamente local (Ollama via LiteLLM)
+prompts:
+  - "{{relato}}"
+providers:
+  - "exec: node --import tsx integrations/evals/free-provider.ts"
+evaluateOptions:
+  cache: false
+  maxConcurrency: 1
+defaultTest:
+  assert:
+    - type: javascript
+      value: "(typeof output==='string'?JSON.parse(output):output).status==='ok'"
+    - type: javascript
+      value: "(()=>{ const d=(typeof output==='string'?JSON.parse(output):output).devotional;return !!d&&d.source==='ai'&&d.sourceTranslation==='blivre'&&d.paragraphs.length>=5&&!!d.ref&&!!d.verse; })()"
+tests:
+  - vars:
+      relato: "Tenho medo de perder o emprego e não conseguir sustentar a família."
+  - vars:
+      relato: "Meu emprego está indo bem, mas temo não estar presente na vida da família."
+  - vars:
+      relato: "Perdoar alguém que me feriu parece significar voltar para uma relação que me faz mal."
+  - vars:
+      relato: "Estou grato pela oportunidade de recomeçar e quero agir com responsabilidade."
+  - vars:
+      relato: "Natal"
+  - vars:
+      relato: "Natal"
