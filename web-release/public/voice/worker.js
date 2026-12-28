@@ -212,10 +212,11 @@ const PORTUGUESE_ONLY = "O tiny-voca-ptbr só lê português do Brasil (pt-BR) p
 async function speak({id,text,voice,speed}){
   const started=performance.now(),list=sentences(finished(text));
   let chunks=0,phonemeTime=0,modelTime=0;
-  for(let index=0;index<list.length;index++){
+  const jobs=[];
+  for(const sentence of list){const mark=performance.now(),utterances=fit(sentence);phonemeTime+=performance.now()-mark;if(!utterances.length)throw Error(PORTUGUESE_ONLY);jobs.push(...utterances);}
+  for(const phones of jobs){
     if(activeId!==id)return;
-    let mark=performance.now();const utterances=fit(list[index]);phonemeTime+=performance.now()-mark;
-    for(const phones of utterances){
+    let mark;
       if(!await waitCredit(id))return;
       mark=performance.now();
       // A bounded in-memory cache makes replay of the first utterance instantaneous without storing private audio on disk.
@@ -228,12 +229,11 @@ async function speak({id,text,voice,speed}){
         firstCache.set(cacheKey,heard.slice());
       }
       chunks++;credits--;
-      postMessage({type:"sentence",id,index,total:list.length,audio:heard,sampleRate:config.sample_rate,provider,
+      postMessage({type:"sentence",id,index:chunks-1,total:jobs.length,audio:heard,sampleRate:config.sample_rate,provider,
         firstMs:chunks===1?Math.round(performance.now()-started):undefined},[heard.buffer]);
-    }
   }
   if(!chunks){postMessage({type:"error",id,message:PORTUGUESE_ONLY,plain:true});return;}
-  if(activeId===id)postMessage({type:"done",id,sampleRate:config.sample_rate,provider,totalTime:performance.now()-started,phonemeTime,modelTime});
+  if(activeId===id)postMessage({type:"done",id,total:chunks,sampleRate:config.sample_rate,provider,totalTime:performance.now()-started,phonemeTime,modelTime});
 }
 
 // Bound queued audio so a long reading or paused player does not synthesize minutes of PCM into phone memory.

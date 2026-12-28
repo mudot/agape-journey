@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 32,
-  "siteCommit": "1c90ff8317c5f081150154df963aee9105948531",
+  "siteVersion": 33,
+  "siteCommit": "f597b31ef53c643458e0823fabcdcd2ba7ad05d3",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -224,7 +224,7 @@
     },
     {
       "path": "app/sela.html",
-      "sha256": "36ec0dcd2c2f4434ae674495976fb88dedb5f34e4399a6cc61136c7a5f404442",
+      "sha256": "eb317ad3e3d45704fd7901fa430618ca9ade679eca5093f5e51b4db5d91f43a1",
       "bytes": 40802,
       "mode": "100644",
       "storage": "file"
@@ -2461,8 +2461,8 @@
     },
     {
       "path": "public/narration.js",
-      "sha256": "4d1158ca44543c2b62ffe0e5120c86ce822a503d5488c538fc245e0e7e47d8a5",
-      "bytes": 29686,
+      "sha256": "ac9705e0ff38fe1f64f9b9d28ca46ef74430e36b5d6987e34d76a723b56ae2d8",
+      "bytes": 31890,
       "mode": "100644",
       "storage": "file"
     },
@@ -2768,9 +2768,16 @@
       "url": "https://agapejourney.swoonyclove2048.chatgpt.site/voice/assets/model.onnx.s4.gz"
     },
     {
+      "path": "public/voice/kokoro-continuity.mjs",
+      "sha256": "b97ff4e42e27b03424781557bac599b8f4d324d0d300c61853e847f600d77eb0",
+      "bytes": 2963,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
       "path": "public/voice/kokoro-worker.js",
-      "sha256": "67125029c87bcde3ba0f230acf6a97a096f059c4489d814afb7e5ef0fd96e91f",
-      "bytes": 12114,
+      "sha256": "53ad46268fd4592b90dabd22a0731c87fb3e4cbc61c81863899f6beda907876b",
+      "bytes": 13456,
       "mode": "100644",
       "storage": "file"
     },
@@ -2963,8 +2970,8 @@
     },
     {
       "path": "public/voice/worker.js",
-      "sha256": "51950ba743b94228ffc58e471e8cb485756c72446ff2c4beec860a36b4239ff2",
-      "bytes": 14078,
+      "sha256": "855783bcb9bfa19fb2f8dd7147d41cd645036ce9f7d8c897daca8126232b938b",
+      "bytes": 14167,
       "mode": "100644",
       "storage": "file"
     },
@@ -3098,6 +3105,20 @@
       "path": "scripts/test-worker-auth.mjs",
       "sha256": "83c2ddc378cf59ddddefc8449e3af95c2bb6b07ff73412944f886f0925604372",
       "bytes": 3276,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/tests/kokoro-continuity.mjs",
+      "sha256": "9368f5e41cd5890671cc2a5fdc19895bbe3865a82c90ef46c08978171dc44ed3",
+      "bytes": 4479,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
+      "path": "scripts/tests/narration-continuity.mjs",
+      "sha256": "6191cad6dd79e03a948a3449bce76b4bf971f25b8722e5d936f8aeb78697e8b2",
+      "bytes": 4409,
       "mode": "100644",
       "storage": "file"
     },

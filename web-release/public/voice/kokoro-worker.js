@@ -1,10 +1,13 @@
 // Kokoro PT-BR, same verified 8-bit ONNX, losslessly packed for mobile.
+import {pieces,splitPoint,phonemeIds,polishAudio} from "./kokoro-continuity.mjs?v=33";
 // Only static assets are downloaded; narration text and generated clips stay here.
 const root=new URL("./",import.meta.url),LEGACY="kokoro-ptbr-1939ad2-v1",CACHE="kokoro-ptbr-1939ad2-pack-v2";
 const modelURL="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx";
 const modelSize=92361116, url=path=>new URL(path,root).href;
 let loading,prefetching,session,piper,vocab,ort,voiceStyles=new Map(),activeId=null,credits=0,wake=null,queue=Promise.resolve(),phonemes,interactive=false,manifest,reason="";
 const clipCache=new Map(),meters=new Map();
+let cacheBytes=0,warmEpoch=0;
+const cacheLimit=(navigator.deviceMemory&&navigator.deviceMemory<=3?12:24)*1024*1024;
 let lastStatus=0;
 const status=(text,progress)=>postMessage({type:"status",text,progress});
 async function stores(){return [await caches.open(CACHE).catch(()=>null),await caches.open(LEGACY).catch(()=>null)];}
@@ -87,62 +90,87 @@ async function prepare(voice){
   vocab=tokenizer.model.vocab;voiceStyles.set(voice===1?"pm_alex":"pf_dora",new Float32Array(styleData));ort=ortModule;
   piper=await pip.default({wasmBinary:phonWasm,getPreloadedPackage:()=>phonData,print:x=>{try{phonemes=JSON.parse(x).phonemes;}catch{}},printErr:()=>{},noExitRuntime:true});
   ort.env.wasm.wasmPaths=url("ort/");ort.env.wasm.wasmBinary=new Uint8Array(wasm);
-  ort.env.wasm.numThreads=globalThis.crossOriginIsolated&&navigator.hardwareConcurrency>=4?2:1;
+  ort.env.wasm.numThreads=globalThis.crossOriginIsolated&&navigator.hardwareConcurrency>=4?Math.min(4,Math.max(2,Math.floor(navigator.hardwareConcurrency/2))):1;
   status("Iniciando voz neural");
   session=await ort.InferenceSession.create(new Uint8Array(weights),{executionProviders:["wasm"]});
   ort.env.wasm.wasmBinary=undefined;
   return {provider:"kokoro",runtime:"wasm",loadMs:Math.round(performance.now()-started)};
 }
 async function style(voice){const key=voice===1?"pm_alex":"pf_dora";if(!voiceStyles.has(key))voiceStyles.set(key,new Float32Array(await bytes(...voiceAsset(voice))));return voiceStyles.get(key);}
-function pieces(text){
-  let sentences;
-  try{sentences=Array.from(new Intl.Segmenter("pt-BR",{granularity:"sentence"}).segment(text),x=>x.segment.trim());}catch{sentences=text.match(/[^.!?…]+[.!?…]*/g)||[text];}
-  return sentences.flatMap(sentence=>{
-    if(sentence.length<=140)return [sentence];const out=[];let part="";
-    for(const word of sentence.split(/\s+/)){if(part&&part.length+word.length>125){out.push(part);part=word;}else part+=(part?" ":"")+word;}if(part)out.push(part);return out;
-  }).filter(x=>/[\p{L}\p{N}]/u.test(x));
-}
 function tokenize(text){
   phonemes=null;
   piper.callMain(["-l","pt-br","--input",JSON.stringify([{text}]),"--espeak_data","/espeak-ng-data"]);
   if(!Array.isArray(phonemes))throw Error("Não foi possível pronunciar o trecho em PT-BR");
-  const ids=Array.from(phonemes.join("")).map(x=>vocab[x]).filter(x=>Number.isInteger(x));
-  if(!ids.length||ids.length>509)throw Error("Trecho fora do limite da voz");
+  const ids=phonemeIds(phonemes,vocab);
+  if(!ids.length)throw Error("Trecho sem fonemas");
   return ids;
+}
+function fit(text){
+  const ids=tokenize(text);
+  if(ids.length<=320)return [{text,ids}];
+  const i=splitPoint(text);
+  if(!i){if(ids.length<=509)return [{text,ids}];throw Error("Trecho fora do limite da voz");}
+  return [...fit(text.slice(0,i).trim()),...fit(text.slice(i).trim())];
+}
+const planCache=new Map();
+function plan(text){
+  if(planCache.has(text)){const result=planCache.get(text);planCache.delete(text);planCache.set(text,result);return result;}
+  const result=pieces(text).flatMap(fit);
+  planCache.set(text,result);while(planCache.size>4)planCache.delete(planCache.keys().next().value);
+  return result;
 }
 const rate=s=>Math.max(.85,Math.min(1.1,s||1));
 const keyFor=(text,voice,speed)=>JSON.stringify([voice,rate(speed),text]);
-async function synthesize(text,voice,speed,styles){
-  const ids=tokenize(text),vector=styles.slice(ids.length*256,(ids.length+1)*256);
-  const output=await session.run({input_ids:new ort.Tensor("int64",BigInt64Array.from([0,...ids,0].map(BigInt)),[1,ids.length+2]),style:new ort.Tensor("float32",vector,[1,256]),speed:new ort.Tensor("float32",Float32Array.of(rate(speed)),[1])});
-  try{const audio=Float32Array.from(output.waveform.data);if(!audio.length||!audio.every(Number.isFinite))throw Error("Síntese neural inválida");return audio;}finally{for(const tensor of Object.values(output))tensor.dispose?.();}
+async function synthesize(chunk,voice,speed,styles){
+  const {ids,text}=chunk,vector=styles.slice(ids.length*256,(ids.length+1)*256);
+  const inputs={input_ids:new ort.Tensor("int64",BigInt64Array.from([0,...ids,0].map(BigInt)),[1,ids.length+2]),style:new ort.Tensor("float32",vector,[1,256]),speed:new ort.Tensor("float32",Float32Array.of(rate(speed)),[1])};
+  let output;
+  try{output=await session.run(inputs);return polishAudio(output.waveform.data,24000,/[.!?…]["'”’)]*$/.test(text));}
+  finally{for(const tensor of Object.values(inputs))tensor.dispose?.();if(output)for(const tensor of Object.values(output))tensor.dispose?.();}
 }
-function remember(key,audio){clipCache.delete(key);clipCache.set(key,audio);while(clipCache.size>3)clipCache.delete(clipCache.keys().next().value);}
+function cached(key){
+ const entry=clipCache.get(key);if(!entry)return null;clipCache.delete(key);clipCache.set(key,entry);return entry.audio;
+}
+function remember(key,audio,scope){
+ const old=clipCache.get(key);if(old)cacheBytes-=old.audio.byteLength;
+ clipCache.delete(key);clipCache.set(key,{audio,scope});cacheBytes+=audio.byteLength;
+ // Keep an already prepared prayer ahead of speculative devotional clips.
+ while(cacheBytes>cacheLimit&&clipCache.size){const victim=[...clipCache].find(([,v])=>v.scope!=="prayer")||clipCache.entries().next().value;clipCache.delete(victim[0]);cacheBytes-=victim[1].audio.byteLength;}
+}
 function signal(){const w=wake;wake=null;w?.();}
-async function speak({id,text,voice,speed}){
-  const chunks=pieces(text),styles=await style(voice);
+async function speak({id,text,voice,speed,scope}){
+  const chunks=plan(text),styles=await style(voice),started=performance.now();
+  if(!chunks.length)throw Error("Nenhum trecho para narrar");
+  let modelMs=0,reused=0;
   for(let index=0;index<chunks.length;index++){
     while(activeId===id&&credits<=0)await new Promise(r=>wake=r);if(activeId!==id)return;
-    const key=keyFor(chunks[index],voice,speed),cached=index===0&&clipCache.get(key);
-    const audio=cached?Float32Array.from(cached):await synthesize(chunks[index],voice,speed,styles);
-    if(index===0&&!cached)remember(key,Float32Array.from(audio));
+    const chunk=chunks[index],key=keyFor(chunk.text,voice,speed),hit=cached(key);
+    const begin=performance.now(),audio=hit?hit.slice():await synthesize(chunk,voice,speed,styles);modelMs+=performance.now()-begin;
+    if(hit)reused++;else remember(key,audio.slice(),scope);
     if(activeId!==id)return;
-    credits--;postMessage({type:"sentence",id,index,total:chunks.length,audio,sampleRate:24000,provider:"kokoro",prewarmed:!!cached},[audio.buffer]);
+    credits--;postMessage({type:"sentence",id,index,total:chunks.length,audio,sampleRate:24000,provider:"kokoro",prewarmed:!!hit},[audio.buffer]);
   }
-  if(activeId===id){activeId=null;postMessage({type:"done",id});}
+  if(activeId===id){activeId=null;postMessage({type:"done",id,total:chunks.length,modelMs,elapsedMs:performance.now()-started,reused});}
 }
-async function warm({text,voice,speed}){
-  if(!session||activeId!==null)return;
-  const first=pieces(text)[0];if(!first)return;const key=keyFor(first,voice,speed);if(clipCache.has(key))return;
-  const styles=await style(voice);if(activeId!==null)return;
-  const audio=await synthesize(first,voice,speed,styles);remember(key,audio);postMessage({type:"warmed"});
+async function warm({text,voice,speed,scope,maxChunks},epoch){
+  if(!session||activeId!==null||epoch!==warmEpoch)return;
+  const chunks=plan(text).slice(0,maxChunks||1000),styles=await style(voice);
+  for(const chunk of chunks){
+    if(activeId!==null||epoch!==warmEpoch)return;
+    const key=keyFor(chunk.text,voice,speed);if(cached(key))continue;
+    const audio=await synthesize(chunk,voice,speed,styles);remember(key,audio,scope);
+    // Let interactive/cancel messages run before starting the next inference.
+    await new Promise(r=>setTimeout(r,0));
+  }
+  postMessage({type:"warmed",scope,total:chunks.length});
 }
 onmessage=({data})=>{
-  if(data.type==="priority"){interactive=true;return;}
+  if(data.type==="priority"){interactive=true;warmEpoch++;return;}
+  if(data.type==="cancelWarm"){warmEpoch++;return;}
   if(data.type==="prefetch"){if(!loading){prefetching??=prefetch(data.voice||0);prefetching.then(x=>postMessage({type:"prefetched",...x})).catch(error=>postMessage({type:"prefetched",cached:false,message:String(error.message||error)}));}return;}
   if(data.type==="load"){if(!data.background)interactive=true;loading??=prepare(data.voice||0);loading.then(x=>postMessage({type:"ready",...x})).catch(error=>postMessage({type:"error",message:String(error.message||error)}));return;}
-  if(data.type==="warm"){queue=queue.catch(()=>{}).then(()=>warm(data)).catch(()=>{});return;}
+  if(data.type==="warm"){const epoch=warmEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch)).catch(()=>{});return;}
   if(data.type==="cancel"){if(data.id===activeId){activeId=null;signal();}return;}
   if(data.type==="credit"){if(data.id===activeId){credits=Math.min(3,credits+1);signal();}return;}
-  if(data.type==="speak"){interactive=true;activeId=data.id;credits=3;signal();queue=queue.catch(()=>{}).then(async()=>{try{await loading;if(activeId===data.id)await speak(data);}catch(error){if(activeId===data.id){activeId=null;postMessage({type:"error",id:data.id,message:String(error.message||error)});}}});}
+  if(data.type==="speak"){interactive=true;warmEpoch++;activeId=data.id;credits=3;signal();queue=queue.catch(()=>{}).then(async()=>{try{await loading;if(activeId===data.id)await speak(data);}catch(error){if(activeId===data.id){activeId=null;postMessage({type:"error",id:data.id,message:String(error.message||error)});}}});}
 };
