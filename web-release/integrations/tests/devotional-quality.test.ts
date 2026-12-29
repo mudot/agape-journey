@@ -63,3 +63,7 @@ assert(forgivenessPassage.start<=25&&forgivenessPassage.end>=32);
 assert.equal(qualityIssue({...complete,prayer:"Senhor, ajuda-me."},input),"shallow_prayer");
 assert(editorialContract(input,anchor,true,[],"shallow_prayer").prompt.instructions.includes("25 palavras"));
 console.log("Central forgiveness verse preserved and incomplete prayer rejected.");
+
+assert.equal(qualityIssue({...complete,context:"Contexto bíblico curto."},input),"shallow_context");
+assert(editorialContract(input,anchor,true,[],"shallow_context").prompt.instructions.includes("pelo menos 40 palavras"));
+assert(editorialContract(input,anchor,true,[],"too_shallow").prompt.instructions.includes("QUATRO frases de 15–20 palavras"));

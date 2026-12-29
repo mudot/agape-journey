@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 37,
-  "siteCommit": "8dc69f4613f13066976327884258e750c90370bf",
+  "siteVersion": 38,
+  "siteCommit": "c88ddc1a64c4ed86a50ed2568fbf8faf3457e51c",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -994,8 +994,8 @@
     },
     {
       "path": "integrations/tests/devotional-quality.test.ts",
-      "sha256": "ea357b52a20ed3d82d4f3516eabbef98ae774714dc8899807835031e7bd88d01",
-      "bytes": 6164,
+      "sha256": "97f56e5adc4653b6493a0f5313908bf01fb09f4e62f7ebdb156c55134bdb0130",
+      "bytes": 6518,
       "mode": "100644",
       "storage": "file"
     },
@@ -1170,8 +1170,8 @@
     },
     {
       "path": "lib/spiritual/engine.ts",
-      "sha256": "c9597572d2329f58eb9b59dbdf28c0e0b5983ae0944f842914e1ca8b4e01e7dc",
-      "bytes": 21274,
+      "sha256": "66b0d4ad14e70a4af93d5b984499d5616aa82e4513a844c08cda30a4ff5c6bcb",
+      "bytes": 20154,
       "mode": "100644",
       "storage": "file"
     },
