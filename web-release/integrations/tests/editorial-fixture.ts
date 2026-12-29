@@ -7,6 +7,6 @@ export const editorialFixture={
     "Hoje, escolha uma conversa que precisa ser feita com serenidade. Escreva antecipadamente uma frase respeitosa que expresse tanto a sua gratidão quanto um limite, reserve um momento para orar e procure ouvir antes de responder."
   ],
   question:"Em qual conversa você pode praticar honra e sinceridade hoje?",
-  prayer:"Senhor, ensina-me a unir coragem, respeito e misericórdia.",
+  prayer:"Senhor, ensina-me a unir coragem, respeito e misericórdia nas relações com minha família. Que as minhas palavras expressem gratidão e verdade, sem medo de buscar a Tua sabedoria. Amém.",
   context:"Êxodo apresenta as responsabilidades do povo da aliança. O mandamento sobre os pais aparece entre a reverência ao Senhor e os deveres para com o próximo. Observe como esse lugar relaciona a vida familiar à responsabilidade diante de Deus."
 };

@@ -55,3 +55,11 @@ assert.deepEqual(pastoralAnchors("xqz abc"),[]);
 assert.equal(qualityIssue({...complete,paragraphs:complete.paragraphs.map(p=>p.split(" ").slice(0,29).join(" "))},input),"too_shallow");
 for (const ex of validateDraft(complete,anchor)?.extra??[]) assert(!ex.context.startsWith("Referência cruzada do índice bíblico"));
 console.log("Pastoral retrieval, stronger depth threshold and reviewed supplementary passages passed.");
+
+const forgivenessFocus=pastoralAnchors(evalFixtures["forgiveness-boundary"])[0];
+assert.equal(forgivenessFocus.chapter,"Efésios 4");assert(forgivenessFocus.start<=32&&forgivenessFocus.end>=32&&forgivenessFocus.end-forgivenessFocus.start<=5);
+const forgivenessPassage=expandContext([forgivenessFocus])[0];
+assert(forgivenessPassage.start<=25&&forgivenessPassage.end>=32);
+assert.equal(qualityIssue({...complete,prayer:"Senhor, ajuda-me."},input),"shallow_prayer");
+assert(editorialContract(input,anchor,true,[],"shallow_prayer").prompt.instructions.includes("25 palavras"));
+console.log("Central forgiveness verse preserved and incomplete prayer rejected.");

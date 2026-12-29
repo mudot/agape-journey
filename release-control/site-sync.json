@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 36,
-  "siteCommit": "880095463fadb1bac3d8b3e6fd0fd0c2ca523d0d",
+  "siteVersion": 37,
+  "siteCommit": "8dc69f4613f13066976327884258e750c90370bf",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -994,15 +994,15 @@
     },
     {
       "path": "integrations/tests/devotional-quality.test.ts",
-      "sha256": "b4ebf2af20fcade2ceb50f8ebbdf617976a6fd313c559e08fd0bd0d69152be97",
-      "bytes": 5504,
+      "sha256": "ea357b52a20ed3d82d4f3516eabbef98ae774714dc8899807835031e7bd88d01",
+      "bytes": 6164,
       "mode": "100644",
       "storage": "file"
     },
     {
       "path": "integrations/tests/editorial-fixture.ts",
-      "sha256": "b1bf188ab908623277181baefe44f14d1a13be741342a9d6931d9aea49fcaf09",
-      "bytes": 1485,
+      "sha256": "e986e868d51b1bb10f898e83ee680c253eb1f848eab2a119958b273d4e67cfbe",
+      "bytes": 1616,
       "mode": "100644",
       "storage": "file"
     },
@@ -1170,8 +1170,8 @@
     },
     {
       "path": "lib/spiritual/engine.ts",
-      "sha256": "eff4401bdfc1dea10e5a77fe255cb274e6311b806932ab0e1b75a07ecad2077a",
-      "bytes": 20314,
+      "sha256": "c9597572d2329f58eb9b59dbdf28c0e0b5983ae0944f842914e1ca8b4e01e7dc",
+      "bytes": 21274,
       "mode": "100644",
       "storage": "file"
     },
@@ -1191,7 +1191,7 @@
     },
     {
       "path": "lib/spiritual/pastoral.ts",
-      "sha256": "649b7cff716c552f46d4fdb13a0bceea47946fa7e8426c73fe82dd0db4ceca62",
+      "sha256": "b11fca6d166924736af0468e2bdeeca2906b17435cacd97ad54b1a41aee0dfd3",
       "bytes": 8819,
       "mode": "100644",
       "storage": "file"
