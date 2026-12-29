@@ -1,6 +1,6 @@
 import { env, waitUntil } from "cloudflare:workers";
 import {getAppUser} from "../../account-auth";
-import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,type Draft} from "../../../lib/spiritual/engine";
+import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,promptVersion,type Draft} from "../../../lib/spiritual/engine";
 import {contextualEditorialFallback} from "../../../lib/spiritual/editorial-library";
 import {expandContext,planPrompt,planSchema,resolveAnchors} from "../../../lib/spiritual/retrieval";
 import {semanticSearch,semanticStats} from "../../../lib/spiritual/semantic";
@@ -10,7 +10,7 @@ import {createLocalJob,relayStatus,relayAuthorized} from "../../../lib/spiritual
 import {recordMetrics,probeLangfuse} from "../../../lib/spiritual/metrics";
 import {cloudflareConfigured,cloudflarePrivateConfigured,cloudflareRerank,CloudflareError} from "../../../lib/spiritual/cloudflare";
 import {pgvectorConfigured,publicPgvector} from "../../../lib/spiritual/supabase";
-import {claimEval,getEvalFixture} from "../../../lib/spiritual/eval-fixtures";
+import {claimEval,getEvalFixture,evalCacheKey} from "../../../lib/spiritual/eval-fixtures";
 const config=env as Config;
 function reply(status:string,extra:Record<string,unknown>={},code=200){
   return Response.json({status,...extra},{status:code,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
@@ -84,34 +84,53 @@ function probeCloudflare(db:D1Database){
 // CI is authenticated separately from diagnostics. Exact synthetic fixtures only;
 // share the very same production planning, BGE-M3, draft and validation path.
 async function evaluateFixture(db:D1Database,id:string,relato:string){
-  const day=new Date().toISOString().slice(0,10);
+  const day=new Date().toISOString().slice(0,10),key=evalCacheKey(id,promptVersion);
+  const metadata={fixture:id,promptVersion,day};
   try{
-    const cached=await db.prepare("SELECT result FROM ai_eval_runs WHERE day=? AND fixture=?").bind(day,id).first<{result:string|null}>();
-    if(cached)return cached.result?JSON.parse(cached.result):{status:"busy"};
+    const cached=await db.prepare("SELECT result FROM ai_eval_runs WHERE day=? AND fixture=?").bind(day,key).first<{result:string|null}>();
+    if(cached)return cached.result?{...JSON.parse(cached.result),...metadata,cached:true}:{status:"busy",...metadata,cached:false};
     // Protect visitors' daily allowance: synthetic evaluations begin only while
     // at least half of the dedicated Workers AI budget remains.
     const usage=await db.prepare("SELECT neurons FROM ai_cloudflare_budget WHERE day=?").bind(day).first<{neurons:number}>();
-    if(Number(usage?.neurons||0)>=4250)return {status:"free_quota"};
-    if(!await claimEval(db,day,id))return {status:"busy"};
-  }catch{return {status:"storage"};}
-  const started=Date.now(),signal=AbortSignal.timeout(70000);
-  let result:Record<string,unknown>={status:"invalid_response"},retrieval="none";
+    if(Number(usage?.neurons||0)>=4250)return {status:"free_quota",...metadata,cached:false};
+    if(!await claimEval(db,day,key))return {status:"busy",...metadata,cached:false};
+  }catch{return {status:"storage",...metadata,cached:false};}
+  const started=Date.now(),signal=AbortSignal.timeout(65000);
+  let result:Record<string,unknown>={status:"invalid_response"},retrieval="none",lastIssue="",attempts=0,modelMs=0,retrievalMs=0;
+  const attemptOutcomes:string[]=[];
   try{
     const context=await contextualPassages(db,"cloudflare",relato,false,[],signal);
-    retrieval=context.retrievalMode;
+    retrieval=context.retrievalMode;retrievalMs=Date.now()-started;
     for(let attempt=0;attempt<2;attempt++){
-      let draft;try{draft=await generateEditorialDraft(config,"cloudflare",relato,context.passages,attempt>0,[],signal,db);}catch(err){if(attempt===0&&err instanceof ProviderError&&["draft_shape","invalid_response","empty_response","incomplete"].includes(err.reason))continue;throw err;}
+      if(signal.aborted||attempt&&Date.now()-started>50000)break;
+      attempts++;const begin=Date.now();
+      let draft:Draft;
+      try{
+        const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?35000:30000)]);
+        draft=await generateEditorialDraft(config,"cloudflare",relato,context.passages,attempt>0,[],attemptSignal,db,lastIssue);
+      }catch(err){
+        const reason=signal.aborted?"timeout":err instanceof ProviderError||err instanceof CloudflareError?err.reason:err instanceof DOMException&&(err.name==="TimeoutError"||err.name==="AbortError")?"timeout":"connection";
+        result={status:reason};attemptOutcomes.push(reason);
+        if(["authentication","permission","free_quota","rate_limit","storage","model_access"].includes(reason))break;
+        continue;
+      }finally{modelMs+=Date.now()-begin;}
       const devotional=validateDraft(draft,context.passages);
-      if(devotional&&!qualityIssue(draft as Draft,relato)){result={status:"ok",devotional:{...devotional,provider:"cloudflare",retrieval}};break;}
+      if(!devotional){result={status:"draft_shape"};attemptOutcomes.push("draft_shape");continue;}
+      const issue=qualityIssue(draft,relato);
+      if(issue){lastIssue=issue;result={status:"editorial_quality",qualityDetail:issue};attemptOutcomes.push(issue);continue;}
+      result={status:"ok",devotional:{...devotional,provider:"cloudflare",retrieval}};attemptOutcomes.push("ok");break;
     }
+    if(signal.aborted&&result.status!=="ok")result={status:"timeout",...(lastIssue?{qualityDetail:lastIssue}:{})};
   }catch(err){result={status:signal.aborted?"timeout":err instanceof ProviderError||err instanceof CloudflareError?err.reason:"connection"};}
+  result={...result,...metadata,cached:false,retrieval,timing:{totalMs:Date.now()-started,retrievalMs,modelMs,attempts},attemptOutcomes};
   try{
-    await db.prepare("UPDATE ai_eval_runs SET result=? WHERE day=? AND fixture=?").bind(JSON.stringify(result),day,id).run();
+    await db.prepare("UPDATE ai_eval_runs SET result=? WHERE day=? AND fixture=?").bind(JSON.stringify(result),day,key).run();
     await db.prepare("DELETE FROM ai_eval_runs WHERE day<?").bind(new Date(Date.now()-7*86400000).toISOString().slice(0,10)).run();
   }catch{}
   await recordMetrics(db,config,"cloudflare",result.status==="ok"?"eval_ok":"eval_failed",Date.now()-started,retrieval);
   return result;
 }
+
 export async function GET(req:Request){
   const params=new URL(req.url).searchParams,check=params.get("check");
   if(check==="eval"){
