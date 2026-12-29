@@ -24,5 +24,5 @@ export function contextualEditorialFallback(passages:Passage[],relato:string){
    return focus.chapter===x.study.chapter&&focus.start<=x.study.end&&focus.end>=x.study.start;
  })).at(0);
  if(!match)return null;
- return {...match.devotional,source:"editorial" as const,fallback:true,extra:related(match.study).slice(0,3).map(x=>({ref:reference(x.anchor),context:x.context}))};
+ return {...match.devotional,source:"editorial" as const,fallback:true,extra:related(match.study).filter(x=>!x.context.startsWith("Referência cruzada do índice bíblico")).slice(0,3).map(x=>({ref:reference(x.anchor),context:x.context}))};
 }

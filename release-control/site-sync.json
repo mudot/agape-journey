@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 35,
-  "siteCommit": "19398b6c6159e6a4f1cf5053b92039fadcd5d945",
+  "siteVersion": 36,
+  "siteCommit": "880095463fadb1bac3d8b3e6fd0fd0c2ca523d0d",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -77,8 +77,8 @@
     },
     {
       "path": "agape-ci/compare.mjs",
-      "sha256": "52f5c0195c63510b79d118f91af99258769c837abfce9c0d3cfe89bf5e0590b8",
-      "bytes": 2871,
+      "sha256": "80bb0b4d71562e6415700ed132ed97c30a5291bf39dd803322ebcea1c0730894",
+      "bytes": 2908,
       "mode": "100644",
       "storage": "file"
     },
@@ -154,8 +154,8 @@
     },
     {
       "path": "app/api/devotional/route.ts",
-      "sha256": "9f47867bb9a7c0db9eba84ebce2440e0dadae4df1146cee0ab79cc9fa1845460",
-      "bytes": 18401,
+      "sha256": "77f61262726a7ad39429bfde13edfa23abc5fc4eb9a2e24a3d3ecc6b36bf430d",
+      "bytes": 19352,
       "mode": "100644",
       "storage": "file"
     },
@@ -994,8 +994,8 @@
     },
     {
       "path": "integrations/tests/devotional-quality.test.ts",
-      "sha256": "ed3cafdcf7c695048d697c0df4e17e34f66f74057e69ef14a92e7ea21c95919c",
-      "bytes": 4375,
+      "sha256": "b4ebf2af20fcade2ceb50f8ebbdf617976a6fd313c559e08fd0bd0d69152be97",
+      "bytes": 5504,
       "mode": "100644",
       "storage": "file"
     },
@@ -1008,8 +1008,8 @@
     },
     {
       "path": "integrations/tests/free-infrastructure.test.ts",
-      "sha256": "bb060e49862d837f5d03b801cc4f9aeba8cfca4624144d1908d50863b4542543",
-      "bytes": 13306,
+      "sha256": "43369691f68839b94a94201ed780159243da550faee9772f0435175c7dca93cd",
+      "bytes": 13414,
       "mode": "100644",
       "storage": "file"
     },
@@ -1123,8 +1123,8 @@
     },
     {
       "path": "lib/spiritual/cloudflare.ts",
-      "sha256": "7983b76ce519c788a21c5e2b6c54db6f6d8650fe3a652811ad7dbb2037111bb9",
-      "bytes": 6813,
+      "sha256": "788479a74cf169bd9a17e6fd54fc273310341d3d2f9ddf2ae9d9c28c36f07207",
+      "bytes": 6907,
       "mode": "100644",
       "storage": "file"
     },
@@ -1163,15 +1163,15 @@
     },
     {
       "path": "lib/spiritual/editorial-library.ts",
-      "sha256": "82b595157872f43ef3ddf4558f3190afaefb19219912efa0321550002a8b86fa",
-      "bytes": 1983,
+      "sha256": "b7911d2b051b08f93e62f32f5bf8284fca7c03d035bb647372be3a18807fee7b",
+      "bytes": 2059,
       "mode": "100644",
       "storage": "file"
     },
     {
       "path": "lib/spiritual/engine.ts",
-      "sha256": "3b576bfdc929644325debd1882cf4f8b68e15618868ac31822e0b0612855a3af",
-      "bytes": 18761,
+      "sha256": "eff4401bdfc1dea10e5a77fe255cb274e6311b806932ab0e1b75a07ecad2077a",
+      "bytes": 20314,
       "mode": "100644",
       "storage": "file"
     },
@@ -1190,6 +1190,13 @@
       "storage": "file"
     },
     {
+      "path": "lib/spiritual/pastoral.ts",
+      "sha256": "649b7cff716c552f46d4fdb13a0bceea47946fa7e8426c73fe82dd0db4ceca62",
+      "bytes": 8819,
+      "mode": "100644",
+      "storage": "file"
+    },
+    {
       "path": "lib/spiritual/pericopes.json",
       "sha256": "454f319a9948c851a67758b346c21f762bbe236e459fa6789ba06e23f0d3c045",
       "bytes": 33204,
@@ -1198,7 +1205,7 @@
     },
     {
       "path": "lib/spiritual/providers.ts",
-      "sha256": "36bf2997f352b53015ff75854fb7f0e82203b7bc6cad5378040f6d668cc29269",
+      "sha256": "1e3c5b91862acd01b5a9cb9d738c306cd3f711a44269868ab2dbfa2000b078ec",
       "bytes": 9566,
       "mode": "100644",
       "storage": "file"
@@ -1212,8 +1219,8 @@
     },
     {
       "path": "lib/spiritual/retrieval.ts",
-      "sha256": "5d33a48cd30adb5ba66c0f4b904e0c08f45dac83556572f2429dc0dec34ba514",
-      "bytes": 10769,
+      "sha256": "080a4c7067139a359eef2c134367b78b921ca24cf5c73aec9ff108b7961f2c8c",
+      "bytes": 12453,
       "mode": "100644",
       "storage": "file"
     },

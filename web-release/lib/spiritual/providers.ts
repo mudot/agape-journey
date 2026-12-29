@@ -74,9 +74,9 @@ export async function generateEditorialDraft(config:Config,provider:Provider,rel
   // and using exactly the same model, atomic free-quota reservation and privacy policy.
   let raw:unknown;
   if(provider==="cloudflare"&&revision){
-    try{raw=await cloudflareGenerate(config,db,prompt,signal,format,1350,{compact:true});}
+    try{raw=await cloudflareGenerate(config,db,prompt,signal,format,1500,{compact:true});}
     catch(err){if(err instanceof CloudflareError)throw new ProviderError(err.reason);throw err;}
-  }else raw=await generate(config,provider,prompt,signal,format,1200,db);
+  }else raw=await generate(config,provider,prompt,signal,format,1450,db);
   const draft=assembleEditorialDraft(raw,choices,relato);
   if(!draft)throw new ProviderError("draft_shape");
   return draft;

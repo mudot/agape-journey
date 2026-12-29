@@ -54,14 +54,15 @@ async function main(){
   const body=JSON.parse(String(init?.body));
   if(String(input).endsWith("/bge-m3")){
    assert.equal(body.text.length,3);
-   return Response.json({success:true,result:{data:body.text.map(()=>Array(1024).fill(.1))}});
+   return Response.json({success:true,result:{data:body.text.map((_:unknown,i:number)=>Array(1024).fill(i===1?-.1:.1))}});
   }
   assert.equal(body.response_format.type,"json_schema");
   return Response.json({success:true,result:{response:"{\"test\":true}",usage:{prompt_tokens:10,completion_tokens:6}}});
  };
  try{
   assert.deepEqual(await cloudflareGenerate(cf,db,{instructions:"teste",input:"fictício"},new AbortController().signal,{},100),{test:true});
-  assert.equal((await cloudflareRerank(cf,db,"teste",[{chapter:"Êxodo 20",start:12,end:12},{chapter:"Hebreus 11",start:1,end:1}],new AbortController().signal)).used,true);
+  const reranked=await cloudflareRerank(cf,db,"teste",[{chapter:"Êxodo 20",start:12,end:12},{chapter:"Hebreus 11",start:1,end:1}],new AbortController().signal);
+  assert.equal(reranked.used,true);assert.equal(reranked.anchors[0].chapter,"Hebreus 11");
  }finally{globalThis.fetch=cfFetch;}
  // Regression: model prose is validated; Bible coordinates are exclusively
  // server-owned, even when the model returns impossible reference fields.
@@ -96,12 +97,12 @@ async function main(){
    assert.equal(payload.response_format.type,"json_schema");
    assert(!payload.response_format.json_schema.required.includes("chapter"));
    assert(payload.response_format.json_schema.required.includes("selection"));
-   assert.equal(payload.max_tokens,1200);
+   assert.equal(payload.max_tokens,1450);
    return Response.json({success:true,result:{response:"{",choices:[{finish_reason:"length"}]}});
   }
   assert.equal(payload.response_format.type,"json_object");
   assert(payload.messages[0].content.includes("Use exclusivamente a passagem p1"));
-  assert.equal(payload.max_tokens,1350);
+  assert.equal(payload.max_tokens,1500);
   return Response.json({success:true,result:{response:"```json\n"+JSON.stringify({...sample,paragraphs:[sample.reflection1,sample.reflection2,sample.reflection3]})+"\n```",usage:{prompt_tokens:120,completion_tokens:400}}});
  };
  try{

@@ -2,6 +2,7 @@
 // The user confirmed the Workers Free plan; an independent atomic daily budget
 // also blocks our own calls before the provider's daily 10,000-neuron allowance.
 import type {Config} from "./providers";
+import {pastoralDescription} from "./pastoral";
 import {resolveAnchors,scripture,type Anchor} from "./retrieval";
 
 export const GENERATION_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -75,13 +76,13 @@ export async function cloudflareRerank(config:Config,db:D1Database,narrative:str
   if(!anchors.length)return {anchors,used:false};
   const text=[narrative.slice(0,4000),...anchors.map(a=> {
     const verses=scripture[a.chapter],start=Math.max(1,a.start-2),end=a.end+2;
-    return a.chapter+": "+Array.from({length:end-start+1},(_,i)=>verses[start+i]||"").join(" ").slice(0,3000);
+    return a.chapter+": "+Array.from({length:end-start+1},(_,i)=>verses[start+i]||"").join(" ").slice(0,2500)+(pastoralDescription(a)?" | Assuntos: "+pastoralDescription(a):"");
   })];
   await reserveCloudflare(db,Math.ceil((text.reduce((sum,t)=>sum+bytes(t),0)+512)*.0012+10));
   const result=await invoke(config,EMBEDDING_MODEL,{text},signal) as {data?:unknown[]};
   if(!Array.isArray(result.data)||result.data.length!==text.length||!result.data.every(validVector))throw new CloudflareError("invalid_response");
   const vectors=result.data as number[][];
-  const ranked=anchors.map((a,i)=>({a,score:.8*cosine(vectors[0],vectors[i+1])+.2*(1-i/anchors.length)})).sort((a,b)=>b.score-a.score).map(x=>x.a);
-  // One model-selected anchor stays first; neural relevance ranks alternatives.
-  return {anchors:resolveAnchors([anchors[0],...ranked]).slice(0,8),used:true};
+  const ranked=anchors.map((a,i)=>({a,score:.9*cosine(vectors[0],vectors[i+1])+.1*(1-i/anchors.length)})).sort((a,b)=>b.score-a.score).map(x=>x.a);
+  // The most relevant candidate must actually be allowed to move to first.
+  return {anchors:resolveAnchors(ranked).slice(0,8),used:true};
 }

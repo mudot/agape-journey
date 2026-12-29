@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {assembleEditorialDraft,editorialContract,qualityIssue,validateDraft} from "../../lib/spiritual/engine";
 import {editorialLibrarySize,contextualEditorialFallback} from "../../lib/spiritual/editorial-library";
 import entries from "../../lib/spiritual/editorial-library.json";
+import {pastoralAnchors} from "../../lib/spiritual/pastoral";
+import {evalFixtures} from "../../lib/spiritual/eval-fixtures";
 import {expandContext,scripture} from "../../lib/spiritual/retrieval";
 import {sanitise} from "../../app/devotional-data";
 const anchor=expandContext([{chapter:"Filipenses 4",start:6,end:7}]).slice(0,1);
@@ -42,3 +44,14 @@ assert(prompt.prompt.instructions.includes("Não escreva instruções ao leitor"
 assert(prompt.format.required.includes("reflection1"));
 assert(!prompt.format.required.includes("selection"));
 console.log("Devotional quality: rejects reported generic guidance, verified passage-specific teaching and prayer, all 34 catalog alternatives, no unrelated fallback, persistence and recovery contract passed.");
+
+// Real production evaluation showed arbitrary LSA anchors for three cases.
+// Reviewed topical candidates supplement, rather than replace, the full canon.
+assert.equal(pastoralAnchors(evalFixtures["employment-income"])[0]?.chapter,"Mateus 6");
+assert.equal(pastoralAnchors(evalFixtures["employment-presence"])[0]?.chapter,"Lucas 10");
+assert.equal(pastoralAnchors(evalFixtures["forgiveness-boundary"])[0]?.chapter,"Efésios 4");
+assert.notEqual(pastoralAnchors(evalFixtures["employment-income"])[0]?.chapter,pastoralAnchors(evalFixtures["employment-presence"])[0]?.chapter);
+assert.deepEqual(pastoralAnchors("xqz abc"),[]);
+assert.equal(qualityIssue({...complete,paragraphs:complete.paragraphs.map(p=>p.split(" ").slice(0,29).join(" "))},input),"too_shallow");
+for (const ex of validateDraft(complete,anchor)?.extra??[]) assert(!ex.context.startsWith("Referência cruzada do índice bíblico"));
+console.log("Pastoral retrieval, stronger depth threshold and reviewed supplementary passages passed.");

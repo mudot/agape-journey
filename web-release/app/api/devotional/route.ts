@@ -3,6 +3,7 @@ import {getAppUser} from "../../account-auth";
 import {allPassages,catalogAnchor,isPublicTheme,isRepetitive,readHistory,validateDraft,qualityIssue,promptVersion,type Draft} from "../../../lib/spiritual/engine";
 import {contextualEditorialFallback} from "../../../lib/spiritual/editorial-library";
 import {expandContext,planPrompt,planSchema,resolveAnchors} from "../../../lib/spiritual/retrieval";
+import {pastoralAnchors} from "../../../lib/spiritual/pastoral";
 import {semanticSearch,semanticStats} from "../../../lib/spiritual/semantic";
 import {chooseProvider,generate,generateEditorialDraft,nearDuplicate,ProviderError,langfuseConfigured,type Config} from "../../../lib/spiritual/providers";
 
@@ -29,8 +30,8 @@ async function contextualPassages(db:D1Database,provider:import("../../../lib/sp
   // The normal path uses the local full-canon index + graph. A separate
   // generative planning call is reserved for unusually sparse retrieval.
   const seed=catalogAnchor(relato);
-  const local=semanticSearch(relato,8);
-  let anchors=resolveAnchors([...(seed?[seed]:[]),...local]);
+  const local=semanticSearch(relato,8),pastoral=publicTheme?[]:pastoralAnchors(relato,4);
+  let anchors=resolveAnchors([...(seed?[seed]:[]),...pastoral,...local]).slice(0,10);
   let retrievalMode="local-semantic-graph";
   if(anchors.length===0){
     try{
@@ -47,8 +48,14 @@ async function contextualPassages(db:D1Database,provider:import("../../../lib/sp
   // the final response or consumes the last usable generation quota.
   if(provider==="cloudflare"&&!publicTheme&&anchors.length>=3&&cloudflarePrivateConfigured(config)){
     try{
-      const neural=await cloudflareRerank(config,db,relato,anchors.slice(0,8),AbortSignal.any([signal,AbortSignal.timeout(1200)]));
-      if(neural.used){anchors=neural.anchors;retrievalMode="bge-m3-hybrid-graph";}
+      const neural=await cloudflareRerank(config,db,relato,anchors.slice(0,10),AbortSignal.any([signal,AbortSignal.timeout(1200)]));
+      if(neural.used){
+        // A confident contemporary-language pastoral match is a useful
+        // first candidate, alongside actual BGE-M3-ranked full-canon
+        // alternatives. Do not pin the unrelated original LSA top hit.
+        anchors=resolveAnchors([...pastoral.slice(0,1),...neural.anchors]);
+        retrievalMode="bge-m3-hybrid-graph";
+      }
     }catch(err){if(signal.aborted)throw err;}
   }
   const ranked=expandContext(anchors,history.flatMap(h=>h.ref?[h.ref]:[]));
@@ -97,17 +104,19 @@ async function evaluateFixture(db:D1Database,id:string,relato:string){
   }catch{return {status:"storage",...metadata,cached:false};}
   const started=Date.now(),signal=AbortSignal.timeout(65000);
   let result:Record<string,unknown>={status:"invalid_response"},retrieval="none",lastIssue="",attempts=0,modelMs=0,retrievalMs=0;
+  let candidateRefs:string[]=[];
   const attemptOutcomes:string[]=[];
+  let preferredChapter="";
   try{
     const context=await contextualPassages(db,"cloudflare",relato,false,[],signal);
-    retrieval=context.retrievalMode;retrievalMs=Date.now()-started;
+    retrieval=context.retrievalMode;retrievalMs=Date.now()-started;candidateRefs=context.passages.map(p=>p.chapter+":"+p.start+"-"+p.end);
     for(let attempt=0;attempt<2;attempt++){
       if(signal.aborted||attempt&&Date.now()-started>50000)break;
       attempts++;const begin=Date.now();
       let draft:Draft;
       try{
         const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?35000:30000)]);
-        draft=await generateEditorialDraft(config,"cloudflare",relato,context.passages,attempt>0,[],attemptSignal,db,lastIssue);
+        draft=await generateEditorialDraft(config,"cloudflare",relato,preferredChapter?[...context.passages].sort((a,b)=>Number(b.chapter===preferredChapter)-Number(a.chapter===preferredChapter)):context.passages,attempt>0,[],attemptSignal,db,lastIssue);
       }catch(err){
         const reason=signal.aborted?"timeout":err instanceof ProviderError||err instanceof CloudflareError?err.reason:err instanceof DOMException&&(err.name==="TimeoutError"||err.name==="AbortError")?"timeout":"connection";
         result={status:reason};attemptOutcomes.push(reason);
@@ -117,12 +126,12 @@ async function evaluateFixture(db:D1Database,id:string,relato:string){
       const devotional=validateDraft(draft,context.passages);
       if(!devotional){result={status:"draft_shape"};attemptOutcomes.push("draft_shape");continue;}
       const issue=qualityIssue(draft,relato);
-      if(issue){lastIssue=issue;result={status:"editorial_quality",qualityDetail:issue};attemptOutcomes.push(issue);continue;}
+      if(issue){lastIssue=issue;preferredChapter=issue==="ungrounded"?"":draft.chapter;result={status:"editorial_quality",qualityDetail:issue};attemptOutcomes.push(issue);continue;}
       result={status:"ok",devotional:{...devotional,provider:"cloudflare",retrieval}};attemptOutcomes.push("ok");break;
     }
     if(signal.aborted&&result.status!=="ok")result={status:"timeout",...(lastIssue?{qualityDetail:lastIssue}:{})};
   }catch(err){result={status:signal.aborted?"timeout":err instanceof ProviderError||err instanceof CloudflareError?err.reason:"connection"};}
-  result={...result,...metadata,cached:false,retrieval,timing:{totalMs:Date.now()-started,retrievalMs,modelMs,attempts},attemptOutcomes};
+  result={...result,...metadata,cached:false,retrieval,candidateRefs,timing:{totalMs:Date.now()-started,retrievalMs,modelMs,attempts},attemptOutcomes};
   try{
     await db.prepare("UPDATE ai_eval_runs SET result=? WHERE day=? AND fixture=?").bind(JSON.stringify(result),day,key).run();
     await db.prepare("DELETE FROM ai_eval_runs WHERE day<?").bind(new Date(Date.now()-7*86400000).toISOString().slice(0,10)).run();
@@ -197,7 +206,7 @@ export async function POST(req:Request){
     history=readHistory(rows.results);
   }catch{return unavailable("storage");}
   const signal=AbortSignal.any([req.signal,AbortSignal.timeout(65000)]);
-  let outcome="invalid_response",retrievalMode="none",retrievalMs=0,modelMs=0,attempts=0,modelName="",lastIssue="";
+  let outcome="invalid_response",retrievalMode="none",retrievalMs=0,modelMs=0,attempts=0,modelName="",lastIssue="",preferredChapter="";
   const timing=()=>({totalMs:Date.now()-requestStarted,retrievalMs,modelMs,attempts,model:modelName});
   function timed(status:string,extra:Record<string,unknown>={}){
     const t=timing();
@@ -222,7 +231,7 @@ export async function POST(req:Request){
         const attemptSignal=AbortSignal.any([signal,AbortSignal.timeout(attempt===0?35000:30000)]);
         // The server builds canonical Bible coordinates. On retry the model
         // focuses on one verified passage, not another fragile reference selection.
-        const raw=await generateEditorialDraft(config,provider,relato,passages,attempt>0,memory,attemptSignal,env.DB,lastIssue);
+        const raw=await generateEditorialDraft(config,provider,relato,preferredChapter?[...passages].sort((a,b)=>Number(b.chapter===preferredChapter)-Number(a.chapter===preferredChapter)):passages,attempt>0,memory,attemptSignal,env.DB,lastIssue);
         if(raw&&typeof raw==="object"&&!Array.isArray(raw))draft=raw as Draft;
       }catch(error){
         outcome=signal.aborted?"timeout":error instanceof ProviderError||error instanceof CloudflareError?error.reason:error instanceof DOMException&&(error.name==="TimeoutError"||error.name==="AbortError")?"timeout":"connection";
@@ -234,7 +243,7 @@ export async function POST(req:Request){
       const devotional=validateDraft(draft,passages);
       if(!devotional){outcome="draft_shape";continue;}
       const editorialIssue=qualityIssue(draft,relato);
-      if(editorialIssue){console.warn("Agape AI editorial:",editorialIssue);lastIssue=editorialIssue;outcome="editorial_quality";continue;}
+      if(editorialIssue){console.warn("Agape AI editorial:",editorialIssue);lastIssue=editorialIssue;preferredChapter=editorialIssue==="ungrounded"?"":draft.chapter;outcome="editorial_quality";continue;}
       if(isRepetitive(devotional,history)||(config.AGAPE_AI_COST_MODE!=="free-only"&&await nearDuplicate(config,devotional,history,signal))){lastIssue="repeated";outcome="repeated";continue;}
       outcome="ok";
       return timed("ok",{devotional:{...devotional,provider,retrieval:retrievalMode}});

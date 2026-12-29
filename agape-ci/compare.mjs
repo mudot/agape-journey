@@ -13,7 +13,7 @@ const usable=Array.isArray(rows)?rows.map(r=>({id:r.vars?.fixture??r.testCase?.v
 const fixtures=new Set(["employment-income","employment-presence","forgiveness-boundary"]);
 for(const r of usable.filter(r=>fixtures.has(r.id))){
  const d=r.result.devotional;
- console.log("AGAPE_SYNTHETIC_REVIEW "+JSON.stringify({fixture:r.id,status:r.result.status,promptVersion:r.result.promptVersion,cached:r.result.cached,day:r.result.day,timing:r.result.timing,attemptOutcomes:r.result.attemptOutcomes,qualityDetail:r.result.qualityDetail,retrieval:r.result.retrieval,devotional:d?{title:d.title,theme:d.theme,ref:d.ref,verse:d.verse,study:d.study,context:d.context,paragraphs:d.paragraphs,extra:d.extra,source:d.source,provider:d.provider,retrieval:d.retrieval,fallback:d.fallback}:undefined}));
+ console.log("AGAPE_SYNTHETIC_REVIEW "+JSON.stringify({fixture:r.id,status:r.result.status,promptVersion:r.result.promptVersion,cached:r.result.cached,day:r.result.day,timing:r.result.timing,attemptOutcomes:r.result.attemptOutcomes,qualityDetail:r.result.qualityDetail,retrieval:r.result.retrieval,candidateRefs:r.result.candidateRefs,devotional:d?{title:d.title,theme:d.theme,ref:d.ref,verse:d.verse,study:d.study,context:d.context,paragraphs:d.paragraphs,extra:d.extra,source:d.source,provider:d.provider,retrieval:d.retrieval,fallback:d.fallback}:undefined}));
 }
 const report=usable.map(r=>({id:r.id,passed:r.pass===true,reference:r.result.devotional?.ref??"—",retrieval:r.result.devotional?.retrieval??r.result.status}));
 const a=usable.find(r=>r.id==="employment-income")?.result.devotional,b=usable.find(r=>r.id==="employment-presence")?.result.devotional;

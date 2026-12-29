@@ -37,6 +37,15 @@ function passage(anchor:Anchor):Passage|null{
 // Scripture-only graph: explicit quotations / parallel references, reviewed as
 // canonical relationships, not model-generated facts. No copyrighted commentary.
 const edges:Array<[Anchor,Anchor,string]>=[
+ [{chapter:"Mateus 6",start:25,end:34},{chapter:"Lucas 12",start:22,end:34},"Jesus relaciona a preocupação com necessidades diárias à confiança no Pai e à busca do Reino."],
+ [{chapter:"Mateus 6",start:25,end:34},{chapter:"Filipenses 4",start:10,end:13},"Paulo descreve contentamento aprendido tanto na necessidade quanto na abundância; a confiança não garante prosperidade."],
+ [{chapter:"Lucas 10",start:38,end:42},{chapter:"Efésios 5",start:15,end:17},"A atenção ao que importa no relato de Marta e Maria se relaciona ao apelo de Paulo para usar o tempo com sabedoria."],
+ [{chapter:"Efésios 4",start:25,end:32},{chapter:"Colossenses 3",start:12,end:15},"As duas cartas ligam o perdão à misericórdia de Cristo e à nova maneira de viver com os outros."],
+ [{chapter:"Efésios 4",start:25,end:32},{chapter:"Romanos 12",start:17,end:21},"Paulo chama os cristãos a abandonar a malícia e a vingança, buscando o bem sem retribuir o mal."],
+ [{chapter:"Mateus 18",start:15,end:22},{chapter:"Efésios 4",start:25,end:32},"Jesus trata do confronto responsável e do perdão; Efésios une verdade, cuidado com a ira e misericórdia."],
+ [{chapter:"Filipenses 4",start:4,end:9},{chapter:"1 Pedro 5",start:6,end:7},"Ambas as cartas apresentam a entrega das preocupações a Deus como expressão de confiança."],
+ [{chapter:"Mateus 11",start:28,end:30},{chapter:"Marcos 6",start:30,end:32},"O convite ao descanso em Jesus se aproxima do cuidado que ele demonstra pelos discípulos cansados."],
+ [{chapter:"Salmos 51",start:1,end:12},{chapter:"1 João 1",start:8,end:10},"Confissão sincera e misericórdia são temas comuns à oração do salmista e ao ensino da carta."],
  [{chapter:"Êxodo 20",start:12,end:12},{chapter:"Efésios 6",start:1,end:3},"O ensino retoma o mandamento de honrar pai e mãe."],
  [{chapter:"Deuteronômio 6",start:4,end:5},{chapter:"Mateus 22",start:34,end:40},"Jesus responde sobre o maior mandamento, retomando o amor a Deus."],
  [{chapter:"Levítico 19",start:18,end:18},{chapter:"Mateus 22",start:34,end:40},"O texto se relaciona ao mandamento do amor ao próximo."],
