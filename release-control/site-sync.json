@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 40,
-  "siteCommit": "e680c2c0dc8c3afd95f79ed396fc32d771a4fb49",
+  "siteVersion": 41,
+  "siteCommit": "0a0b83ff1131090014742e00ba47465b69e65d9c",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -224,8 +224,8 @@
     },
     {
       "path": "app/sela.html",
-      "sha256": "3aef499b907abdfb0713fbaae0fa51833ba4281e98902e5ee06b3a2adb44f526",
-      "bytes": 40802,
+      "sha256": "ed17973bfe247cb290aa6ac215d8711ea4aade8cccc6ee83dde1914e8da56e73",
+      "bytes": 40932,
       "mode": "100644",
       "storage": "file"
     },
@@ -1318,8 +1318,8 @@
     },
     {
       "path": "public/app.js",
-      "sha256": "66d1a4cbda5bde4a10bb464e41a4659b93f612e0eecae4acfd3da23f9feec7fd",
-      "bytes": 57915,
+      "sha256": "3a67a8ba1ddcb33f273b23f4e53f5eb0d4a94f21f497679a6a78d8dd494e509a",
+      "bytes": 58249,
       "mode": "100644",
       "storage": "file"
     },
@@ -2489,8 +2489,8 @@
     },
     {
       "path": "public/narration.js",
-      "sha256": "977f20b59ec9a284ea7268ab3bd3c51a85cc520f00cd1fd2a66c8a9ed9aef3d5",
-      "bytes": 35713,
+      "sha256": "ccfaf09f31b165e84bfd10dda94e3df4dcf691def3968aa65577be5446e13074",
+      "bytes": 37734,
       "mode": "100644",
       "storage": "file"
     },
@@ -2804,8 +2804,8 @@
     },
     {
       "path": "public/voice/kokoro-worker.js",
-      "sha256": "3776eb287c758a35fd59c8b59c09583a09e248e6fb4b0c663cdc424d5ab7db4b",
-      "bytes": 16684,
+      "sha256": "8b7661e96699ddfee32e4f2e7bb0befecc879afdd53831ec147d62d254ddd5d9",
+      "bytes": 16943,
       "mode": "100644",
       "storage": "file"
     },
@@ -3145,8 +3145,8 @@
     },
     {
       "path": "scripts/tests/kokoro-prewarm.mjs",
-      "sha256": "b79e309eeef36d4800b3e61de662cf34b0deea1230336ebf7dddece2e4389bb5",
-      "bytes": 5196,
+      "sha256": "ab69f4f7bbd2053b93be5e41983e6d62845e406a268080dbb50cbfbc21d83dde",
+      "bytes": 5497,
       "mode": "100644",
       "storage": "file"
     },
@@ -3159,8 +3159,8 @@
     },
     {
       "path": "scripts/tests/narration-prewarm.mjs",
-      "sha256": "2419910bc0e000c2ffe312b41a83eaabc52ac4dafeed90a4fe2e4d503c608f99",
-      "bytes": 5117,
+      "sha256": "3919821a859bcdfc199dd98f42be14016ebd6522ec1b774657898d6ae8d9cd5c",
+      "bytes": 6317,
       "mode": "100644",
       "storage": "file"
     },

@@ -9,7 +9,7 @@ const clipCache=new Map(),meters=new Map();
 let cacheBytes=0,warmEpoch=0,readingEpoch=0;
 // Uncompressed Float32 PCM, local to this reading; no lower-quality quantization.
 const deviceMemory=navigator.deviceMemory||0;
-const cacheLimit=(deviceMemory&&deviceMemory<=2?12:!deviceMemory||deviceMemory<=4?32:40)*1024*1024;
+const cacheLimit=(deviceMemory&&deviceMemory<=2?24:!deviceMemory||deviceMemory<=4?32:40)*1024*1024;
 const fetchJobs=new Map(),pendingHandoffs=new Map();
 let lastStatus=0;
 const status=(text,progress)=>postMessage({type:"status",text,progress});
@@ -170,9 +170,11 @@ async function warm({text,voice,speed,scope,signature,handoff,maxPreparedBytes},
   if(!session||activeId!==null||epoch!==warmEpoch||reading!==readingEpoch)return;
   const chunks=plan(text),styles=await style(voice);
   let completed=0;
+  const progress=()=>postMessage({type:"warmProgress",scope,signature,total:chunks.length,completed});
+  progress();
   for(const chunk of chunks){
     if(activeId!==null||epoch!==warmEpoch||reading!==readingEpoch)return;
-    const key=keyFor(chunk.text,voice,speed);if(cached(key)){completed++;continue;}
+    const key=keyFor(chunk.text,voice,speed);if(cached(key)){completed++;progress();continue;}
     // Stop before speculative work can evict earlier clips. Allow a small
     // headroom for a typical chunk; the exact byte cap is checked on insertion.
     if(cacheBytes>=cacheLimit-512*1024)break;
@@ -181,7 +183,7 @@ async function warm({text,voice,speed,scope,signature,handoff,maxPreparedBytes},
     // clip for the interactive synthesis. Never retain a previous reading.
     if(reading!==readingEpoch)return;
     if(!remember(key,audio,scope,true))break;
-    completed++;
+    completed++;progress();
     await new Promise(r=>setTimeout(r,0));
   }
   if(epoch!==warmEpoch||reading!==readingEpoch)return;
@@ -219,7 +221,7 @@ onmessage=({data})=>{
   }
   if(data.type==="prefetch"){if(!loading){prefetching??=prefetch(data.voice||0);prefetching.then(x=>postMessage({type:"prefetched",...x})).catch(error=>postMessage({type:"prefetched",cached:false,message:String(error.message||error)}));}return;}
   if(data.type==="load"){if(!data.background)interactive=true;loading??=prepare(data.voice||0);loading.then(x=>postMessage({type:"ready",...x})).catch(error=>postMessage({type:"error",message:String(error.message||error)}));return;}
-  if(data.type==="warm"){const epoch=warmEpoch,reading=readingEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch,reading)).catch(()=>{});return;}
+  if(data.type==="warm"){const epoch=warmEpoch,reading=readingEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch,reading)).catch(()=>{if(epoch===warmEpoch&&reading===readingEpoch)postMessage({type:"warmFailed",scope:data.scope,signature:data.signature});});return;}
   if(data.type==="cancel"){if(data.id===activeId){activeId=null;signal();}return;}
   if(data.type==="credit"){if(data.id===activeId){credits=Math.min(3,credits+1);signal();}return;}
   if(data.type==="speak"){interactive=true;warmEpoch++;activeId=data.id;credits=3;signal();queue=queue.catch(()=>{}).then(async()=>{try{await loading;if(activeId===data.id)await speak(data);}catch(error){if(activeId===data.id){activeId=null;postMessage({type:"error",id:data.id,message:String(error.message||error)});}}});}

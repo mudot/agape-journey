@@ -12,7 +12,7 @@ async function test(preload,deviceMemory){
  }
  class Worker{
   constructor(){this.messages=[];workers.push(this);}
-  postMessage(m){this.messages.push(m);if(m.type==="load")queueMicrotask(()=>this.onmessage({data:{type:"ready",runtime:"wasm"}}));}
+  postMessage(m){this.messages.push(m);if(m.type==="prefetch")queueMicrotask(()=>this.onmessage({data:{type:"prefetched",cached:true}}));if(m.type==="load")queueMicrotask(()=>this.onmessage({data:{type:"ready",runtime:"wasm"}}));}
   terminate(){}
  }
  const document={getElementById:node,querySelectorAll:sel=>sel==="#devText p"?[{dataset:{},textContent:"Reflexão bíblica extensa de exemplo."}]:[],readyState:"loading",hidden:false,addEventListener(name,fn){events.set(name,fn);}};
@@ -32,21 +32,29 @@ async function test(preload,deviceMemory){
   for(let i=0;i<8;i++){const entries=[...timers].filter(([,t])=>t.ms<=1000);if(!entries.length)break;for(const [id,t] of entries){if(!timers.delete(id))continue;t.fn();}await flush();}
  }
  await runShort();
- if(preload==="off"){assert.equal(workers.length,0);return;}
+ if(preload==="off"){events.get("agape:audioGenerationStart")();events.get("agape:audioGenerationReady")();await runShort();assert.equal(workers.length,0);return;}
  assert.equal(workers.length,1,"Model starts before page load on mobile");
  const w=workers[0];
- if(deviceMemory===2){assert(w.messages.some(m=>m.type==="prefetch"));assert(!w.messages.some(m=>m.type==="load"));return;}
+ if(deviceMemory===2){assert(w.messages.some(m=>m.type==="prefetch"));assert(!w.messages.some(m=>m.type==="load"));}
+ events.get("agape:audioGenerationStart")();node("generationWait").hidden=false;await runShort();
+ assert(w.messages.some(m=>m.type==="load"&&m.background),"Model initializes during generation even on 2GB devices");
+ node("generationWait").hidden=true;events.get("agape:generationEnd")();events.get("agape:reading")();events.get("agape:audioGenerationReady")();await runShort();
+ assert.equal(sources.length,0,"No autoplay on successful generation");
+ assert.equal(node("audioPreparationSummary").hidden,false);
  assert(w.messages.some(m=>m.type==="load"&&m.background));
  assert(w.messages.some(m=>m.type==="warm"&&m.scope==="prayer"),"Prayer prewarms even while Bible is loading");
  assert(!w.messages.some(m=>m.type==="warm"&&m.scope==="dev"),"Do not narrate an incomplete Bible passage");
  node("passageStatus").textContent="Bíblia Livre";events.get("agape:passage")();await runShort();
- const warm=w.messages.filter(m=>m.type==="warm");assert.equal(warm.filter(m=>m.scope==="prayer").length,1);
+ const warm=w.messages.slice(w.messages.findLastIndex(m=>m.type==="resetReading")+1).filter(m=>m.type==="warm");assert.equal(warm.filter(m=>m.scope==="prayer").length,1);
  const dev=warm.find(m=>m.scope==="dev");assert(dev);assert(!("maxChunks" in dev),"Mobile must prewarm more than three chunks");
- events.get("agape:generationEnd")();await runShort();assert.equal(w.messages.filter(m=>m.type==="warm").length,2,"Same reading not repeatedly queued");
+ const queued=w.messages.filter(m=>m.type==="warm").length;events.get("agape:generationEnd")();await runShort();assert.equal(w.messages.filter(m=>m.type==="warm").length,queued,"Same reading not repeatedly queued");
  const request=warm.find(m=>m.scope==="prayer");assert(request.handoff);
+ w.onmessage({data:{type:"warmProgress",scope:"prayer",signature:request.signature,completed:1,total:2}});
+ assert.match(node("audioPreparationSummary").textContent,/Oração: 50%/);assert.equal(sources.length,0);
  const pcm=Float32Array.of(.1,.2,.3,.4);
  w.onmessage({data:{type:"warmed",scope:"prayer",signature:request.signature,complete:true,total:2,audio:pcm,sampleRate:24000}});
  assert(w.messages.some(m=>m.type==="handoffAccepted"&&m.signature===request.signature));
+ assert.match(node("audioPreparationSummary").textContent,/Oração: pronta/);assert.equal(sources.length,0,"Complete audio is held silently until play");
  node("prayerAudioPlay").onclick();await flush();
  assert.equal(w.messages.filter(m=>m.type==="speak").length,0,"Prepared prayer must not queue behind WASM");
  assert.equal(sources.length,1);assert(sources[0].started);assert.deepEqual([...sources[0].buffer.data],[...pcm]);

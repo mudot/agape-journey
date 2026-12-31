@@ -5,10 +5,11 @@
   const tracks={piano:{name:"Piano sereno",file:"piano.mp3"},cordas:{name:"Cordas de paz",file:"cordas.mp3"},aurora:{name:"Aurora suave",file:"aurora.mp3"},none:{name:"Sem música"}};
   const getPrefs=()=>({engine:byId("readerEngine")?.value||"kokoro",preload:byId("readerPreload")?.value||"auto",systemVoice:byId("readerSystemVoice")?.value||"",voice:byId("readerVoice")?.value==="male"?"male":"female",music:tracks[byId("readerMusic")?.value]?byId("readerMusic").value:"piano"});
   let prefs=getPrefs(),context=null,engine=null,engineMode=null,ready=null,resolveReady,rejectReady,timer=null,serial=0,active=null,musicPreview=null,idleTimer=null,warmPending=false,prefetchPromise=null,resolvePrefetch=null,backgroundStatus="",warmTimer=null,autoAttempt=0;
-  const warmRequested=new Map(),preparedAudio=new Map();
+  const warmRequested=new Map(),preparedAudio=new Map(),preparation=new Map();
+  let generating=false,generatedReading=false,warmAgain=false;
   const CACHE_VERSION="agape-a456470",CACHE_NAME="tiny-voca-ptbr-"+CACHE_VERSION;
   const memory=navigator.deviceMemory||0,connection=navigator.connection;
-  const preparedLimit=(memory&&memory<=2?12:!memory||memory<=4?32:40)*1024*1024;
+  const preparedLimit=(memory&&memory<=2?24:!memory||memory<=4?32:40)*1024*1024;
   const signatureFor=(voice,speed,text)=>JSON.stringify([voice,speed,text]);
   const isMobile=()=>navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(matchMedia("(pointer:coarse)").matches&&innerWidth<=1024);
   function preferredProvider(){
@@ -31,10 +32,10 @@
   function releaseIdle(){
     clearTimeout(idleTimer);
     idleTimer=setTimeout(()=>{if(!active&&engine)terminateEngine(new Error("Sessão de voz ociosa"));},
-      memory&&memory<=2?120000:isMobile()?480000:600000);
+      memory&&memory<=2?240000:isMobile()?480000:600000);
   }
   function backgroundText(message){
-    backgroundStatus=message;setText("voicePreparationStatus",message);
+    backgroundStatus=message;setText("voicePreparationStatus",message);renderPreparation();
   }
   function canAutoDownload(){
     return !connection?.saveData&&!/^[23]g$|^slow-2g$/.test(connection?.effectiveType||"")&&connection?.type!=="cellular";
@@ -46,9 +47,17 @@
       return (await Promise.all([1,2,3,4].map(n=>c.match(new URL("/voice/kokoro/packed/model-q8-0"+n+".bin",location.origin).href)))).every(Boolean);
     }catch{return false;}
   }
-  function canWarmSession(){return !(memory&&memory<=2);}
+  function canWarmSession(){return !(memory&&memory<=2)||generating||generatedReading;}
+  function renderPreparation(){
+    const el=byId("audioPreparationSummary");if(!el)return;
+    el.hidden=getPrefs().engine!=="kokoro"||getPrefs().preload==="off"||!generatedReading;
+    if(el.hidden)return;
+    const prayer=preparation.get("prayer"),dev=preparation.get("dev");
+    el.textContent=prayer||dev?"Oração: "+(prayer||"em fila")+" · Devocional: "+(dev||"em fila"):(backgroundStatus||"Preparando áudio automaticamente…");
+  }
+  function setPreparation(scope,message){preparation.set(scope,message);renderPreparation();}
   function resetWarm(clearClips=false){
-    clearTimeout(warmTimer);warmRequested.clear();if(clearClips)preparedAudio.clear();
+    clearTimeout(warmTimer);warmRequested.clear();if(clearClips){preparedAudio.clear();preparation.clear();renderPreparation();}
     engine?.postMessage({type:clearClips?"resetReading":"cancelWarm"});
   }
   function readingVisible(){return !byId("createView")?.hidden;}
@@ -56,9 +65,9 @@
   function generationBusy(){return byId("generationWait")&&!byId("generationWait").hidden;}
   function scheduleWarmClip(){
     clearTimeout(warmTimer);
-    if(!engine||engineMode!=="kokoro"||resolveReady||!ready||active||document.hidden||!readingVisible()||generationBusy()||getPrefs().preload==="off")return;
+    if(!engine||engineMode!=="kokoro"||resolveReady||!ready||active||document.hidden||!readingVisible()||generating||generationBusy()||getPrefs().preload==="off")return;
     warmTimer=setTimeout(()=>{
-      if(!engine||engineMode!=="kokoro"||active||document.hidden||!readingVisible()||generationBusy()||getPrefs().preload==="off")return;
+      if(!engine||engineMode!=="kokoro"||active||document.hidden||!readingVisible()||generating||generationBusy()||getPrefs().preload==="off")return;
       const p=getPrefs(),voice=p.voice==="male"?1:0;
       const warm=(scope,text,speed)=>{
         if(!text)return;
@@ -67,6 +76,7 @@
         preparedAudio.delete(scope);
         warmRequested.set(scope,signature);
         engine.postMessage({type:"warm",text,voice,speed,scope,signature,handoff:true,maxPreparedBytes:scope==="prayer"?8*1024*1024:preparedLimit-8*1024*1024});
+        setPreparation(scope,"em fila");
         const state=byId(ids[scope].play)?.dataset.state;
         if(!state||state==="idle")setText(ids[scope].status,"Preparando áudio em segundo plano…");
       };
@@ -75,12 +85,13 @@
       warm("prayer",content("prayer").trim(),.92);
       if(p.music!=="none"&&canAutoDownload())primeMusic(p.music).catch(()=>{});
       if(!bibleLoading()&&canWarmSession())warm("dev",content("dev").trim(),1);
-    },60);
+    },generatedReading?0:60);
   }
   async function maybeWarm(force=false){
     const mode=getPrefs().engine;
-    if(active||warmPending||document.hidden||(!force&&getPrefs().preload==="off"&&mode==="kokoro"))return;
+    if(active||document.hidden||(!force&&getPrefs().preload==="off"&&mode==="kokoro"))return;
     if(mode==="device")return;
+    if(warmPending){if(generatedReading||generating)warmAgain=true;return;}
     if(mode==="kokoro"&&engineMode==="kokoro"&&ready){if(force&&!resolveReady)backgroundText("Voz pronta para ouvir.");if(!resolveReady)scheduleWarmClip();return;}
     if(!force&&Date.now()-autoAttempt<15000)return;
     warmPending=true;autoAttempt=Date.now();
@@ -100,7 +111,7 @@
         await loadEngine(preferredProvider(),"tiny",true);if(!active)releaseIdle();
       }
     }catch{if(mode==="kokoro"&&!active)backgroundText("Não foi possível preparar em segundo plano. Tente ao ouvir.");}
-    finally{warmPending=false;}
+    finally{warmPending=false;if(warmAgain){warmAgain=false;autoAttempt=0;scheduleWarm(0);}}
   }
   function scheduleWarm(delay=120){
     if(document.hidden)return;
@@ -153,7 +164,7 @@
     if(engine&&engineMode===mode)return;
     if(engine)terminateEngine(new Error("Motor alterado"));
     engineMode=mode;
-    engine=new Worker(mode==="kokoro"?"/voice/kokoro-worker.js?v=40":"/voice/worker.js?v=33",{type:"module",name:"agape-"+mode});
+    engine=new Worker(mode==="kokoro"?"/voice/kokoro-worker.js?v=41":"/voice/worker.js?v=33",{type:"module",name:"agape-"+mode});
     engine.onmessage=({data:m})=>{
       const s=active;
       if(m.type==="status"){
@@ -163,6 +174,13 @@
         return;
       }
       if(m.type==="prefetched"){resolvePrefetch?.(m);resolvePrefetch=null;if(mode==="kokoro"&&!s)backgroundText(m.cached?"Arquivos prontos. A voz inicia ao ouvir.":"Preparo indisponível. Tente ao ouvir.");return;}
+      if(m.type==="warmProgress"||m.type==="warmFailed"){
+        if(warmRequested.get(m.scope)!==m.signature||!ids[m.scope])return;
+        const label=m.type==="warmFailed"?"toque para tentar":Math.min(99,Math.round(100*m.completed/Math.max(1,m.total)))+"%";
+        setPreparation(m.scope,label);if(m.type==="warmFailed")warmRequested.delete(m.scope);
+        if(!s)setText(ids[m.scope].status,m.type==="warmFailed"?"Preparo indisponível · toque para tentar":"Preparando áudio em segundo plano · "+label);
+        releaseIdle();return;
+      }
       if(m.type==="warmed"){
         if(warmRequested.get(m.scope)!==m.signature){if(m.audio)engine?.postMessage({type:"handoffRejected",scope:m.scope,signature:m.signature});return;}
         if(m.complete&&m.audio instanceof Float32Array&&m.audio.length&&m.sampleRate===24000&&Number.isInteger(m.total)&&m.total>0){
@@ -172,9 +190,10 @@
             engine?.postMessage({type:"handoffAccepted",scope:m.scope,signature:m.signature});
           }else engine?.postMessage({type:"handoffRejected",scope:m.scope,signature:m.signature});
         }
+        setPreparation(m.scope,preparedAudio.has(m.scope)?"pronta":m.complete?"processada · toque para ouvir":"parte preparada · toque para concluir");
         if(!s&&ids[m.scope]){
           const state=byId(ids[m.scope].play)?.dataset.state;
-          if(!state||state==="idle")setText(ids[m.scope].status,m.complete?(m.scope==="prayer"?"Oração pronta para ouvir":"Devocional pronto para ouvir"):"Parte do áudio preparada · toque para concluir");
+          if(!state||state==="idle")setText(ids[m.scope].status,preparedAudio.has(m.scope)?(m.scope==="prayer"?"Oração pronta para ouvir":"Devocional pronto para ouvir"):m.complete?"Áudio processado · toque para ouvir":"Parte do áudio preparada · toque para concluir");
           releaseIdle();
         }
         return;
@@ -450,11 +469,11 @@
     prefs=next;updateVoiceChoices();prefs=getPrefs();if(engine&&engineMode!==prefs.engine)terminateEngine(new Error("Motor alterado"));
     if(changedPreload&&prefs.preload==="off"&&!active&&engine&&(resolveReady||resolvePrefetch))terminateEngine(new Error("Preparo automático desativado"));
     if(changedEngine||changedPreload){autoAttempt=0;if(prefs.engine==="kokoro"&&prefs.preload==="auto")scheduleWarm(450);}
-    if(changedVoice||changedPreload){resetWarm(changedVoice);scheduleWarmClip();}
+    if(changedVoice||changedPreload){resetWarm(changedVoice);scheduleWarmClip();}if(changedEngine||changedPreload)renderPreparation();
     setText("prayerAudioTrack",tracks[prefs.music].name);
   });
   document.addEventListener("agape:reading",()=>{
-    stopActive();resetWarm(true);haltMusicPreview();byId("devAudioPanel").hidden=true;byId("listenDevotional").setAttribute("aria-expanded","false");ui("dev","idle","Pronto para ouvir",0);bindPrayer();scheduleWarmClip();scheduleWarm(80);
+    generatedReading=false;stopActive();resetWarm(true);haltMusicPreview();byId("devAudioPanel").hidden=true;byId("listenDevotional").setAttribute("aria-expanded","false");ui("dev","idle","Pronto para ouvir",0);bindPrayer();scheduleWarmClip();scheduleWarm(80);
   });
   document.addEventListener("agape:passage",()=>{
     const p=getPrefs(),signature=signatureFor(p.voice==="male"?1:0,1,content("dev").trim());
@@ -466,9 +485,10 @@
   window.addEventListener("pagehide",()=>{stopActive();haltMusicPreview();if(engine)terminateEngine(new Error("Página fechada"));});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){scheduleWarm(80);scheduleWarmClip();}else resetWarm();});
   connection?.addEventListener?.("change",()=>{autoAttempt=0;scheduleWarm(750);});
-  document.addEventListener("agape:generationEnd",()=>{scheduleWarmClip();scheduleWarm(80);});
-  // Pause speculative inference during new contextual generation.
-  byId("generateForm")?.addEventListener("submit",()=>{resetWarm();scheduleWarm(0);});
+  document.addEventListener("agape:generationEnd",()=>{generating=false;scheduleWarmClip();scheduleWarm(80);});
+  // All valid submission paths, including theme chips and journeys, start model loading.
+  document.addEventListener("agape:audioGenerationStart",()=>{generating=true;resetWarm();autoAttempt=0;scheduleWarm(0);});
+  document.addEventListener("agape:audioGenerationReady",()=>{generating=false;generatedReading=true;autoAttempt=0;renderPreparation();scheduleWarmClip();scheduleWarm(0);});
   // Start after the page is usable, including first visits. No download on a known slow or metered connection.
   if("IntersectionObserver" in window){
     const warmObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))scheduleWarm(500);},{rootMargin:"420px"});

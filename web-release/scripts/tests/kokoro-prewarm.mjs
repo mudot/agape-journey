@@ -34,6 +34,7 @@ send({type:"warm",text:texts[0],voice:0,speed:.92,scope:"prayer",signature:signa
 send({type:"warm",text:texts[1],voice:0,speed:1,scope:"dev",signature:signatures[1]});
 const prayer=await wait(m=>m.type==="warmed"&&m.signature===signatures[0]);assert(prayer.complete);
 const dev=await wait(m=>m.type==="warmed"&&m.signature===signatures[1]);assert(dev.complete&&dev.total>3);
+for(const job of [prayer,dev]){const progress=inbox.filter(m=>m.type==="warmProgress"&&m.signature===job.signature);assert.equal(progress[0].completed,0);assert.equal(progress.at(-1).completed,job.total);assert(progress.every((m,i)=>m.total===job.total&&(!i||m.completed>=progress[i-1].completed)));}
 const warmMs=Math.round(performance.now()-before);
 async function play(scope,text,speed,id){
  const clips=[],begin=performance.now();

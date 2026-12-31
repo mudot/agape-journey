@@ -438,7 +438,7 @@
     generationSequence++;
     generationAbort?.abort();generationAbort=null;
     if(pendingLocalJob){const id=pendingLocalJob;pendingLocalJob=null;fetch("/api/devotional/poll",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({jobId:id,action:"cancel"}),keepalive:true}).catch(()=>{});}
-    resetGenerationUI();
+    resetGenerationUI();document.dispatchEvent(new CustomEvent("agape:generationEnd"));
   }
   async function submit(topic,options={}){
     if(!options.journey){activeDay=null;$("journeyReadBanner").hidden=true;}
@@ -449,6 +449,7 @@
     const seq=generationSequence;
     if(seq!==generationSequence)return;
     let devotional=null;
+    if(accountMode==="online"||publicTheme||options.journey)document.dispatchEvent(new CustomEvent("agape:audioGenerationStart"));
     if(accountMode==="online"){
       $("generateButton").disabled=true;$("generateButton").textContent="Criando devocional…";
       $("generationWait").hidden=false;const startTime=performance.now();
@@ -491,9 +492,9 @@
       if(accountMode!=="online")openAccount();
       return;
     }
-    if(devotional.source==="editorial"){render(devotional);$("result").scrollIntoView({behavior:"smooth",block:"start"});notify("Devocional bíblico do acervo disponível. A personalização por IA não foi concluída.");return null;}
+    if(devotional.source==="editorial"){render(devotional);document.dispatchEvent(new CustomEvent("agape:audioGenerationReady"));$("result").scrollIntoView({behavior:"smooth",block:"start"});notify("Devocional bíblico do acervo disponível. A personalização por IA não foi concluída.");return null;}
     $("contextMemory").checked=false;
-    render(devotional);document.dispatchEvent(new CustomEvent("agape:generated",{detail:devotional}));$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai")notify("Seu devocional contextual está pronto.");
+    render(devotional);document.dispatchEvent(new CustomEvent("agape:audioGenerationReady"));document.dispatchEvent(new CustomEvent("agape:generated",{detail:devotional}));$("result").scrollIntoView({behavior:"smooth",block:"start"});if(devotional.source==="ai")notify("Seu devocional contextual está pronto.");
     return devotional;
   }
   const journeyTools=window.SELA_JOURNEY;
