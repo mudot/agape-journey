@@ -1,13 +1,16 @@
 // Kokoro PT-BR, same verified 8-bit ONNX, losslessly packed for mobile.
-import {pieces,splitPoint,phonemeIds,polishAudio} from "./kokoro-continuity.mjs?v=33";
+import {pieces,splitPoint,phonemeIds,polishAudio} from "./kokoro-continuity.mjs?v=39";
 // Only static assets are downloaded; narration text and generated clips stay here.
 const root=new URL("./",import.meta.url),LEGACY="kokoro-ptbr-1939ad2-v1",CACHE="kokoro-ptbr-1939ad2-pack-v2";
 const modelURL="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx";
 const modelSize=92361116, url=path=>new URL(path,root).href;
 let loading,prefetching,session,piper,vocab,ort,voiceStyles=new Map(),activeId=null,credits=0,wake=null,queue=Promise.resolve(),phonemes,interactive=false,manifest,reason="";
 const clipCache=new Map(),meters=new Map();
-let cacheBytes=0,warmEpoch=0;
-const cacheLimit=(navigator.deviceMemory&&navigator.deviceMemory<=3?12:24)*1024*1024;
+let cacheBytes=0,warmEpoch=0,readingEpoch=0;
+// Uncompressed Float32 PCM, local to this reading; no lower-quality quantization.
+const deviceMemory=navigator.deviceMemory||0;
+const cacheLimit=(deviceMemory&&deviceMemory<=2?12:!deviceMemory||deviceMemory<=4?32:40)*1024*1024;
+const fetchJobs=new Map();
 let lastStatus=0;
 const status=(text,progress)=>postMessage({type:"status",text,progress});
 async function stores(){return [await caches.open(CACHE).catch(()=>null),await caches.open(LEGACY).catch(()=>null)];}
@@ -18,8 +21,8 @@ function meter(key,received,total){
   const a=[...meters.values()],sum=a.reduce((n,v)=>n+v.total,0),done=a.reduce((n,v)=>n+v.received,0);
   status("Preparando arquivos da voz neural",sum?Math.min(1,done/sum):0);
 }
-async function network(path){const response=await fetch(path,{cache:"force-cache",credentials:"omit",referrerPolicy:"no-referrer",priority:interactive?"high":"low"});if(!response.ok)throw Error("Arquivo neural indisponível ("+response.status+")");return response;}
-async function cacheFile(path,size){
+async function network(path){const response=await fetch(path,{cache:"force-cache",credentials:"omit",referrerPolicy:"no-referrer",priority:interactive?"high":"auto"});if(!response.ok)throw Error("Arquivo neural indisponível ("+response.status+")");return response;}
+async function cacheFileImpl(path,size){
   if(await lookup(path)){meter(path,size,size);return;}
   if(typeof caches==="undefined")throw Error("Cache indisponível");
   const [cache]=await stores();if(!cache)throw Error("Cache indisponível");
@@ -28,7 +31,15 @@ async function cacheFile(path,size){
   try{await cache.put(path,new Response(body,{headers:{"Content-Type":"application/octet-stream"}}));}catch(e){await cache.delete(path).catch(()=>{});throw e;}
   meter(path,size,size);
 }
+function cacheFile(path,size){
+  if(fetchJobs.has(path))return fetchJobs.get(path);
+  const pending=cacheFileImpl(path,size).finally(()=>fetchJobs.delete(path));
+  fetchJobs.set(path,pending);return pending;
+}
 async function responseFor(path,size){
+  // A foreground request joins each existing download, not the entire prefetch.
+  const pending=fetchJobs.get(path);if(pending)await pending.catch(()=>{});
+  else if(prefetching&&typeof caches!=="undefined")await cacheFile(path,size).catch(()=>{});
   const existing=await lookup(path);if(existing){meter(path,size,size);return existing;}
   const response=await network(path);
   if(typeof caches!=="undefined"){const [cache]=await stores();cache?.put(path,response.clone()).catch(()=>{});}
@@ -63,7 +74,7 @@ async function modelBytes(m){
   if(typeof DecompressionStream==="function"){
     const target=new Uint8Array(modelSize);
     try{
-      await limited(m.parts,async p=>{const path=url(p.path),response=await responseFor(path,p.bytes);await copyStream(response,target,p.offset,p.rawBytes,path,true,p.bytes);},2);
+      await limited(m.parts,async p=>{const path=url(p.path),response=await responseFor(path,p.bytes);await copyStream(response,target,p.offset,p.rawBytes,path,true,p.bytes);},deviceMemory&&deviceMemory<=2?2:4);
       return target.buffer;
     }catch(error){
       // If a cached shard is corrupted, remove the incomplete package and allow an explicit retry.
@@ -76,7 +87,7 @@ async function modelBytes(m){
 async function prepare(voice){
   const started=performance.now();status("Preparando voz neural no aparelho");
   const m=await specs();
-  if(prefetching)await prefetching.catch(()=>{});
+  // Start compilation prerequisites while individual prefetched assets finish.
   // Reuse existing v28 model and runtime cache; fetch only the missing assets.
   meters.clear();
   const modelItems=await lookup(modelURL)?[[modelURL,modelSize]]:typeof DecompressionStream==="function"?m.parts.map(p=>[url(p.path),p.bytes]):[[modelURL,modelSize]];
@@ -131,45 +142,57 @@ async function synthesize(chunk,voice,speed,styles){
 function cached(key){
  const entry=clipCache.get(key);if(!entry)return null;clipCache.delete(key);clipCache.set(key,entry);return entry.audio;
 }
-function remember(key,audio,scope){
+function remember(key,audio,scope,speculative=false){
+ // Background work must not evict the prepared beginning or the whole prayer.
+ if(speculative&&cacheBytes+audio.byteLength>cacheLimit)return false;
  const old=clipCache.get(key);if(old)cacheBytes-=old.audio.byteLength;
  clipCache.delete(key);clipCache.set(key,{audio,scope});cacheBytes+=audio.byteLength;
  // Keep an already prepared prayer ahead of speculative devotional clips.
  while(cacheBytes>cacheLimit&&clipCache.size){const victim=[...clipCache].find(([,v])=>v.scope!=="prayer")||clipCache.entries().next().value;clipCache.delete(victim[0]);cacheBytes-=victim[1].audio.byteLength;}
+ return clipCache.has(key);
 }
 function signal(){const w=wake;wake=null;w?.();}
 async function speak({id,text,voice,speed,scope}){
-  const chunks=plan(text),styles=await style(voice),started=performance.now();
+  const chunks=plan(text),styles=await style(voice),started=performance.now(),reading=readingEpoch;
   if(!chunks.length)throw Error("Nenhum trecho para narrar");
   let modelMs=0,reused=0;
   for(let index=0;index<chunks.length;index++){
     while(activeId===id&&credits<=0)await new Promise(r=>wake=r);if(activeId!==id)return;
     const chunk=chunks[index],key=keyFor(chunk.text,voice,speed),hit=cached(key);
     const begin=performance.now(),audio=hit?hit.slice():await synthesize(chunk,voice,speed,styles);modelMs+=performance.now()-begin;
+    if(activeId!==id||reading!==readingEpoch)return;
     if(hit)reused++;else remember(key,audio.slice(),scope);
-    if(activeId!==id)return;
     credits--;postMessage({type:"sentence",id,index,total:chunks.length,audio,sampleRate:24000,provider:"kokoro",prewarmed:!!hit},[audio.buffer]);
   }
   if(activeId===id){activeId=null;postMessage({type:"done",id,total:chunks.length,modelMs,elapsedMs:performance.now()-started,reused});}
 }
-async function warm({text,voice,speed,scope,maxChunks},epoch){
-  if(!session||activeId!==null||epoch!==warmEpoch)return;
-  const chunks=plan(text).slice(0,maxChunks||1000),styles=await style(voice);
+async function warm({text,voice,speed,scope,signature},epoch,reading){
+  if(!session||activeId!==null||epoch!==warmEpoch||reading!==readingEpoch)return;
+  const chunks=plan(text),styles=await style(voice);
+  let completed=0;
   for(const chunk of chunks){
-    if(activeId!==null||epoch!==warmEpoch)return;
-    const key=keyFor(chunk.text,voice,speed);if(cached(key))continue;
-    const audio=await synthesize(chunk,voice,speed,styles);remember(key,audio,scope);
-    // Let interactive/cancel messages run before starting the next inference.
+    if(activeId!==null||epoch!==warmEpoch||reading!==readingEpoch)return;
+    const key=keyFor(chunk.text,voice,speed);if(cached(key)){completed++;continue;}
+    // Stop before speculative work can evict earlier clips. Allow a small
+    // headroom for a typical chunk; the exact byte cap is checked on insertion.
+    if(cacheBytes>=cacheLimit-512*1024)break;
+    const audio=await synthesize(chunk,voice,speed,styles);
+    // Even when a click promoted this request, preserve its just-finished
+    // clip for the interactive synthesis. Never retain a previous reading.
+    if(reading!==readingEpoch)return;
+    if(!remember(key,audio,scope,true))break;
+    completed++;
     await new Promise(r=>setTimeout(r,0));
   }
-  postMessage({type:"warmed",scope,total:chunks.length});
+  if(epoch===warmEpoch&&reading===readingEpoch)postMessage({type:"warmed",scope,signature,total:chunks.length,completed,complete:completed===chunks.length});
 }
 onmessage=({data})=>{
   if(data.type==="priority"){interactive=true;warmEpoch++;return;}
   if(data.type==="cancelWarm"){warmEpoch++;return;}
+  if(data.type==="resetReading"){warmEpoch++;readingEpoch++;clipCache.clear();planCache.clear();cacheBytes=0;return;}
   if(data.type==="prefetch"){if(!loading){prefetching??=prefetch(data.voice||0);prefetching.then(x=>postMessage({type:"prefetched",...x})).catch(error=>postMessage({type:"prefetched",cached:false,message:String(error.message||error)}));}return;}
   if(data.type==="load"){if(!data.background)interactive=true;loading??=prepare(data.voice||0);loading.then(x=>postMessage({type:"ready",...x})).catch(error=>postMessage({type:"error",message:String(error.message||error)}));return;}
-  if(data.type==="warm"){const epoch=warmEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch)).catch(()=>{});return;}
+  if(data.type==="warm"){const epoch=warmEpoch,reading=readingEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch,reading)).catch(()=>{});return;}
   if(data.type==="cancel"){if(data.id===activeId){activeId=null;signal();}return;}
   if(data.type==="credit"){if(data.id===activeId){credits=Math.min(3,credits+1);signal();}return;}
   if(data.type==="speak"){interactive=true;warmEpoch++;activeId=data.id;credits=3;signal();queue=queue.catch(()=>{}).then(async()=>{try{await loading;if(activeId===data.id)await speak(data);}catch(error){if(activeId===data.id){activeId=null;postMessage({type:"error",id:data.id,message:String(error.message||error)});}}});}
