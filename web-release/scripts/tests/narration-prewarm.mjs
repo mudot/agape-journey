@@ -3,7 +3,7 @@ import vm from "node:vm";
 import {readFile} from "node:fs/promises";
 const src=await readFile(new URL("../../public/narration.js",import.meta.url),"utf8");
 const flush=()=>new Promise(setImmediate);
-async function test(preload,deviceMemory){
+async function test(preload,deviceMemory,stall=false){
  const nodes=new Map(),workers=[],timers=new Map(),events=new Map(),sources=[];let seq=0;
  const defaults={readerEngine:"kokoro",readerPreload:preload,readerMusic:"none",readerVoice:"female"};
  function node(id){
@@ -13,7 +13,7 @@ async function test(preload,deviceMemory){
  class Worker{
   constructor(){this.messages=[];workers.push(this);}
   postMessage(m){this.messages.push(m);if(m.type==="prefetch")queueMicrotask(()=>this.onmessage({data:{type:"prefetched",cached:true}}));if(m.type==="load")queueMicrotask(()=>this.onmessage({data:{type:"ready",runtime:"wasm"}}));}
-  terminate(){}
+  terminate(){this.terminated=true;}
  }
  const document={getElementById:node,querySelectorAll:sel=>sel==="#devText p"?[{dataset:{},textContent:"Reflexão bíblica extensa de exemplo."}]:[],readyState:"loading",hidden:false,addEventListener(name,fn){events.set(name,fn);}};
  const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){}});
@@ -49,6 +49,19 @@ async function test(preload,deviceMemory){
  const dev=warm.find(m=>m.scope==="dev");assert(dev);assert(!("maxChunks" in dev),"Mobile must prewarm more than three chunks");
  const queued=w.messages.filter(m=>m.type==="warm").length;events.get("agape:generationEnd")();await runShort();assert.equal(w.messages.filter(m=>m.type==="warm").length,queued,"Same reading not repeatedly queued");
  const request=warm.find(m=>m.scope==="prayer");assert(request.handoff);
+ assert(w.messages.some(m=>m.type==="load"&&m.compact),"Phone must use compact chunks");
+ if(stall){
+   w.onmessage({data:{type:"warmProgress",scope:"prayer",signature:request.signature,completed:0,total:3}});
+   assert.match(node("prayerAudioStatus").textContent,/sintetizando 1\/3/);
+   const expire=async()=>{const entry=[...timers].find(([,t])=>t.ms===45000);assert(entry,"A stalled worker must have a watchdog");timers.delete(entry[0]);entry[1].fn();await runShort();};
+   await expire();assert(w.terminated);assert.equal(workers.length,2);
+   const retry=workers[1];assert(retry.messages.some(m=>m.type==="load"&&m.recovery));assert(retry.messages.some(m=>m.type==="warm"&&m.scope==="prayer"));
+   await expire();assert(retry.terminated);assert.match(node("prayerAudioStatus").textContent,/Toque para tentar novamente/);assert.equal(sources.length,0);
+   await runShort();assert.equal(workers.length,2,"Never loop after second failure");
+   node("prayerAudioPlay").onclick();await flush();const manual=workers[2];assert(manual.messages.some(m=>m.type==="load"&&m.recovery));assert(manual.messages.some(m=>m.type==="speak"));
+   const foreground=[...timers].find(([,t])=>t.ms===60000);assert(foreground);timers.delete(foreground[0]);foreground[1].fn();await runShort();assert(manual.terminated);assert.match(node("prayerAudioStatus").textContent,/não respondeu/);assert.equal(sources.length,0);
+   return;
+ }
  w.onmessage({data:{type:"warmProgress",scope:"prayer",signature:request.signature,completed:1,total:2}});
  assert.match(node("audioPreparationSummary").textContent,/Oração: 50%/);assert.equal(sources.length,0);
  const pcm=Float32Array.of(.1,.2,.3,.4);
@@ -61,5 +74,5 @@ async function test(preload,deviceMemory){
  assert.equal(node("prayerAudioPlay").dataset.reused,"2");assert.equal(node("prayerAudioPlay").dataset.state,"playing");
  sources[0].onended();assert.equal(node("prayerAudioPlay").dataset.state,"finished");
 }
-await test("auto",undefined);await test("auto",2);await test("off",8);
+await test("auto",undefined);await test("auto",2);await test("auto",2,true);await test("off",8);
 console.log("Mobile automatic preparation: early startup, prayer priority, Bible readiness, full devotional warm-up, deduplication, low-memory prefetch, opt-out and immediate full-buffer playback with a busy worker passed.");

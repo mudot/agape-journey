@@ -22,7 +22,7 @@ const wait=(predicate,timeout=120000)=>new Promise((resolve,reject)=>{
  const listener=m=>{if(predicate(m)){clearTimeout(timer);listeners.delete(listener);resolve(m);}else if(m.type==="error"){clearTimeout(timer);listeners.delete(listener);reject(Error(m.message));}};
  const timer=setTimeout(()=>{listeners.delete(listener);reject(Error("Worker test timeout"));},timeout);listeners.add(listener);
 });
-const load=performance.now();send({type:"load",provider:"wasm",background:true,voice:0});
+const load=performance.now();send({type:"load",provider:"wasm",background:true,voice:0,compact:true});
 const ready=await wait(m=>m.type==="ready");assert.equal(ready.provider,"kokoro");
 const texts=[
  "Senhor, dá-me serenidade para viver este dia. Ensina-me a olhar para o próximo com misericórdia e a caminhar com fé. Concede-me coragem para servir com amor. Amém.",
@@ -32,7 +32,7 @@ const signatures=["prayer-fixture","dev-fixture"];
 const before=performance.now();
 send({type:"warm",text:texts[0],voice:0,speed:.92,scope:"prayer",signature:signatures[0]});
 send({type:"warm",text:texts[1],voice:0,speed:1,scope:"dev",signature:signatures[1]});
-const prayer=await wait(m=>m.type==="warmed"&&m.signature===signatures[0]);assert(prayer.complete);
+const prayer=await wait(m=>m.type==="warmed"&&m.signature===signatures[0]);assert(prayer.complete&&prayer.total>1,"Mobile prayer must be split for faster progress");
 const dev=await wait(m=>m.type==="warmed"&&m.signature===signatures[1]);assert(dev.complete&&dev.total>3);
 for(const job of [prayer,dev]){const progress=inbox.filter(m=>m.type==="warmProgress"&&m.signature===job.signature);assert.equal(progress[0].completed,0);assert.equal(progress.at(-1).completed,job.total);assert(progress.every((m,i)=>m.total===job.total&&(!i||m.completed>=progress[i-1].completed)));}
 const warmMs=Math.round(performance.now()-before);

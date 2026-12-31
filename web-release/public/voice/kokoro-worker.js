@@ -7,6 +7,7 @@ const modelSize=92361116, url=path=>new URL(path,root).href;
 let loading,prefetching,session,piper,vocab,ort,voiceStyles=new Map(),activeId=null,credits=0,wake=null,queue=Promise.resolve(),phonemes,interactive=false,manifest,reason="";
 const clipCache=new Map(),meters=new Map();
 let cacheBytes=0,warmEpoch=0,readingEpoch=0;
+let compactMode=false,recoveryMode=false;
 // Uncompressed Float32 PCM, local to this reading; no lower-quality quantization.
 const deviceMemory=navigator.deviceMemory||0;
 const cacheLimit=(deviceMemory&&deviceMemory<=2?24:!deviceMemory||deviceMemory<=4?32:40)*1024*1024;
@@ -118,7 +119,7 @@ function tokenize(text){
 }
 function fit(text){
   const ids=tokenize(text);
-  if(ids.length<=320)return [{text,ids}];
+  if(ids.length<=(recoveryMode?75:compactMode?120:320))return [{text,ids}];
   const i=splitPoint(text);
   if(!i){if(ids.length<=509)return [{text,ids}];throw Error("Trecho fora do limite da voz");}
   return [...fit(text.slice(0,i).trim()),...fit(text.slice(i).trim())];
@@ -126,7 +127,7 @@ function fit(text){
 const planCache=new Map();
 function plan(text){
   if(planCache.has(text)){const result=planCache.get(text);planCache.delete(text);planCache.set(text,result);return result;}
-  const result=pieces(text).flatMap(fit);
+  const result=pieces(text,recoveryMode?55:compactMode?95:260).flatMap(fit);
   planCache.set(text,result);while(planCache.size>4)planCache.delete(planCache.keys().next().value);
   return result;
 }
@@ -183,7 +184,7 @@ async function warm({text,voice,speed,scope,signature,handoff,maxPreparedBytes},
     // clip for the interactive synthesis. Never retain a previous reading.
     if(reading!==readingEpoch)return;
     if(!remember(key,audio,scope,true))break;
-    completed++;progress();
+    completed++;if(epoch!==warmEpoch)return;progress();
     await new Promise(r=>setTimeout(r,0));
   }
   if(epoch!==warmEpoch||reading!==readingEpoch)return;
@@ -209,7 +210,7 @@ async function warm({text,voice,speed,scope,signature,handoff,maxPreparedBytes},
 onmessage=({data})=>{
   if(data.type==="priority"){interactive=true;warmEpoch++;return;}
   if(data.type==="cancelWarm"){warmEpoch++;return;}
-  if(data.type==="resetReading"){warmEpoch++;readingEpoch++;clipCache.clear();planCache.clear();pendingHandoffs.clear();cacheBytes=0;return;}
+  if(data.type==="resetReading"){warmEpoch++;readingEpoch++;activeId=null;signal();clipCache.clear();planCache.clear();pendingHandoffs.clear();cacheBytes=0;return;}
   if(data.type==="handoffRejected"){if(pendingHandoffs.get(data.scope)?.signature===data.signature)pendingHandoffs.delete(data.scope);return;}
   if(data.type==="handoffAccepted"){
     const pending=pendingHandoffs.get(data.scope);
@@ -220,7 +221,7 @@ onmessage=({data})=>{
     return;
   }
   if(data.type==="prefetch"){if(!loading){prefetching??=prefetch(data.voice||0);prefetching.then(x=>postMessage({type:"prefetched",...x})).catch(error=>postMessage({type:"prefetched",cached:false,message:String(error.message||error)}));}return;}
-  if(data.type==="load"){if(!data.background)interactive=true;loading??=prepare(data.voice||0);loading.then(x=>postMessage({type:"ready",...x})).catch(error=>postMessage({type:"error",message:String(error.message||error)}));return;}
+  if(data.type==="load"){compactMode=!!data.compact;recoveryMode=!!data.recovery;if(!data.background)interactive=true;loading??=prepare(data.voice||0);loading.then(x=>postMessage({type:"ready",...x})).catch(error=>postMessage({type:"error",message:String(error.message||error)}));return;}
   if(data.type==="warm"){const epoch=warmEpoch,reading=readingEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch,reading)).catch(()=>{if(epoch===warmEpoch&&reading===readingEpoch)postMessage({type:"warmFailed",scope:data.scope,signature:data.signature});});return;}
   if(data.type==="cancel"){if(data.id===activeId){activeId=null;signal();}return;}
   if(data.type==="credit"){if(data.id===activeId){credits=Math.min(3,credits+1);signal();}return;}
