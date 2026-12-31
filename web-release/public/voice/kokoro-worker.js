@@ -1,5 +1,5 @@
 // Kokoro PT-BR, same verified 8-bit ONNX, losslessly packed for mobile.
-import {pieces,splitPoint,phonemeIds,polishAudio} from "./kokoro-continuity.mjs?v=39";
+import {pieces,splitPoint,phonemeIds,polishAudio} from "./kokoro-continuity.mjs?v=40";
 // Only static assets are downloaded; narration text and generated clips stay here.
 const root=new URL("./",import.meta.url),LEGACY="kokoro-ptbr-1939ad2-v1",CACHE="kokoro-ptbr-1939ad2-pack-v2";
 const modelURL="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx";
@@ -10,7 +10,7 @@ let cacheBytes=0,warmEpoch=0,readingEpoch=0;
 // Uncompressed Float32 PCM, local to this reading; no lower-quality quantization.
 const deviceMemory=navigator.deviceMemory||0;
 const cacheLimit=(deviceMemory&&deviceMemory<=2?12:!deviceMemory||deviceMemory<=4?32:40)*1024*1024;
-const fetchJobs=new Map();
+const fetchJobs=new Map(),pendingHandoffs=new Map();
 let lastStatus=0;
 const status=(text,progress)=>postMessage({type:"status",text,progress});
 async function stores(){return [await caches.open(CACHE).catch(()=>null),await caches.open(LEGACY).catch(()=>null)];}
@@ -166,7 +166,7 @@ async function speak({id,text,voice,speed,scope}){
   }
   if(activeId===id){activeId=null;postMessage({type:"done",id,total:chunks.length,modelMs,elapsedMs:performance.now()-started,reused});}
 }
-async function warm({text,voice,speed,scope,signature},epoch,reading){
+async function warm({text,voice,speed,scope,signature,handoff,maxPreparedBytes},epoch,reading){
   if(!session||activeId!==null||epoch!==warmEpoch||reading!==readingEpoch)return;
   const chunks=plan(text),styles=await style(voice);
   let completed=0;
@@ -184,12 +184,39 @@ async function warm({text,voice,speed,scope,signature},epoch,reading){
     completed++;
     await new Promise(r=>setTimeout(r,0));
   }
-  if(epoch===warmEpoch&&reading===readingEpoch)postMessage({type:"warmed",scope,signature,total:chunks.length,completed,complete:completed===chunks.length});
+  if(epoch!==warmEpoch||reading!==readingEpoch)return;
+  const complete=completed===chunks.length;
+  const message={type:"warmed",scope,signature,total:chunks.length,completed,complete};
+  // Transfer a single lossless PCM buffer to the page, where a press can
+  // start playback without waiting for any unrelated WASM inference.
+  if(complete&&handoff&&Number.isFinite(maxPreparedBytes)){
+    const keys=chunks.map(chunk=>keyFor(chunk.text,voice,speed)),clips=keys.map(key=>clipCache.get(key)?.audio);
+    const length=clips.reduce((n,clip)=>n+(clip?.length||0),0);
+    if(clips.every(Boolean)&&length>0&&length*4<=Math.min(cacheLimit,maxPreparedBytes)){
+      const audio=new Float32Array(length);let offset=0;
+      for(const clip of clips){audio.set(clip,offset);offset+=clip.length;}
+      // Release worker clips only after the page has acknowledged keeping the
+      // complete buffer; if a press raced the transfer, the queued request
+      // can still use the original cached clips.
+      pendingHandoffs.set(scope,{signature,entries:[...new Set(keys)].map(key=>[key,clipCache.get(key)])});
+      postMessage({...message,audio,sampleRate:24000},[audio.buffer]);return;
+    }
+  }
+  postMessage(message);
 }
 onmessage=({data})=>{
   if(data.type==="priority"){interactive=true;warmEpoch++;return;}
   if(data.type==="cancelWarm"){warmEpoch++;return;}
-  if(data.type==="resetReading"){warmEpoch++;readingEpoch++;clipCache.clear();planCache.clear();cacheBytes=0;return;}
+  if(data.type==="resetReading"){warmEpoch++;readingEpoch++;clipCache.clear();planCache.clear();pendingHandoffs.clear();cacheBytes=0;return;}
+  if(data.type==="handoffRejected"){if(pendingHandoffs.get(data.scope)?.signature===data.signature)pendingHandoffs.delete(data.scope);return;}
+  if(data.type==="handoffAccepted"){
+    const pending=pendingHandoffs.get(data.scope);
+    if(pending?.signature===data.signature){
+      for(const [key,entry] of pending.entries)if(entry&&clipCache.get(key)===entry){cacheBytes-=entry.audio.byteLength;clipCache.delete(key);}
+      pendingHandoffs.delete(data.scope);
+    }
+    return;
+  }
   if(data.type==="prefetch"){if(!loading){prefetching??=prefetch(data.voice||0);prefetching.then(x=>postMessage({type:"prefetched",...x})).catch(error=>postMessage({type:"prefetched",cached:false,message:String(error.message||error)}));}return;}
   if(data.type==="load"){if(!data.background)interactive=true;loading??=prepare(data.voice||0);loading.then(x=>postMessage({type:"ready",...x})).catch(error=>postMessage({type:"error",message:String(error.message||error)}));return;}
   if(data.type==="warm"){const epoch=warmEpoch,reading=readingEpoch;queue=queue.catch(()=>{}).then(()=>warm(data,epoch,reading)).catch(()=>{});return;}

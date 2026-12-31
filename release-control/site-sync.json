@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "siteVersion": 39,
-  "siteCommit": "589b8a8620f76c304b715ab0c3a625e9966e69fc",
+  "siteVersion": 40,
+  "siteCommit": "e680c2c0dc8c3afd95f79ed396fc32d771a4fb49",
   "origin": "https://agapejourney.swoonyclove2048.chatgpt.site",
   "source": "Verified managed Site published commit; GitHub mirror, not a production deployment target.",
   "files": [
@@ -224,7 +224,7 @@
     },
     {
       "path": "app/sela.html",
-      "sha256": "634900730286ceec7d4dbf8615737fa5ae75083182fb944382b30d4567a88c8e",
+      "sha256": "3aef499b907abdfb0713fbaae0fa51833ba4281e98902e5ee06b3a2adb44f526",
       "bytes": 40802,
       "mode": "100644",
       "storage": "file"
@@ -2489,8 +2489,8 @@
     },
     {
       "path": "public/narration.js",
-      "sha256": "e84bac6f27c02ffff10acc4d3d2f5b17e2ea28954a53eca6a696ca4c837884de",
-      "bytes": 33441,
+      "sha256": "977f20b59ec9a284ea7268ab3bd3c51a85cc520f00cd1fd2a66c8a9ed9aef3d5",
+      "bytes": 35713,
       "mode": "100644",
       "storage": "file"
     },
@@ -2804,8 +2804,8 @@
     },
     {
       "path": "public/voice/kokoro-worker.js",
-      "sha256": "6ca875711dfe436f9e41755a20cd27f717619318da56a60a59663119b8f7da82",
-      "bytes": 15068,
+      "sha256": "3776eb287c758a35fd59c8b59c09583a09e248e6fb4b0c663cdc424d5ab7db4b",
+      "bytes": 16684,
       "mode": "100644",
       "storage": "file"
     },
@@ -3145,8 +3145,8 @@
     },
     {
       "path": "scripts/tests/kokoro-prewarm.mjs",
-      "sha256": "4d93032c10f97825d1c47f18434c395f52ac9cd298e73c7430fe37d45abe35db",
-      "bytes": 4610,
+      "sha256": "b79e309eeef36d4800b3e61de662cf34b0deea1230336ebf7dddece2e4389bb5",
+      "bytes": 5196,
       "mode": "100644",
       "storage": "file"
     },
@@ -3159,8 +3159,8 @@
     },
     {
       "path": "scripts/tests/narration-prewarm.mjs",
-      "sha256": "b5d4d858004c813e79b4dc5725277a1946fd7644addcacc7f55ff073504d5948",
-      "bytes": 3493,
+      "sha256": "2419910bc0e000c2ffe312b41a83eaabc52ac4dafeed90a4fe2e4d503c608f99",
+      "bytes": 5117,
       "mode": "100644",
       "storage": "file"
     },

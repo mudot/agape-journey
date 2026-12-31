@@ -49,9 +49,16 @@ async function play(scope,text,speed,id){
 const a=await play("prayer",texts[0],.92,1),b=await play("dev",texts[1],1,2);
 assert.equal(a.done.reused,a.done.total);assert.equal(b.done.reused,b.done.total);
 assert(a.clips.every(c=>c.prewarmed)&&b.clips.every(c=>c.prewarmed));
+const handoffStart=performance.now();
+send({type:"warm",text:texts[0],voice:0,speed:.92,scope:"prayer",signature:"handoff",handoff:true,maxPreparedBytes:8*1024*1024});
+const handed=await wait(m=>m.type==="warmed"&&m.signature==="handoff");
+assert(handed.complete&&handed.audio instanceof Float32Array&&handed.sampleRate===24000);
+const exact=Float32Array.from(a.clips.flatMap(c=>Array.from(c.audio)));
+assert.equal(handed.audio.length,exact.length);assert(handed.audio.every((x,i)=>x===exact[i]));
+const handoffMs=Math.round(performance.now()-handoffStart);
 send({type:"resetReading"});
 const cold=await play("prayer",texts[0],.92,3);assert.equal(cold.done.reused,0);
 assert.equal(cold.done.total,a.done.total);
 assert.equal(cold.clips.reduce((n,c)=>n+c.audio.length,0),a.clips.reduce((n,c)=>n+c.audio.length,0));
-console.log(JSON.stringify({workerLoadMs:Math.round(ready.loadMs||performance.now()-load),backgroundPreparationMs:warmMs,prayerChunks:a.done.total,devotionalChunks:b.done.total,prayerColdSynthesisMs:cold.ms,prayerWarmDeliveryMs:a.ms,devotionalWarmDeliveryMs:b.ms,allReused:true,model:"Kokoro q8 WASM / exact 24kHz PCM"}));
+console.log(JSON.stringify({workerLoadMs:Math.round(ready.loadMs||performance.now()-load),backgroundPreparationMs:warmMs,prayerChunks:a.done.total,devotionalChunks:b.done.total,prayerColdSynthesisMs:cold.ms,prayerWarmDeliveryMs:a.ms,devotionalWarmDeliveryMs:b.ms,allReused:true,exactPcmHandoffMs:handoffMs,model:"Kokoro q8 WASM / exact 24kHz PCM"}));
 process.exit(0);

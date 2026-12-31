@@ -5,9 +5,11 @@
   const tracks={piano:{name:"Piano sereno",file:"piano.mp3"},cordas:{name:"Cordas de paz",file:"cordas.mp3"},aurora:{name:"Aurora suave",file:"aurora.mp3"},none:{name:"Sem música"}};
   const getPrefs=()=>({engine:byId("readerEngine")?.value||"kokoro",preload:byId("readerPreload")?.value||"auto",systemVoice:byId("readerSystemVoice")?.value||"",voice:byId("readerVoice")?.value==="male"?"male":"female",music:tracks[byId("readerMusic")?.value]?byId("readerMusic").value:"piano"});
   let prefs=getPrefs(),context=null,engine=null,engineMode=null,ready=null,resolveReady,rejectReady,timer=null,serial=0,active=null,musicPreview=null,idleTimer=null,warmPending=false,prefetchPromise=null,resolvePrefetch=null,backgroundStatus="",warmTimer=null,autoAttempt=0;
-  const warmRequested=new Map();
+  const warmRequested=new Map(),preparedAudio=new Map();
   const CACHE_VERSION="agape-a456470",CACHE_NAME="tiny-voca-ptbr-"+CACHE_VERSION;
   const memory=navigator.deviceMemory||0,connection=navigator.connection;
+  const preparedLimit=(memory&&memory<=2?12:!memory||memory<=4?32:40)*1024*1024;
+  const signatureFor=(voice,speed,text)=>JSON.stringify([voice,speed,text]);
   const isMobile=()=>navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(matchMedia("(pointer:coarse)").matches&&innerWidth<=1024);
   function preferredProvider(){
     // The smaller CPU/SIMD runtime is normally much quicker to start on phones and constrained connections.
@@ -46,7 +48,7 @@
   }
   function canWarmSession(){return !(memory&&memory<=2);}
   function resetWarm(clearClips=false){
-    clearTimeout(warmTimer);warmRequested.clear();
+    clearTimeout(warmTimer);warmRequested.clear();if(clearClips)preparedAudio.clear();
     engine?.postMessage({type:clearClips?"resetReading":"cancelWarm"});
   }
   function readingVisible(){return !byId("createView")?.hidden;}
@@ -60,16 +62,18 @@
       const p=getPrefs(),voice=p.voice==="male"?1:0;
       const warm=(scope,text,speed)=>{
         if(!text)return;
-        const signature=JSON.stringify([voice,speed,text]);
-        if(warmRequested.get(scope)===signature)return;
+        const signature=signatureFor(voice,speed,text);
+        if(preparedAudio.get(scope)?.signature===signature||warmRequested.get(scope)===signature)return;
+        preparedAudio.delete(scope);
         warmRequested.set(scope,signature);
-        engine.postMessage({type:"warm",text,voice,speed,scope,signature});
+        engine.postMessage({type:"warm",text,voice,speed,scope,signature,handoff:true,maxPreparedBytes:scope==="prayer"?8*1024*1024:preparedLimit-8*1024*1024});
         const state=byId(ids[scope].play)?.dataset.state;
         if(!state||state==="idle")setText(ids[scope].status,"Preparando áudio em segundo plano…");
       };
       // Prepare the complete prayer first. Then fill the bounded PCM cache
       // with the entire devotional, in order, without discarding its beginning.
       warm("prayer",content("prayer").trim(),.92);
+      if(p.music!=="none"&&canAutoDownload())primeMusic(p.music).catch(()=>{});
       if(!bibleLoading()&&canWarmSession())warm("dev",content("dev").trim(),1);
     },60);
   }
@@ -103,7 +107,7 @@
     // Do not wait for all images or a long idle callback to start the network fetch.
     setTimeout(()=>void maybeWarm(),delay);
   }
-  const decodedMusic=new Map();
+  const decodedMusic=new Map(),musicFiles=new Map();
   const setText=(id,text)=>{const el=byId(id);if(el&&el.textContent!==text)el.textContent=text;};
   const ids={dev:{play:"devAudioPlay",stop:"devAudioStop",progress:"devAudioProgress",status:"devAudioStatus",label:"devocional"},prayer:{play:"prayerAudioPlay",stop:"prayerAudioStop",progress:"prayerAudioProgress",status:"prayerAudioStatus",label:"oração"},preview:{play:"testVoice",status:"audioPreviewStatus",label:"voz"}};
   function ui(kind,state,message,progress){
@@ -149,7 +153,7 @@
     if(engine&&engineMode===mode)return;
     if(engine)terminateEngine(new Error("Motor alterado"));
     engineMode=mode;
-    engine=new Worker(mode==="kokoro"?"/voice/kokoro-worker.js?v=39":"/voice/worker.js?v=33",{type:"module",name:"agape-"+mode});
+    engine=new Worker(mode==="kokoro"?"/voice/kokoro-worker.js?v=40":"/voice/worker.js?v=33",{type:"module",name:"agape-"+mode});
     engine.onmessage=({data:m})=>{
       const s=active;
       if(m.type==="status"){
@@ -160,7 +164,14 @@
       }
       if(m.type==="prefetched"){resolvePrefetch?.(m);resolvePrefetch=null;if(mode==="kokoro"&&!s)backgroundText(m.cached?"Arquivos prontos. A voz inicia ao ouvir.":"Preparo indisponível. Tente ao ouvir.");return;}
       if(m.type==="warmed"){
-        if(warmRequested.get(m.scope)!==m.signature)return;
+        if(warmRequested.get(m.scope)!==m.signature){if(m.audio)engine?.postMessage({type:"handoffRejected",scope:m.scope,signature:m.signature});return;}
+        if(m.complete&&m.audio instanceof Float32Array&&m.audio.length&&m.sampleRate===24000&&Number.isInteger(m.total)&&m.total>0){
+          const other=[...preparedAudio].filter(([scope])=>scope!==m.scope).reduce((n,[,clip])=>n+clip.audio.byteLength,0);
+          if(other+m.audio.byteLength<=preparedLimit){
+            preparedAudio.set(m.scope,{signature:m.signature,audio:m.audio,total:m.total,sampleRate:m.sampleRate});
+            engine?.postMessage({type:"handoffAccepted",scope:m.scope,signature:m.signature});
+          }else engine?.postMessage({type:"handoffRejected",scope:m.scope,signature:m.signature});
+        }
         if(!s&&ids[m.scope]){
           const state=byId(ids[m.scope].play)?.dataset.state;
           if(!state||state==="idle")setText(ids[m.scope].status,m.complete?(m.scope==="prayer"?"Oração pronta para ouvir":"Devocional pronto para ouvir"):"Parte do áudio preparada · toque para concluir");
@@ -228,13 +239,18 @@
     console.warn("Ágape áudio:",error?.message||error);
     stopActive(error?.publicMessage||"Não foi possível preparar o áudio. Tente novamente.");
   }
+  function primeMusic(key){
+    if(!tracks[key]?.file)return Promise.resolve(null);
+    if(!musicFiles.has(key)){
+      const data=fetch("/prayer/"+tracks[key].file,{cache:"force-cache"}).then(response=>{if(!response.ok)throw new Error("Trilha indisponível");return response.arrayBuffer();});
+      musicFiles.set(key,data);data.catch(()=>musicFiles.delete(key));
+    }
+    return musicFiles.get(key);
+  }
   async function getMusic(key){
     if(!tracks[key]?.file)return null;
     if(!decodedMusic.has(key)){
-      const result=(async()=>{
-        const response=await fetch("/prayer/"+tracks[key].file);if(!response.ok)throw new Error("Trilha indisponível");
-        return await context.decodeAudioData(await response.arrayBuffer());
-      })();
+      const result=primeMusic(key).then(data=>context.decodeAudioData(data.slice(0)));
       decodedMusic.set(key,result);result.catch(()=>decodedMusic.delete(key));
     }
     return decodedMusic.get(key);
@@ -366,11 +382,22 @@
     if(prefs.engine==="device"){startNative(s,text);return;}
     try{
       const unlocked=unlock();
-      const modelReady=loadEngine();
+      const voice=prefs.voice==="male"?1:0,speed=kind==="prayer"?.92:1,prepared=preparedAudio.get(kind);
+      const local=prefs.engine==="kokoro"&&prepared?.signature===signatureFor(voice,speed,text)?prepared:null;
+      const modelReady=local?null:loadEngine();
       if(s.musicKey!=="none")getMusic(s.musicKey).then(buffer=>{if(active!==s||s.musicFailed)return;s.musicBuffer=buffer;s.musicSettled=true;playNext(s);}).catch(()=>{if(active===s){s.musicFailed=true;s.musicSettled=true;playNext(s);}});
+      if(local){
+        // The full PCM is already in the page, independent of a busy WASM worker.
+        engine?.postMessage({type:"cancelWarm"});
+        await unlocked;if(active!==s)return;
+        s.unlocked=true;s.runtime="wasm";modelVoiceBus(s);
+        s.queue.push({samples:local.audio,sampleRate:local.sampleRate,provider:"kokoro",prewarmed:true});
+        s.sampleRate=local.sampleRate;s.sampleCount=local.audio.length;s.expectedTotal=local.total;s.reused=local.total;s.synthesisMs=0;s.done=true;
+        playNext(s);return;
+      }
       const [,loaded]=await Promise.all([unlocked,modelReady]);if(active!==s)return;s.unlocked=true;s.runtime=loaded.runtime;modelVoiceBus(s);
       ui(kind,s.paused?"paused":"loading","Preparando áudio completo…",0);
-      engine.postMessage({type:"speak",id:s.id,text,voice:prefs.voice==="male"?1:0,speed:kind==="prayer"?.92:1,scope:kind});
+      engine.postMessage({type:"speak",id:s.id,text,voice,speed,scope:kind});
     }catch(e){fail(s,e);}
   }
   async function toggle(kind){
@@ -430,7 +457,8 @@
     stopActive();resetWarm(true);haltMusicPreview();byId("devAudioPanel").hidden=true;byId("listenDevotional").setAttribute("aria-expanded","false");ui("dev","idle","Pronto para ouvir",0);bindPrayer();scheduleWarmClip();scheduleWarm(80);
   });
   document.addEventListener("agape:passage",()=>{
-    const p=getPrefs(),signature=JSON.stringify([p.voice==="male"?1:0,1,content("dev").trim()]);
+    const p=getPrefs(),signature=signatureFor(p.voice==="male"?1:0,1,content("dev").trim());
+    if(preparedAudio.get("dev")?.signature!==signature)preparedAudio.delete("dev");
     if(warmRequested.has("dev")&&warmRequested.get("dev")!==signature)resetWarm();
     scheduleWarmClip();
   });
